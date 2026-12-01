@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens Not Included: watch your Claude Code agents at work, as a colony</title>
+<meta name="description" content="A realtime colony view of Claude Code agents, inspired by Oxygen Not Included. Repositories are floors, files and commands are machines, and the agents run around and operate them.">
+<meta property="og:title" content="Tokens Not Included: watch your Claude Code agents at work, as a colony">
+<meta property="og:description" content="I built a colony where my Claude Code agents run around and operate machinery. It's fun to watch them do my work.">
+<meta property="og:image" content="https://tokens-not-included.juanjofuchs.com/media/2026-11-24-tni-hero.jpg">
+<meta property="og:url" content="https://tokens-not-included.juanjofuchs.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="wrap bar">
+  <a class="name" href="./"><span class="mark" aria-hidden="true"></span>Tokens Not Included</a>
+  <nav>
+    <a href="#colony">The colony</a>
+    <a href="#overlays">Overlays</a>
+    <a href="#writing">Writing</a>
+    <a href="https://github.com/JuanjoFuchs/tokens-not-included">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Watch your Claude Code agents at work, as a colony</h1>
+    <p>A realtime viewer for Claude Code agents, inspired by Oxygen Not Included. The agents run around the colony and operate the machinery, and it's fun to watch them do the work.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/JuanjoFuchs/tokens-not-included">Watch it on GitHub</a>
+      <a class="btn" href="#colony">See the colony</a>
+    </div>
+  </div>
+  <figure>
+    <video src="media/2026-11-24-tni-hero.mp4" poster="media/2026-11-24-tni-hero.jpg" autoplay loop muted playsinline preload="metadata"></video>
+    <figcaption>A colony with workstations, a central ladder, a cafeteria, and sleeping agents in bunks.</figcaption>
+  </figure>
+  <div class="soon">
+    <h2 class="soon-title">Coming soon</h2>
+    <p>The code isn't public yet. Star or watch <a href="https://github.com/JuanjoFuchs/tokens-not-included">the repo</a> to hear when it lands.</p>
+  </div>
+</div>
+
+<section id="colony">
+  <div class="wrap">
+    <h2>Reading the colony</h2>
+    <p class="lede">Every worker moves because of something in a session log, read from the logs Claude Code keeps on your machine.</p>
+
+    <div class="step">
+      <div class="n" aria-hidden="true">1</div>
+      <div>
+        <h3>Floors are repositories, files are machines</h3>
+        <p>Code files, including scripts, sources and tests, are machines; notes, docs and other non-code files are bookshelves. On the Command Bridge repo floor, the machines are labeled <code>cli.py</code>, <code>test_watch.py</code> and <code>server.py</code>, and one of the agents is thinking with a hand on its chin.</p>
+      </div>
+      <div class="stage">
+        <video src="media/2026-11-24-tni-scene-2.mp4" poster="media/2026-11-24-tni-scene-2-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Agents at cli.py, test_watch.py and server.py machines on a repo floor, one thinking with a hand on its chin."></video>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n" aria-hidden="true">2</div>
+      <div>
+        <h3>Commands are stations</h3>
+        <p>A phone switchboard for <code>herdr</code>, a record press for <code>git</code>, a rocket for <code>docker</code>. Commands that don't belong to a repo get their own floor of stations, so you can see the command an agent is running by where it's working.</p>
+      </div>
+      <div class="stage">
+        <video src="media/2026-11-24-tni-scene-3.mp4" poster="media/2026-11-24-tni-scene-3-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="An agent hammers at the pytest machine on the commands floor beside the Command Bridge gauges station."></video>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n" aria-hidden="true">3</div>
+      <div>
+        <h3>Life bars are context windows</h3>
+        <p>The characters' life bars are their context windows, and the station bars show how much each agent has interacted with them. Agents sleep in their beds when they're not running, get coffee in the cafeteria when idle, and talk to each other when coordinating.</p>
+      </div>
+      <div class="stage">
+        <video src="media/2026-11-24-tni-scene-4.mp4" poster="media/2026-11-24-tni-scene-4-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="An idle agent drinks coffee in the cafeteria while another agent climbs the ladder beside it."></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="overlays">
+  <div class="wrap">
+    <h2>Overlays</h2>
+    <p class="lede">Like Oxygen Not Included's overlays, each one puts one kind of information on top of the world: where the tokens go, where the money goes, where the time goes, and how much changes.</p>
+
+    <div class="grid">
+      <figure>
+        <video src="media/2026-12-01-tni-overlays-scene-3.mp4" poster="media/2026-12-01-tni-overlays-scene-3-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="An agent and nearby machines glow red while a card shows the agent's token use per minute climbing."></video>
+        <figcaption><strong>Token heat.</strong> New tokens per minute for each agent and machine, averaged over the last 15 minutes, from dim red to a white-hot core.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/2026-12-01-tni-overlays-scene-4.mp4" poster="media/2026-12-01-tni-overlays-scene-4-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="A machine's red socket connects to a floor cable beside a card showing its hourly spend, calls and agent costs."></video>
+        <figcaption><strong>Spend as power.</strong> What each machine draws in dollars per hour at API prices, with a cable along each repository floor.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/2026-12-01-tni-overlays-scene-5.mp4" poster="media/2026-12-01-tni-overlays-scene-5-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Run-time rings cover the machines, with small green and yellow rings above larger orange and red command rings."></video>
+        <figcaption><strong>Run time.</strong> A ring on each machine with its run time over the last seven days, sliced into slow runs and fast runs.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/2026-12-01-tni-overlays-scene-6.mp4" poster="media/2026-12-01-tni-overlays-scene-6-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Green additions and red deletions scroll across repository floors above a floor of git command machines."></video>
+        <figcaption><strong>Git.</strong> Eight hours of commits on each repository's floor, lines added in green and removed in red, on one scale.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap facts">
+    <div>
+      <h3>Real events only</h3>
+      <p>If an agent's session log doesn't say it, the colony doesn't draw it. Prompts, replies and command text never leave the reader: only tool names, file paths and command names.</p>
+    </div>
+    <div>
+      <h3>Art made with agents</h3>
+      <p>Claude prompted Codex for the sprites, then cut them, cleaned them and upscaled them. The art ships with it; nothing is generated at runtime.</p>
+    </div>
+  </div>
+</section>
+
+<section id="writing">
+  <div class="wrap">
+    <h2>Writing</h2>
+    <p class="lede">Tokens Not Included is being built in public. These posts tell how it came about.</p>
+    <ul class="posts">
+      <li><a href="https://juanjofuchs.com/blog/tni-overlays"><img src="media/2026-12-01-tni-overlays-hero.jpg" alt=""><strong>Tokens Not Included: Overlays</strong><span>Token heat, spend as power, run time and git activity, with the data and calculations behind each overlay.</span></a></li>
+      <li><a href="https://juanjofuchs.com/blog/tokens-not-included"><img src="media/2026-11-24-tni-hero.jpg" alt=""><strong>Tokens Not Included</strong><span>A colony where my Claude Code agents run around and operate machinery.</span></a></li>
+      <li><a href="https://juanjofuchs.com/blog/sunflower-view"><img src="https://juanjofuchs.com/assets/2026-11-17-sunflower-hero.jpg" alt=""><strong>How I watch what my coding agents are doing</strong><span>A sunflower view of which files my agents read and write, which commands they run, and who is idle.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section id="get-it">
+  <div class="wrap get-it">
+    <div>
+      <h2>Coming soon</h2>
+      <p>The code isn't public yet. Star or watch the repo to hear when it lands.</p>
+    </div>
+    <a class="btn primary" href="https://github.com/JuanjoFuchs/tokens-not-included">Watch it on GitHub</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tokens Not Included isn't affiliated with Klei, who make Oxygen Not Included.</span>
+    <span>Built by <a href="https://juanjofuchs.com/">Juan José Fuchs</a>. <a href="https://github.com/JuanjoFuchs/tokens-not-included">GitHub</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
