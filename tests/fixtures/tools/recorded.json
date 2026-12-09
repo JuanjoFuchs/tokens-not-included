@@ -1,0 +1,5 @@
+{
+  "subcommands": ["qx", "gabby"],
+  "aliases": { "qx.py": "qx" },
+  "marks": [ { "contains": "put-several apply", "mark": "commit" } ]
+}

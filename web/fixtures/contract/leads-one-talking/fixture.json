@@ -1,0 +1,28 @@
+{
+ "about": "Two leads (worker-a speaking, worker-b quiet) and worker-c, worker-a's, speaking: Command Bridge's facts from its /status.",
+ "repos": {
+  "D:/work/shop": "shop"
+ },
+ "moments": [
+  {
+   "t": 1584781200,
+   "status": {
+    "lanes": [
+     "worker-a",
+     "worker-b",
+     "worker-c"
+    ],
+    "liaisons": {
+     "worker-a": [
+      "worker-c"
+     ],
+     "worker-b": []
+    },
+    "lane_states": {
+     "worker-a": "speaking",
+     "worker-c": "speaking"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "about": "worker-a briefs worker-b (a note at T+4), then worker-b briefs worker-a back (T+9): one meeting per pair, each side's brief its own.",
+ "repos": {
+  "D:/work/shop": "shop"
+ },
+ "moments": [
+  {
+   "t": 1584781200,
+   "status": {
+    "lanes": [
+     "worker-a",
+     "worker-b",
+     "worker-c"
+    ]
+   }
+  },
+  {
+   "t": 1584781205,
+   "status": {
+    "lanes": [
+     "worker-a",
+     "worker-b",
+     "worker-c"
+    ]
+   }
+  },
+  {
+   "t": 1584781210,
+   "status": {
+    "lanes": [
+     "worker-a",
+     "worker-b",
+     "worker-c"
+    ]
+   }
+  }
+ ]
+}

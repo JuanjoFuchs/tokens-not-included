@@ -1,0 +1,329 @@
+[
+  {
+    "t": 1584781200,
+    "floors": [
+      {
+        "key": "shop",
+        "label": "shop",
+        "stations": [
+          {
+            "key": "shop|o|src/cart.ts",
+            "art": "machine:script",
+            "label": "cart.ts",
+            "lit": true,
+            "touching": "cart.ts",
+            "shares": {
+              "worker-a": 1,
+              "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|src/db.ts",
+            "art": "machine:script",
+            "label": "db.ts",
+            "lit": true,
+            "touching": "db.ts",
+            "shares": {
+              "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vwrite"
+        },
+        "since": 1584781140,
+        "arrive": 1584781140,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-b",
+        "color": "#4f8fe0",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vread"
+        },
+        "since": 1584781100,
+        "arrive": 1584781100,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-c",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/db.ts",
+          "pose": "vwrite"
+        },
+        "since": 1584781160,
+        "arrive": 1584781160,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781205,
+    "floors": [
+      {
+        "key": "shop",
+        "label": "shop",
+        "stations": [
+          {
+            "key": "shop|o|src/cart.ts",
+            "art": "machine:script",
+            "label": "cart.ts",
+            "lit": true,
+            "touching": "cart.ts",
+            "shares": {
+              "worker-a": 2,
+              "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|README.md",
+            "art": "vstation:guide",
+            "label": "README.md",
+            "lit": true,
+            "touching": "README.md",
+            "shares": {
+              "worker-c": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "shop|o|src/db.ts",
+            "art": "machine:script",
+            "label": "db.ts",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-c": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vwrite"
+        },
+        "since": 1584781140,
+        "arrive": 1584781140,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-b",
+        "color": "#4f8fe0",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vread"
+        },
+        "since": 1584781100,
+        "arrive": 1584781100,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-c",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|README.md",
+          "pose": "vread"
+        },
+        "since": 1584781205,
+        "arrive": 1584781205.9166667,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781215,
+    "floors": [
+      {
+        "key": "shop",
+        "label": "shop",
+        "stations": [
+          {
+            "key": "shop|o|src/cart.ts",
+            "art": "machine:script",
+            "label": "cart.ts",
+            "lit": true,
+            "touching": "cart.ts",
+            "shares": {
+              "worker-a": 3,
+              "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|README.md",
+            "art": "vstation:guide",
+            "label": "README.md",
+            "lit": true,
+            "touching": "README.md",
+            "shares": {
+              "worker-c": 2
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781205.9166667,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|src/db.ts",
+            "art": "machine:script",
+            "label": "db.ts",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-c": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vwrite"
+        },
+        "since": 1584781140,
+        "arrive": 1584781140,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-b",
+        "color": "#4f8fe0",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vread"
+        },
+        "since": 1584781100,
+        "arrive": 1584781100,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-c",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|README.md",
+          "pose": "vread"
+        },
+        "since": 1584781205,
+        "arrive": 1584781205.9166667,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      }
+    ],
+    "beds": 3
+  }
+]

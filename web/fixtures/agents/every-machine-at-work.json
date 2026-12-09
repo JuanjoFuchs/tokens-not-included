@@ -1,0 +1,31 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "python", "sub": "build.py", "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "python", "sub": "build.py", "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "git", "sub": "status", "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "git", "sub": "status", "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "curl", "sub": null, "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "curl", "sub": null, "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-d", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "rg", "sub": null, "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "rg", "sub": null, "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "docker", "sub": "build", "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "docker", "sub": "build", "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "herdr", "sub": "pane", "op": null, "t": 1584781170, "open": true },
+        "recent": [ { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "herdr", "sub": "pane", "op": null, "t": 1584781170, "open": true } ],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

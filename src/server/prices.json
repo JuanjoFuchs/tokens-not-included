@@ -1,0 +1,8 @@
+{
+  "_": "List price, dollars a million tokens, by model and token kind: Anthropic's first-party pricing page (platform.claude.com/docs/en/about-claude/pricing), as listed in 2026-11. A model not here is unpriced, never guessed. `long`: a message whose prompt (input, cache reads and cache writes) is over `over` tokens pays these instead (Haiku 5.5).",
+  "claude-opus-5-5": { "input": 4, "output": 20, "cache_read": 0.2, "cache_write_5m": 5, "cache_write_1h": 8 },
+  "claude-fable-5-2": { "input": 8, "output": 40, "cache_read": 0.2, "cache_write_5m": 10, "cache_write_1h": 16 },
+  "claude-sonnet-5-5": { "input": 2, "output": 10, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 4 },
+  "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.2,
+    "long": { "over": 100000, "input": 0.5, "output": 2.5, "cache_read": 0.05, "cache_write_5m": 0.625, "cache_write_1h": 1 } }
+}

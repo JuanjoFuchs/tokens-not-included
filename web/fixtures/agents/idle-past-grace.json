@@ -1,0 +1,39 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": true },
+        "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": true }],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781210,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781205, "doing": null,
+        "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": false }], "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781239,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781205, "doing": null,
+        "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": false }], "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781240,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781205, "doing": null,
+        "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": false }], "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781245,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781205, "doing": null,
+        "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199, "open": false }], "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

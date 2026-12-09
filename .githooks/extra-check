@@ -1,0 +1,11 @@
+#!/bin/sh
+# A LOCAL CHECK OF YOUR OWN, RUN AFTER THE PUBLIC ONES (spec 006 NFR2a): if `git config tni.extraCheck` or the
+# TNI_EXTRA_CHECK environment variable names a program, each hook runs it with the hook's name and arguments (and, for
+# pre-push, the same ref lines on stdin), and a non-zero exit refuses the commit or the push. The repo names no such
+# program and ships none: it is a slot for a check that holds what the public repo can't, such as a list of words a
+# contributor keeps private. Sourced by the hooks beside it: `extra_check <hook> [args...]`.
+extra_check() {
+  cmd=${TNI_EXTRA_CHECK:-$(git config --get tni.extraCheck)}
+  [ -z "$cmd" ] && return 0
+  sh -c "$cmd \"\$@\"" extra-check "$@" || { echo "refused by the local extra check ($1)" >&2; return 1; }
+}

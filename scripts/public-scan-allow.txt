@@ -1,0 +1,90 @@
+# What the public scan (scripts/public_scan.py) clears, each for a file or a glob, with why: <glob><TAB><check><TAB><reason>.
+# `key` and `session` can't be cleared, and nothing clears a commit message or a pull request's text. Every path entry
+# clears made-up placeholders (a one-letter drive folder, a made-up user) or a public repo's name, never a real home.
+# A path may be cleared by its exact text, `<glob><TAB>path=<text><TAB><reason>`: only that text, in the files the glob names.
+tests/fixtures/*	path	the recorded-log fixtures' scrubbed paths: made-up stand-ins and public repo names
+tests/fixtures/*	fixture	transcripts scrubbed by the fixture tool before the release, every name, path and text replaced
+web/fixtures/*	path	the world fixtures' made-up repository paths
+# The test files' made-up paths, each cleared by its exact text (`path=<text>`), so a real home written into a test
+# beside them still stops the commit:
+tests/*	path=/home/someone	made up for the path readers' tests
+tests/*	path=/home/SOMEONE	made up for the path readers' tests
+tests/*	path=/home/u	made up for the path readers' tests
+tests/*	path=/Users/someone	made up for the path readers' tests
+tests/*	path=C:/fake	made up for the path readers' tests
+tests/*	path=C:/Program Files	made up for the path readers' tests
+tests/*	path=C:/py	made up for the path readers' tests
+tests/*	path=C:/t	made up for the path readers' tests
+tests/*	path=C:/tmp	made up for the path readers' tests
+tests/*	path=C:/tools	made up for the path readers' tests
+tests/*	path=C:/Users/d1	made up for the path readers' tests
+tests/*	path=C:/Users/me	made up for the path readers' tests
+tests/*	path=c:/users/SOMEONE	made up for the path readers' tests
+tests/*	path=C:/Users/someone	made up for the path readers' tests
+tests/*	path=C:/x	made up for the path readers' tests
+tests/*	path=C:/x.ts	made up for the path readers' tests
+tests/*	path=C:/y	made up for the path readers' tests
+tests/*	path=C:\\$d	made up for the path readers' tests
+tests/*	path=C:\\a	made up for the path readers' tests
+tests/*	path=C:\\b	made up for the path readers' tests
+tests/*	path=c:\\b	made up for the path readers' tests
+tests/*	path=C:\\Program Files	made up for the path readers' tests
+tests/*	path=C:\\secretfolder	made up for the path readers' tests
+tests/*	path=C:\\t	made up for the path readers' tests
+tests/*	path=C:\\Temp	made up for the path readers' tests
+tests/*	path=C:\\tmp	made up for the path readers' tests
+tests/*	path=C:\\Users\\me	made up for the path readers' tests
+tests/*	path=C:\\Users\\someone	made up for the path readers' tests
+tests/*	path=C:\\Users\\you	made up for the path readers' tests
+tests/*	path=C:\\Windows	made up for the path readers' tests
+tests/*	path=c:\\windows	made up for the path readers' tests
+tests/*	path=C:\\work	made up for the path readers' tests
+tests/*	path=C:\\x	made up for the path readers' tests
+tests/*	path=C:\Windows	made up for the path readers' tests
+tests/*	path=C:\x	made up for the path readers' tests
+tests/*	path=D:/ commit -m x	made up for the path readers' tests
+tests/*	path=D:/a	made up for the path readers' tests
+tests/*	path=D:/d1	made up for the path readers' tests
+tests/*	path=D:/dev	made up for the path readers' tests
+tests/*	path=d:/dev	made up for the path readers' tests
+tests/*	path=D:/my repo	made up for the path readers' tests
+tests/*	path=D:/notes	made up for the path readers' tests
+tests/*	path=D:/other	made up for the path readers' tests
+tests/*	path=D:/r	made up for the path readers' tests
+tests/*	path=D:/repo	made up for the path readers' tests
+tests/*	path=D:/repo -c a	made up for the path readers' tests
+tests/*	path=D:/somewhere	made up for the path readers' tests
+tests/*	path=D:/w	made up for the path readers' tests
+tests/*	path=D:/w commit -m x	made up for the path readers' tests
+tests/*	path=D:/work	made up for the path readers' tests
+tests/*	path=D:/x	made up for the path readers' tests
+tests/spike.test.ts	path=D:/$	its made-up root, written as a template (`D:/${PLANTED}/shop/`), in that test only
+tests/*	path=D:\\a	made up for the path readers' tests
+tests/*	path=D:\\d1	made up for the path readers' tests
+tests/*	path=D:\\dev	made up for the path readers' tests
+tests/*	path=D:\\r	made up for the path readers' tests
+tests/*	path=D:\\w	made up for the path readers' tests
+tests/*	path=D:\\work	made up for the path readers' tests
+tests/*	path=D:\\x	made up for the path readers' tests
+tests/*	path=d:\d	made up for the path readers' tests
+tests/*	path=E:/wt	made up for the path readers' tests
+tests/*	path=E:\\wt	made up for the path readers' tests
+tests/*	path=e:\s	made up for the path readers' tests
+tests/*	path=Q:/made	made up for the path readers' tests
+tests/*	path=Q:/somewhere	made up for the path readers' tests
+src/server/reader.ts	path	comments showing the shapes of paths the reader parses, all made up
+src/server/shell.ts	path	comments showing the shapes of paths the shell parser reads, all made up
+scripts/clone_check.py	path	the Windows system folder, for a plain PATH
+scripts/e2e.py	path	the Windows system folder, for a plain PATH
+scripts/fleet_patches.py	path	a made-up path in a docstring example
+scripts/demo_world.py	path	a demo floor named for a public repo
+scripts/overlay_world.py	path	the story's floors, the owner's public repos
+tests/config-dirs.test.ts	profile	made-up profile folders ("other", "empty") the config-folder reader is tested on
+specs/002-world-json.md	path	a made-up repository path in the spec's example record
+tests/strip-quote-dates.test.ts	dated	the date stripper's own cases: made-up dated mentions it must take the dates off
+tests/comment-who-when.test.ts	dated	the comment rule's own cases: made-up dated mentions it must fail
+tests/comment-who-when.test.ts	who	the comment rule's own cases: made-up attributions it must fail, and the list of team agents it reads
+tests/quote-check.test.ts	dated	the quote check's own case: a made-up dated quote it must find in a test's data
+scripts/public_scan.py	vault	the scan's own description of what it refuses
+scripts/public_scan.py	path	the scan's own description of what it refuses
+scripts/public-scan-allow.txt	path	the made-up paths this list clears, written here by their text

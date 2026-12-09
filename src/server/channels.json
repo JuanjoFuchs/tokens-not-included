@@ -1,0 +1,19 @@
+{
+  "about": "Which tool calls and commands carry a message between agents or with a person, and which only wait (spec 005 FR10). A row matches a tool by name, or a command by program and subcommand as fleet.py splits it. `waits`: what an open call of it waits on. `message.on`: when the message happens, at the call or at its result (a background call's result is its job's end). `to` on a call: `person`, or what a flag or an input field names, with `toName` (a pattern) picking the agent's name out of it when it is an address (a mailbox's `project:name`), else the whole value; a result's message comes from `from` to the agent itself, and only when the result's text matches `when`, if given (a watch that returned turns; it is read to classify, never copied). Recognising a new tool is a new row.",
+  "rows": [
+    { "cmd": "command-bridge", "sub": "say", "message": { "on": "call", "channel": "speech", "to": "person" } },
+    { "cmd": "command-bridge", "sub": "watch", "waits": "person", "message": { "on": "result", "channel": "speech", "from": "person", "when": "\"count\":\\s*[1-9]|^<task-notification>" } },
+    { "cmd": "command-bridge", "sub": "brief", "message": { "on": "call", "channel": "note", "toFlag": "--lane" } },
+    { "cmd": "agent-mail", "sub": "send", "message": { "on": "call", "channel": "mail", "toFlag": "--to", "toName": "[^:]+$" } },
+    { "cmd": "agent-mail", "sub": "watch", "waits": "agent" },
+    { "tool": "SendMessage", "message": { "on": "call", "channel": "note", "toInput": "to" } },
+    { "tool": "AskUserQuestion", "waits": "person", "message": { "on": "result", "channel": "prompt", "from": "person" } },
+    { "tool": "Agent", "waits": "agent" },
+    { "tool": "Task", "waits": "agent" },
+    { "tool": "Monitor", "waits": "other" }
+  ],
+  "aboutMarks": "What a command line does beyond running, as a flag on its `run` call (spec 005 gaps-2): a `git` row's subcommand run by git in the line (its words, so `git -C <dir> commit` counts and `commit-tree` or a quoted mention does not), each in the directory it runs in; failing that, a row's `contains` found in the line (read to classify, never copied), in the call's own directory. Either sets the call's `mark` field (`commit: true`) and `commit_dirs`, one directory per commit. Command Bridge's fleet.py (`commits_in`) marks a commit the same way, so the two count the same calls in the same places.",
+  "marks": [
+    { "git": "commit", "mark": "commit" }
+  ]
+}

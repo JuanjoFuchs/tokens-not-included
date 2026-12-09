@@ -1,0 +1,28 @@
+[
+  { "t": 1584781200, "agents": [
+    { "lane": "vega", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781170,
+      "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "npm", "sub": "test", "op": null, "t": 1584781170, "open": true },
+      "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "npm", "sub": "test", "op": null, "t": 1584781170, "open": true }],
+      "voice": null, "briefing": null, "jobs": [] },
+    { "lane": "rigel", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781000,
+      "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "pytest", "sub": "pytest", "op": null, "t": 1584781000, "open": true },
+      "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "pytest", "sub": "pytest", "op": null, "t": 1584781000, "open": true }],
+      "voice": null, "briefing": null, "jobs": [] },
+    { "lane": "orion", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584780800,
+      "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "cargo", "sub": "build", "op": null, "t": 1584780800, "open": true },
+      "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "cargo", "sub": "build", "op": null, "t": 1584780800, "open": true }],
+      "voice": null, "briefing": null, "jobs": [] },
+    { "lane": "sirius", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584779700,
+      "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781195, "open": false },
+      "recent": [{ "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781195, "open": false }],
+      "voice": null, "briefing": null, "jobs": [{ "tool": "Bash", "command": "docker", "sub": "compose", "t": 1584779700 }] },
+    { "lane": "capella", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584780600,
+      "doing": { "tool": "Read", "target": "D:/work/shop/src/api.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781190, "open": false },
+      "recent": [{ "tool": "Read", "target": "D:/work/shop/src/api.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781190, "open": false }],
+      "voice": null, "briefing": null, "jobs": [{ "tool": "Bash", "command": "docker", "sub": "compose", "t": 1584780600 }] },
+    { "lane": "deneb", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781110,
+      "doing": { "tool": "Edit", "target": "D:/work/shop/README.md", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781198, "open": false },
+      "recent": [{ "tool": "Edit", "target": "D:/work/shop/README.md", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781198, "open": false }],
+      "voice": null, "briefing": null, "jobs": [{ "tool": "Bash", "command": "ngrok", "sub": "http", "t": 1584781110 }] }
+  ] }
+]

@@ -1,0 +1,113 @@
+[
+  {
+    "t": 1584781200,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781200,"jobs":[]}, "working": true, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": ["worker-c"], "clock": {"since":1584781200,"jobs":[]}, "working": true, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": ["worker-a"], "clock": {"since":1584781200,"jobs":[]}, "working": true, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/a.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781205,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": "a.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": ["worker-c"], "clock": {"since":1584781200,"jobs":[]}, "working": true, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781206.3333333, "action": { "kind": "meeting", "with": "worker-b", "side": 0, "since": 1584781204, "talks": true }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/a.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781140, "action": { "kind": "meeting", "with": "worker-a", "side": 1, "since": 1584781204, "talks": false }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781206,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/b.ts", "art": "machine:script", "label": "b.ts", "lit": true, "touching": "b.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": ["worker-c"], "clock": {"since":1584781200,"jobs":[]}, "working": true, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781206.3333333, "action": { "kind": "meeting", "with": "worker-b", "side": 0, "since": 1584781204, "talks": true }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/a.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781140, "action": { "kind": "meeting", "with": "worker-a", "side": 1, "since": 1584781204, "talks": false }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781208,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/c.ts", "art": "machine:script", "label": "c.ts", "lit": true, "touching": "c.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/b.ts", "art": "machine:script", "label": "b.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": [], "clock": {"since":1584781200,"held":8,"jobs":[]}, "working": false, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781206.3333333, "action": { "kind": "meeting", "with": "worker-b", "side": 0, "since": 1584781204, "talks": true }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/a.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781140, "action": { "kind": "meeting", "with": "worker-a", "side": 1, "since": 1584781204, "talks": false }, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781213,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/d.ts", "art": "machine:script", "label": "d.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/c.ts", "art": "machine:script", "label": "c.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/b.ts", "art": "machine:script", "label": "b.ts", "lit": true, "touching": "b.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": [], "clock": {"since":1584781205,"held":8,"jobs":[]}, "working": false, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": [], "clock": null, "working": false, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781214.3333333, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/b.ts", "pose": "vwrite" }, "since": 1584781213, "arrive": 1584781213.6666667, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null }
+    ],
+    "beds": 3
+  },
+  {
+    "t": 1584781215,
+    "floors": [
+      { "key": "app", "label": "app", "stations": [
+        { "key": "app|o|src/d.ts", "art": "machine:script", "label": "d.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/c.ts", "art": "machine:script", "label": "c.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/b.ts", "art": "machine:script", "label": "b.ts", "lit": true, "touching": "b.ts", "workedBy": ["worker-b"], "clock": {"since":1584781213.6666667,"jobs":[]}, "working": true, "shares": { "worker-b": 1 } },
+        { "key": "app|o|src/a.ts", "art": "machine:script", "label": "a.ts", "lit": true, "touching": null, "workedBy": [], "clock": null, "working": false, "shares": { "worker-b": 1 } } ] },
+      { "key": "lib", "label": "lib", "stations": [
+        { "key": "lib|o|src/util.ts", "art": "machine:script", "label": "util.ts", "lit": true, "touching": "util.ts", "workedBy": [], "clock": {"since":1584781207,"held":8,"jobs":[]}, "working": false, "shares": { "worker-c": 1 } } ] },
+      { "key": "shop", "label": "shop", "stations": [
+        { "key": "shop|o|src/api.ts", "art": "machine:script", "label": "api.ts", "lit": true, "touching": "api.ts", "workedBy": [], "clock": {"since":1584781210,"held":5,"jobs":[]}, "working": false, "shares": { "worker-a": 1 } } ] }
+    ],
+    "agents": [
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "shop", "station": "shop|o|src/api.ts", "pose": "vwrite" }, "since": 1584781140, "arrive": 1584781214.3333333, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "floor": "app", "station": "app|o|src/b.ts", "pose": "vwrite" }, "since": 1584781213, "arrive": 1584781213.6666667, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "floor": "lib", "station": "lib|o|src/util.ts", "pose": "vread" }, "since": 1584781140, "arrive": 1584781140, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null }
+    ],
+    "beds": 3
+  }
+]

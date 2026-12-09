@@ -1,0 +1,30 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199 },
+        "recent": [
+          { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199 },
+          { "tool": "Read", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781195 },
+          { "tool": "Read", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781193 } ],
+        "voice": null, "briefing": null, "jobs": [], "context": { "used": 0, "window": 200000 } },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Read", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781198 },
+        "recent": [
+          { "tool": "Read", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781198 },
+          { "tool": "Read", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781194 } ],
+        "voice": null, "briefing": null, "jobs": [], "context": { "used": 100000, "window": 200000 } },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781197 },
+        "recent": [
+          { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781197 } ],
+        "voice": null, "briefing": null, "jobs": [], "context": { "used": 950000, "window": 1000000 } },
+      { "lane": "worker-d", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781198,
+        "doing": null,
+        "recent": [
+          { "tool": "Read", "target": "D:/work/shop/src/api.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781196 } ],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

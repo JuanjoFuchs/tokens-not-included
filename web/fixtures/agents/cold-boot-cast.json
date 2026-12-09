@@ -1,0 +1,332 @@
+[
+ {
+  "t": 1584781200,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/src/cart.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/shop/src/pay.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/notes/plan.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "lyra",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/notes/guide.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "worker-x",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/tests/test_cart.py",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   }
+  ]
+ },
+ {
+  "t": 1584781203,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/src/cart.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/shop/src/pay.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/notes/plan.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "lyra",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/notes/guide.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "worker-x",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/tests/test_cart.py",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   }
+  ]
+ },
+ {
+  "t": 1584781206,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/src/cart.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/shop/src/pay.ts",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/notes/plan.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "lyra",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/work/notes/guide.md",
+     "repo": "notes",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   },
+   {
+    "lane": "worker-x",
+    "up": true,
+    "lead": null,
+    "leads": false,
+    "activity": "working",
+    "since": 1584781180,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/work/shop/tests/test_cart.py",
+     "repo": "shop",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781199
+    },
+    "voice": null,
+    "briefing": null,
+    "jobs": []
+   }
+  ]
+ }
+]

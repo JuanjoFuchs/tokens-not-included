@@ -1,0 +1,1276 @@
+[
+ {
+  "t": 1584781200,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 85200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [
+     {
+      "tool": "Edit",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "write",
+      "t": 1584781198
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 59800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781201,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781201
+    },
+    "recent": [
+     {
+      "tool": "Edit",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "write",
+      "t": 1584781201
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 89100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 60100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781202,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 89400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 60400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781203,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 89700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 60700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781204,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 90000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 61000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781205,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [
+     {
+      "tool": "Edit",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "write",
+      "t": 1584781205
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 93900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 61300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781206,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 94200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 61600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781207,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 94500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 61900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781208,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 94800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781209,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 95100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ }
+]

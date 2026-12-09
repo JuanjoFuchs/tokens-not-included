@@ -1,0 +1,39 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "idle", "since": 1584781191, "doing": null,
+        "recent": [{ "tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781190 }],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781220,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781215,
+        "doing": { "tool": "Read", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781218 },
+        "recent": [{ "tool": "Read", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781218 },
+                   { "tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781190 }],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781232,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781215,
+        "doing": { "tool": "Edit", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781231 },
+        "recent": [{ "tool": "Edit", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781231 },
+                   { "tool": "Read", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781218 }],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781245,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "idle", "since": 1584781244, "doing": null,
+        "recent": [{ "tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781244 },
+                   { "tool": "Edit", "target": "D:/work/board/kanban.html", "repo": "board", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781231 }],
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

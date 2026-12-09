@@ -1,0 +1,50 @@
+{
+  "name": "tokens-not-included",
+  "version": "0.1.0",
+  "description": "A full-screen colony for your fleet of Claude Code agents. Unofficial. Not affiliated with, endorsed by or sponsored by Klei Entertainment. Inspired by Oxygen Not Included.",
+  "license": "MIT AND CC-BY-NC-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuanjoFuchs/tokens-not-included.git"
+  },
+  "type": "module",
+  "bin": {
+    "tokens-not-included": "dist/main.js",
+    "tni": "dist/main.js",
+    "tni-agents": "dist/agents.js"
+  },
+  "files": [
+    "dist",
+    "web",
+    "!web/cast/hd",
+    "web/cast/hd/orion",
+    "web/cast/hd/rigel",
+    "web/cast/hd/sirius",
+    "web/cast/hd/vega",
+    "schema",
+    "ASSETS-LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs && esbuild src/web/main.ts --bundle --format=esm --target=es2022 --sourcemap --minify --outfile=web/app.js",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && vitest run --config vitest.python.config.ts",
+    "test:slow": "vitest run --config vitest.slow.config.ts",
+    "check": "vitest run && vitest run --config vitest.python.config.ts && tsc --noEmit",
+    "check:full": "vitest run && vitest run --config vitest.python.config.ts && vitest run --config vitest.slow.config.ts && vitest run --config vitest.timing.config.ts && vitest run --config vitest.contract.config.ts && tsc --noEmit",
+    "e2e": "python scripts/e2e.py",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/three": "^0.186.0",
+    "esbuild": "^0.28.2",
+    "rolldown": "^1.2.15",
+    "three": "^0.186.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

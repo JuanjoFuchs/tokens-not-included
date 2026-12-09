@@ -1,0 +1,143 @@
+{
+ "measured": "the page on fixture nineteen-floors, document 3, snapshot().spots: each station's offset from the ladder (dl) and its floor's walking line (y), world units",
+ "order": [
+  "repo-16",
+  "repo-15",
+  "repo-14",
+  "repo-13",
+  "repo-12",
+  "repo-11",
+  "repo-10",
+  "repo-09",
+  "repo-08",
+  "repo-07",
+  "repo-06",
+  "repo-05",
+  "repo-04",
+  "repo-03",
+  "repo-02",
+  "repo-01",
+  "$ commands",
+  "$ git",
+  "$ gh",
+  "cafe",
+  "sleep"
+ ],
+ "spots": {
+  "repo-16|o|src/main.ts": {
+   "dl": 339,
+   "y": -383.58,
+   "on": "repo-16"
+  },
+  "repo-15|o|src/main.ts": {
+   "dl": 339,
+   "y": -772.5799999999999,
+   "on": "repo-15"
+  },
+  "repo-14|o|src/main.ts": {
+   "dl": 339,
+   "y": -1161.58,
+   "on": "repo-14"
+  },
+  "repo-13|o|src/main.ts": {
+   "dl": 339,
+   "y": -1550.58,
+   "on": "repo-13"
+  },
+  "repo-12|o|src/main.ts": {
+   "dl": 339,
+   "y": -1939.58,
+   "on": "repo-12"
+  },
+  "repo-11|o|src/main.ts": {
+   "dl": 339,
+   "y": -2328.58,
+   "on": "repo-11"
+  },
+  "repo-10|o|src/main.ts": {
+   "dl": 339,
+   "y": -2717.58,
+   "on": "repo-10"
+  },
+  "repo-09|o|src/main.ts": {
+   "dl": 339,
+   "y": -3106.58,
+   "on": "repo-09"
+  },
+  "repo-08|o|src/main.ts": {
+   "dl": 339,
+   "y": -3495.58,
+   "on": "repo-08"
+  },
+  "repo-07|o|src/main.ts": {
+   "dl": 339,
+   "y": -3884.58,
+   "on": "repo-07"
+  },
+  "repo-06|o|src/main.ts": {
+   "dl": 339,
+   "y": -4273.58,
+   "on": "repo-06"
+  },
+  "repo-05|o|src/main.ts": {
+   "dl": 339,
+   "y": -4662.58,
+   "on": "repo-05"
+  },
+  "repo-04|o|src/main.ts": {
+   "dl": 339,
+   "y": -5051.58,
+   "on": "repo-04"
+  },
+  "repo-03|o|src/main.ts": {
+   "dl": 339,
+   "y": -5440.58,
+   "on": "repo-03"
+  },
+  "repo-02|o|src/main.ts": {
+   "dl": 339,
+   "y": -5829.58,
+   "on": "repo-02"
+  },
+  "repo-01|o|src/main.ts": {
+   "dl": 339,
+   "y": -6218.58,
+   "on": "repo-01"
+  },
+  "$ commands|m|npm": {
+   "dl": 339,
+   "y": -6607.58,
+   "on": "$ commands"
+  },
+  "$ git|m|commit": {
+   "dl": 339,
+   "y": -6996.58,
+   "on": "$ git"
+  },
+  "$ git|m|status": {
+   "dl": -339,
+   "y": -6996.58,
+   "on": "$ git"
+  },
+  "$ git|m|diff": {
+   "dl": 639,
+   "y": -6996.58,
+   "on": "$ git"
+  },
+  "$ gh|m|run": {
+   "dl": 339,
+   "y": -7385.58,
+   "on": "$ gh"
+  },
+  "$ gh|m|pr": {
+   "dl": -339,
+   "y": -7385.58,
+   "on": "$ gh"
+  },
+  "$ gh|m|issue": {
+   "dl": 639,
+   "y": -7385.58,
+   "on": "$ gh"
+  }
+ }
+}

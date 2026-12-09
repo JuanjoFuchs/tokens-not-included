@@ -1,0 +1,1420 @@
+{
+ "since": "2020-02-01T07:05:33+00:00",
+ "totals": {
+  "1d652663-3bcc-4dd3-aa87-455cf9fa656b": {
+   "commands": {},
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "22a05be2-202a-4b35-ad3b-5ff20a2b99f2": {
+   "commands": {},
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "67fa7153-ca67-4183-9858-23596d3cd348": {
+   "commands": {
+    "agent general-purpose": {
+     "cmd": "agent",
+     "in_chars": 2115,
+     "last_in_chars": 705,
+     "last_in_t": 1580541099.989,
+     "last_out_chars": 648,
+     "last_out_t": 1580541100.0,
+     "n": 3,
+     "out_chars": 1944,
+     "sub": "general-purpose",
+     "t": 1580541100.0
+    },
+    "command-bridge watch": {
+     "cmd": "command-bridge",
+     "in_chars": 81,
+     "last_in_chars": 81,
+     "last_in_t": 1580540750.361,
+     "last_out_chars": 300,
+     "last_out_t": 1580540750.967,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "watch",
+     "t": 1580540750.967
+    },
+    "f212": {
+     "cmd": "f212",
+     "in_chars": 196,
+     "last_in_chars": 98,
+     "last_in_t": 1580541752.353,
+     "last_out_chars": 150,
+     "last_out_t": 1580541752.835,
+     "n": 2,
+     "out_chars": 300,
+     "sub": null,
+     "t": 1580541752.835
+    },
+    "f214": {
+     "cmd": "f214",
+     "in_chars": 228,
+     "last_in_chars": 81,
+     "last_in_t": 1580541230.229,
+     "last_out_chars": 74,
+     "last_out_t": 1580541231.503,
+     "n": 2,
+     "out_chars": 374,
+     "sub": null,
+     "t": 1580541231.503
+    },
+    "f91": {
+     "cmd": "f91",
+     "in_chars": 251,
+     "last_in_chars": 98,
+     "last_in_t": 1580541752.353,
+     "last_out_chars": 150,
+     "last_out_t": 1580541752.835,
+     "n": 3,
+     "out_chars": 500,
+     "sub": null,
+     "t": 1580541752.835
+    },
+    "git add": {
+     "cmd": "git",
+     "in_chars": 258,
+     "last_in_chars": 111,
+     "last_in_t": 1580541743.528,
+     "last_out_chars": 81,
+     "last_out_t": 1580541747.412,
+     "n": 3,
+     "out_chars": 681,
+     "sub": "add",
+     "t": 1580541747.412
+    },
+    "git diff": {
+     "cmd": "git",
+     "in_chars": 90,
+     "last_in_chars": 90,
+     "last_in_t": 1580541041.317,
+     "last_out_chars": 300,
+     "last_out_t": 1580541043.097,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "diff",
+     "t": 1580541043.097
+    },
+    "git log": {
+     "cmd": "git",
+     "in_chars": 163,
+     "last_in_chars": 76,
+     "last_in_t": 1580542182.352,
+     "last_out_chars": 186,
+     "last_out_t": 1580542183.563,
+     "n": 2,
+     "out_chars": 786,
+     "sub": "log",
+     "t": 1580542183.563
+    },
+    "git w": {
+     "cmd": "git",
+     "in_chars": 345,
+     "last_in_chars": 115,
+     "last_in_t": 1580542176.311,
+     "last_out_chars": 111,
+     "last_out_t": 1580542178.219,
+     "n": 3,
+     "out_chars": 333,
+     "sub": "w",
+     "t": 1580542178.219
+    },
+    "s19.py": {
+     "cmd": "s19.py",
+     "in_chars": 55,
+     "last_in_chars": 55,
+     "last_in_t": 1580541597.484,
+     "last_out_chars": 200,
+     "last_out_t": 1580541599.637,
+     "n": 1,
+     "out_chars": 200,
+     "sub": null,
+     "t": 1580541599.637
+    },
+    "s20.py w": {
+     "cmd": "s20.py",
+     "in_chars": 111,
+     "last_in_chars": 111,
+     "last_in_t": 1580541743.528,
+     "last_out_chars": 81,
+     "last_out_t": 1580541747.412,
+     "n": 1,
+     "out_chars": 81,
+     "sub": "w",
+     "t": 1580541747.412
+    },
+    "search find": {
+     "cmd": "search",
+     "in_chars": 147,
+     "last_in_chars": 147,
+     "last_in_t": 1580541088.145,
+     "last_out_chars": 300,
+     "last_out_t": 1580541089.437,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "find",
+     "t": 1580541089.437
+    },
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 1566,
+     "last_in_chars": 63,
+     "last_in_t": 1580541605.708,
+     "last_out_chars": 1,
+     "last_out_t": 1580541727.154,
+     "n": 7,
+     "out_chars": 2351,
+     "sub": "grep",
+     "t": 1580541727.154
+    },
+    "search rg": {
+     "cmd": "search",
+     "in_chars": 1226,
+     "last_in_chars": 57,
+     "last_in_t": 1580541733.875,
+     "last_out_chars": 300,
+     "last_out_t": 1580541735.584,
+     "n": 16,
+     "out_chars": 3943,
+     "sub": "rg",
+     "t": 1580541735.584
+    },
+    "w": {
+     "cmd": "w",
+     "in_chars": 398,
+     "last_in_chars": 146,
+     "last_in_t": 1580541756.067,
+     "last_out_chars": 600,
+     "last_out_t": 1580542168.679,
+     "n": 4,
+     "out_chars": 884,
+     "sub": null,
+     "t": 1580542168.679
+    }
+   },
+   "commit_dirs": {
+    "/d90/Users/d1/AppData/Local/Temp/d42/d43/d44/f91\\w": {
+     "n": 2,
+     "t": 1580542176.311
+    }
+   },
+   "commits": 2,
+   "files": {
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f206.md": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541069.101,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f222.txt": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541127.568,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f231.py": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541594.818,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f209.md": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "read",
+     "read": 1,
+     "t": 1580541525.166,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d23\\d192\\f230.kts": {
+     "chars": 94,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541582.217,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d23\\d192\\src\\d193\\d194\\dev\\d195\\d196\\f197.kt": {
+     "chars": 64,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541574.222,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f187.py": {
+     "chars": 347,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540970.772,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f189.py": {
+     "chars": 24,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540979.92,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f190.py": {
+     "chars": 130,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540982.414,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f199.py": {
+     "chars": 98,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541560.55,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f201.py": {
+     "chars": 106,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541566.449,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f224.py": {
+     "chars": 132,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541547.398,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f226.py": {
+     "chars": 43,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541558.398,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f47.py": {
+     "chars": 183,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540978.024,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\web\\f198.html": {
+     "chars": 1060,
+     "edit": 7,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541013.602,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\f202.txt": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541032.217,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f227.py": {
+     "chars": 29,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541562.448,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f228.py": {
+     "chars": 17,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541568.298,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f229.py": {
+     "chars": 17,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541570.147,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\specs\\f168\\f232.md": {
+     "chars": 58,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541603.209,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f188.py": {
+     "chars": 300,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540973.919,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f191.py": {
+     "chars": 138,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540986.537,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f200.py": {
+     "chars": 340,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541584.399,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f223.py": {
+     "chars": 131,
+     "edit": 4,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541741.125,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f225.py": {
+     "chars": 615,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541556.401,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\tasks\\f73.output": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "read",
+     "read": 1,
+     "t": 1580540744.808,
+     "write": 0
+    },
+    "D:\\d1\\dev\\d10\\d49\\d50\\d53\\f241.md": {
+     "chars": 648,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580542209.802,
+     "write": 1
+    },
+    "D:\\d1\\dev\\d10\\d49\\d50\\d53\\f74.md": {
+     "chars": 444,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540749.459,
+     "write": 0
+    }
+   },
+   "last_commit": null
+  },
+  "99565016-8716-45aa-b48f-756900d576cf": {
+   "commands": {
+    "agent web-fetch": {
+     "cmd": "agent",
+     "in_chars": 1340,
+     "last_in_chars": 670,
+     "last_in_t": 1582354884.102,
+     "last_out_chars": 627,
+     "last_out_t": 1582354927.455,
+     "n": 2,
+     "out_chars": 1254,
+     "sub": "web-fetch",
+     "t": 1582354927.455
+    },
+    "command-bridge say": {
+     "cmd": "command-bridge",
+     "in_chars": 68,
+     "last_in_chars": 68,
+     "last_in_t": 1582354807.996,
+     "last_out_chars": 124,
+     "last_out_t": 1582354810.737,
+     "n": 1,
+     "out_chars": 124,
+     "sub": "say",
+     "t": 1582354810.737
+    },
+    "command-bridge watch": {
+     "cmd": "command-bridge",
+     "in_chars": 181,
+     "last_in_chars": 97,
+     "last_in_t": 1582354879.84,
+     "last_out_chars": 437,
+     "last_out_t": 1582354881.93,
+     "n": 2,
+     "out_chars": 1766,
+     "sub": "watch",
+     "t": 1582354881.93
+    },
+    "copy-item": {
+     "cmd": "copy-item",
+     "in_chars": 104,
+     "last_in_chars": 52,
+     "last_in_t": 1582354932.958,
+     "last_out_chars": 100,
+     "last_out_t": 1582354938.138,
+     "n": 2,
+     "out_chars": 200,
+     "sub": null,
+     "t": 1582354938.138
+    },
+    "f280": {
+     "cmd": "f280",
+     "in_chars": 52,
+     "last_in_chars": 52,
+     "last_in_t": 1582354932.958,
+     "last_out_chars": 100,
+     "last_out_t": 1582354938.138,
+     "n": 1,
+     "out_chars": 100,
+     "sub": null,
+     "t": 1582354938.138
+    },
+    "new-item": {
+     "cmd": "new-item",
+     "in_chars": 52,
+     "last_in_chars": 52,
+     "last_in_t": 1582354932.958,
+     "last_out_chars": 100,
+     "last_out_t": 1582354938.138,
+     "n": 1,
+     "out_chars": 100,
+     "sub": null,
+     "t": 1582354938.138
+    },
+    "out-null": {
+     "cmd": "out-null",
+     "in_chars": 52,
+     "last_in_chars": 52,
+     "last_in_t": 1582354932.958,
+     "last_out_chars": 100,
+     "last_out_t": 1582354938.138,
+     "n": 1,
+     "out_chars": 100,
+     "sub": null,
+     "t": 1582354938.138
+    },
+    "python": {
+     "cmd": "python",
+     "in_chars": 52,
+     "last_in_chars": 52,
+     "last_in_t": 1582354932.958,
+     "last_out_chars": 100,
+     "last_out_t": 1582354938.138,
+     "n": 1,
+     "out_chars": 100,
+     "sub": null,
+     "t": 1582354938.138
+    },
+    "web fetch": {
+     "cmd": "web",
+     "in_chars": 2980,
+     "last_in_chars": 423,
+     "last_in_t": 1582354905.486,
+     "last_out_chars": 600,
+     "last_out_t": 1582354918.28,
+     "n": 6,
+     "out_chars": 3000,
+     "sub": "fetch",
+     "t": 1582354918.28
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d266\\tasks\\f267.output": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "read",
+     "read": 1,
+     "t": 1582354802.268,
+     "write": 0
+    },
+    "D:\\d1\\dev\\d10\\d49\\d268\\d269\\f270.mmd": {
+     "chars": 536,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1582354869.386,
+     "write": 1
+    }
+   },
+   "last_commit": null
+  },
+  "a0d15a94-5198-4bea-988d-2cae08315ce7": {
+   "commands": {
+    "git status": {
+     "cmd": "git",
+     "in_chars": 51,
+     "last_in_chars": 51,
+     "last_in_t": 1581750029.946,
+     "last_out_chars": 36,
+     "last_out_t": 1581750035.097,
+     "n": 1,
+     "out_chars": 36,
+     "sub": "status",
+     "t": 1581750035.097
+    },
+    "qx put-several": {
+     "cmd": "qx",
+     "in_chars": 464,
+     "last_in_chars": 116,
+     "last_in_t": 1581750029.159,
+     "last_out_chars": 176,
+     "last_out_t": 1581750032.97,
+     "n": 4,
+     "out_chars": 641,
+     "sub": "put-several",
+     "t": 1581750032.97
+    }
+   },
+   "commit_dirs": {
+    "D:\\d1\\dev\\f6": {
+     "n": 4,
+     "t": 1581750029.159
+    }
+   },
+   "commits": 4,
+   "files": {},
+   "last_commit": 1581750029.159
+  },
+  "a10fc56229e55c854": {
+   "commands": {
+    "f214": {
+     "cmd": "f214",
+     "in_chars": 147,
+     "last_in_chars": 147,
+     "last_in_t": 1580541088.145,
+     "last_out_chars": 300,
+     "last_out_t": 1580541089.437,
+     "n": 1,
+     "out_chars": 300,
+     "sub": null,
+     "t": 1580541089.437
+    },
+    "search find": {
+     "cmd": "search",
+     "in_chars": 147,
+     "last_in_chars": 147,
+     "last_in_t": 1580541088.145,
+     "last_out_chars": 300,
+     "last_out_t": 1580541089.437,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "find",
+     "t": 1580541089.437
+    },
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 416,
+     "last_in_chars": 416,
+     "last_in_t": 1580541138.661,
+     "last_out_chars": 600,
+     "last_out_t": 1580541138.81,
+     "n": 1,
+     "out_chars": 600,
+     "sub": "grep",
+     "t": 1580541138.81
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "a2c5fad5-794c-46e8-836c-a0336fe7b814": {
+   "commands": {
+    "agent general-purpose": {
+     "cmd": "agent",
+     "in_chars": 706,
+     "last_in_chars": 706,
+     "last_in_t": 1583019226.39,
+     "last_out_chars": 648,
+     "last_out_t": 1583019226.424,
+     "n": 1,
+     "out_chars": 648,
+     "sub": "general-purpose",
+     "t": 1583019226.424
+    },
+    "command-bridge brief": {
+     "cmd": "command-bridge",
+     "in_chars": 40,
+     "last_in_chars": 40,
+     "last_in_t": 1583019203.845,
+     "last_out_chars": 67,
+     "last_out_t": 1583019205.767,
+     "n": 1,
+     "out_chars": 67,
+     "sub": "brief",
+     "t": 1583019205.767
+    },
+    "copy-item": {
+     "cmd": "copy-item",
+     "in_chars": 78,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 2,
+     "out_chars": 26,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "f364": {
+     "cmd": "f364",
+     "in_chars": 39,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 1,
+     "out_chars": 13,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "f366": {
+     "cmd": "f366",
+     "in_chars": 39,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 1,
+     "out_chars": 13,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "f368": {
+     "cmd": "f368",
+     "in_chars": 39,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 1,
+     "out_chars": 13,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "new-item": {
+     "cmd": "new-item",
+     "in_chars": 39,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 1,
+     "out_chars": 13,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "out-null": {
+     "cmd": "out-null",
+     "in_chars": 39,
+     "last_in_chars": 39,
+     "last_in_t": 1583019188.683,
+     "last_out_chars": 13,
+     "last_out_t": 1583019190.707,
+     "n": 1,
+     "out_chars": 13,
+     "sub": null,
+     "t": 1583019190.707
+    },
+    "s23.ps1": {
+     "cmd": "s23.ps1",
+     "in_chars": 81,
+     "last_in_chars": 81,
+     "last_in_t": 1583019205.609,
+     "last_out_chars": 60,
+     "last_out_t": 1583019212.369,
+     "n": 1,
+     "out_chars": 60,
+     "sub": null,
+     "t": 1583019212.369
+    },
+    "w": {
+     "cmd": "w",
+     "in_chars": 120,
+     "last_in_chars": 81,
+     "last_in_t": 1583019205.609,
+     "last_out_chars": 60,
+     "last_out_t": 1583019212.369,
+     "n": 2,
+     "out_chars": 73,
+     "sub": null,
+     "t": 1583019212.369
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "a3871706ca24e886e": {
+   "commands": {},
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "a52df7c32af7415a5": {
+   "commands": {
+    "web fetch": {
+     "cmd": "web",
+     "in_chars": 1331,
+     "last_in_chars": 423,
+     "last_in_t": 1582354905.486,
+     "last_out_chars": 600,
+     "last_out_t": 1582354918.28,
+     "n": 3,
+     "out_chars": 1800,
+     "sub": "fetch",
+     "t": 1582354918.28
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "a547f7847f442122a": {
+   "commands": {
+    "agent general-purpose": {
+     "cmd": "agent",
+     "in_chars": 2115,
+     "last_in_chars": 705,
+     "last_in_t": 1580541099.989,
+     "last_out_chars": 648,
+     "last_out_t": 1580541100.0,
+     "n": 3,
+     "out_chars": 1944,
+     "sub": "general-purpose",
+     "t": 1580541100.0
+    },
+    "f212": {
+     "cmd": "f212",
+     "in_chars": 196,
+     "last_in_chars": 98,
+     "last_in_t": 1580541752.353,
+     "last_out_chars": 150,
+     "last_out_t": 1580541752.835,
+     "n": 2,
+     "out_chars": 300,
+     "sub": null,
+     "t": 1580541752.835
+    },
+    "f214": {
+     "cmd": "f214",
+     "in_chars": 228,
+     "last_in_chars": 81,
+     "last_in_t": 1580541230.229,
+     "last_out_chars": 74,
+     "last_out_t": 1580541231.503,
+     "n": 2,
+     "out_chars": 374,
+     "sub": null,
+     "t": 1580541231.503
+    },
+    "f91": {
+     "cmd": "f91",
+     "in_chars": 251,
+     "last_in_chars": 98,
+     "last_in_t": 1580541752.353,
+     "last_out_chars": 150,
+     "last_out_t": 1580541752.835,
+     "n": 3,
+     "out_chars": 500,
+     "sub": null,
+     "t": 1580541752.835
+    },
+    "git add": {
+     "cmd": "git",
+     "in_chars": 258,
+     "last_in_chars": 111,
+     "last_in_t": 1580541743.528,
+     "last_out_chars": 81,
+     "last_out_t": 1580541747.412,
+     "n": 3,
+     "out_chars": 681,
+     "sub": "add",
+     "t": 1580541747.412
+    },
+    "git diff": {
+     "cmd": "git",
+     "in_chars": 90,
+     "last_in_chars": 90,
+     "last_in_t": 1580541041.317,
+     "last_out_chars": 300,
+     "last_out_t": 1580541043.097,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "diff",
+     "t": 1580541043.097
+    },
+    "git log": {
+     "cmd": "git",
+     "in_chars": 163,
+     "last_in_chars": 76,
+     "last_in_t": 1580542182.352,
+     "last_out_chars": 186,
+     "last_out_t": 1580542183.563,
+     "n": 2,
+     "out_chars": 786,
+     "sub": "log",
+     "t": 1580542183.563
+    },
+    "git w": {
+     "cmd": "git",
+     "in_chars": 345,
+     "last_in_chars": 115,
+     "last_in_t": 1580542176.311,
+     "last_out_chars": 111,
+     "last_out_t": 1580542178.219,
+     "n": 3,
+     "out_chars": 333,
+     "sub": "w",
+     "t": 1580542178.219
+    },
+    "s19.py": {
+     "cmd": "s19.py",
+     "in_chars": 55,
+     "last_in_chars": 55,
+     "last_in_t": 1580541597.484,
+     "last_out_chars": 200,
+     "last_out_t": 1580541599.637,
+     "n": 1,
+     "out_chars": 200,
+     "sub": null,
+     "t": 1580541599.637
+    },
+    "s20.py w": {
+     "cmd": "s20.py",
+     "in_chars": 111,
+     "last_in_chars": 111,
+     "last_in_t": 1580541743.528,
+     "last_out_chars": 81,
+     "last_out_t": 1580541747.412,
+     "n": 1,
+     "out_chars": 81,
+     "sub": "w",
+     "t": 1580541747.412
+    },
+    "search find": {
+     "cmd": "search",
+     "in_chars": 147,
+     "last_in_chars": 147,
+     "last_in_t": 1580541088.145,
+     "last_out_chars": 300,
+     "last_out_t": 1580541089.437,
+     "n": 1,
+     "out_chars": 300,
+     "sub": "find",
+     "t": 1580541089.437
+    },
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 1566,
+     "last_in_chars": 63,
+     "last_in_t": 1580541605.708,
+     "last_out_chars": 1,
+     "last_out_t": 1580541727.154,
+     "n": 7,
+     "out_chars": 2351,
+     "sub": "grep",
+     "t": 1580541727.154
+    },
+    "search rg": {
+     "cmd": "search",
+     "in_chars": 1226,
+     "last_in_chars": 57,
+     "last_in_t": 1580541733.875,
+     "last_out_chars": 300,
+     "last_out_t": 1580541735.584,
+     "n": 16,
+     "out_chars": 3943,
+     "sub": "rg",
+     "t": 1580541735.584
+    },
+    "w": {
+     "cmd": "w",
+     "in_chars": 398,
+     "last_in_chars": 146,
+     "last_in_t": 1580541756.067,
+     "last_out_chars": 600,
+     "last_out_t": 1580542168.679,
+     "n": 4,
+     "out_chars": 884,
+     "sub": null,
+     "t": 1580542168.679
+    }
+   },
+   "commit_dirs": {
+    "/d90/Users/d1/AppData/Local/Temp/d42/d43/d44/f91\\w": {
+     "n": 2,
+     "t": 1580542176.311
+    }
+   },
+   "commits": 2,
+   "files": {
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f206.md": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541069.101,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f222.txt": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541127.568,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\d178\\f231.py": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541594.818,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f209.md": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "read",
+     "read": 1,
+     "t": 1580541525.166,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d23\\d192\\f230.kts": {
+     "chars": 94,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541582.217,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d23\\d192\\src\\d193\\d194\\dev\\d195\\d196\\f197.kt": {
+     "chars": 64,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541574.222,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f187.py": {
+     "chars": 347,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540970.772,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f189.py": {
+     "chars": 24,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540979.92,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f190.py": {
+     "chars": 130,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540982.414,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f199.py": {
+     "chars": 98,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541560.55,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f201.py": {
+     "chars": 106,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541566.449,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f224.py": {
+     "chars": 132,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541547.398,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f226.py": {
+     "chars": 43,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541558.398,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\f47.py": {
+     "chars": 183,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540978.024,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\d46\\web\\f198.html": {
+     "chars": 1060,
+     "edit": 7,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541013.602,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\f202.txt": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "write",
+     "read": 0,
+     "t": 1580541032.217,
+     "write": 1
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f227.py": {
+     "chars": 29,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541562.448,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f228.py": {
+     "chars": 17,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541568.298,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\scripts\\f229.py": {
+     "chars": 17,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541570.147,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\specs\\f168\\f232.md": {
+     "chars": 58,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541603.209,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f188.py": {
+     "chars": 300,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540973.919,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f191.py": {
+     "chars": 138,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580540986.537,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f200.py": {
+     "chars": 340,
+     "edit": 3,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541584.399,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f223.py": {
+     "chars": 131,
+     "edit": 4,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541741.125,
+     "write": 0
+    },
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d44\\f91\\f93\\tests\\f225.py": {
+     "chars": 615,
+     "edit": 2,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580541556.401,
+     "write": 0
+    },
+    "D:\\d1\\dev\\d10\\d49\\d50\\d53\\f241.md": {
+     "chars": 648,
+     "edit": 1,
+     "last_op": "edit",
+     "read": 0,
+     "t": 1580542209.802,
+     "write": 1
+    }
+   },
+   "last_commit": 1580542176.311
+  },
+  "a663dee112fc068ce": {
+   "commands": {},
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "aa156e8bec84cb635": {
+   "commands": {
+    "web fetch": {
+     "cmd": "web",
+     "in_chars": 1649,
+     "last_in_chars": 429,
+     "last_in_t": 1582354835.95,
+     "last_out_chars": 600,
+     "last_out_t": 1582354844.653,
+     "n": 3,
+     "out_chars": 1200,
+     "sub": "fetch",
+     "t": 1582354844.653
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "aa3079ca1d33cb758": {
+   "commands": {
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 342,
+     "last_in_chars": 342,
+     "last_in_t": 1580541154.964,
+     "last_out_chars": 600,
+     "last_out_t": 1580541155.116,
+     "n": 1,
+     "out_chars": 600,
+     "sub": "grep",
+     "t": 1580541155.116
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "ac9736d31945f5710": {
+   "commands": {
+    "f214": {
+     "cmd": "f214",
+     "in_chars": 81,
+     "last_in_chars": 81,
+     "last_in_t": 1580541230.229,
+     "last_out_chars": 74,
+     "last_out_t": 1580541231.503,
+     "n": 1,
+     "out_chars": 74,
+     "sub": null,
+     "t": 1580541231.503
+    },
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 426,
+     "last_in_chars": 426,
+     "last_in_t": 1580541103.886,
+     "last_out_chars": 600,
+     "last_out_t": 1580541104.203,
+     "n": 1,
+     "out_chars": 600,
+     "sub": "grep",
+     "t": 1580541104.203
+    },
+    "search rg": {
+     "cmd": "search",
+     "in_chars": 162,
+     "last_in_chars": 81,
+     "last_in_t": 1580541230.229,
+     "last_out_chars": 74,
+     "last_out_t": 1580541231.503,
+     "n": 2,
+     "out_chars": 148,
+     "sub": "rg",
+     "t": 1580541231.503
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "afa5c6dd8376edb38": {
+   "commands": {
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 247,
+     "last_in_chars": 247,
+     "last_in_t": 1581145227.58,
+     "last_out_chars": 600,
+     "last_out_t": 1581145227.842,
+     "n": 1,
+     "out_chars": 600,
+     "sub": "grep",
+     "t": 1581145227.842
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {},
+   "last_commit": null
+  },
+  "f30603e5-3565-4ece-830c-fec276278c78": {
+   "commands": {
+    "agent general-purpose": {
+     "cmd": "agent",
+     "in_chars": 705,
+     "last_in_chars": 705,
+     "last_in_t": 1581145224.588,
+     "last_out_chars": 648,
+     "last_out_t": 1581145224.625,
+     "n": 1,
+     "out_chars": 648,
+     "sub": "general-purpose",
+     "t": 1581145224.625
+    },
+    "command-bridge watch": {
+     "cmd": "command-bridge",
+     "in_chars": 97,
+     "last_in_chars": 97,
+     "last_in_t": 1581145229.283,
+     "last_out_chars": 437,
+     "last_out_t": 1581145230.201,
+     "n": 1,
+     "out_chars": 437,
+     "sub": "watch",
+     "t": 1581145230.201
+    },
+    "f297": {
+     "cmd": "f297",
+     "in_chars": 102,
+     "last_in_chars": 60,
+     "last_in_t": 1581145406.881,
+     "last_out_chars": 37,
+     "last_out_t": 1581145411.52,
+     "n": 2,
+     "out_chars": 49,
+     "sub": null,
+     "t": 1581145411.52
+    },
+    "f299.py": {
+     "cmd": "f299.py",
+     "in_chars": 42,
+     "last_in_chars": 42,
+     "last_in_t": 1581145236.98,
+     "last_out_chars": 12,
+     "last_out_t": 1581145403.351,
+     "n": 1,
+     "out_chars": 12,
+     "sub": null,
+     "t": 1581145403.351
+    },
+    "get-item": {
+     "cmd": "get-item",
+     "in_chars": 60,
+     "last_in_chars": 60,
+     "last_in_t": 1581145406.881,
+     "last_out_chars": 37,
+     "last_out_t": 1581145411.52,
+     "n": 1,
+     "out_chars": 37,
+     "sub": null,
+     "t": 1581145411.52
+    },
+    "python -c (inline)": {
+     "cmd": "python",
+     "in_chars": 42,
+     "last_in_chars": 42,
+     "last_in_t": 1581145236.98,
+     "last_out_chars": 12,
+     "last_out_t": 1581145403.351,
+     "n": 1,
+     "out_chars": 12,
+     "sub": "-c (inline)",
+     "t": 1581145403.351
+    },
+    "s22.py w": {
+     "cmd": "s22.py",
+     "in_chars": 48,
+     "last_in_chars": 48,
+     "last_in_t": 1581145200.583,
+     "last_out_chars": 21,
+     "last_out_t": 1581145206.805,
+     "n": 1,
+     "out_chars": 21,
+     "sub": "w",
+     "t": 1581145206.805
+    },
+    "search grep": {
+     "cmd": "search",
+     "in_chars": 247,
+     "last_in_chars": 247,
+     "last_in_t": 1581145227.58,
+     "last_out_chars": 600,
+     "last_out_t": 1581145227.842,
+     "n": 1,
+     "out_chars": 600,
+     "sub": "grep",
+     "t": 1581145227.842
+    }
+   },
+   "commit_dirs": {},
+   "commits": 0,
+   "files": {
+    "C:\\Users\\d1\\AppData\\Local\\Temp\\d42\\d43\\d289\\tasks\\f290.output": {
+     "chars": 600,
+     "edit": 0,
+     "last_op": "read",
+     "read": 1,
+     "t": 1581145226.716,
+     "write": 0
+    }
+   },
+   "last_commit": null
+  }
+ }
+}

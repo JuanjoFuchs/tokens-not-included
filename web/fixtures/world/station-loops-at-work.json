@@ -1,0 +1,134 @@
+[
+  {
+    "t": 1584781200,
+    "floors": [
+      {
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
+        "stations": [
+          {
+            "key": "$ command-bridge|m|shot",
+            "art": "station:shot",
+            "label": "shot",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ command-bridge|m|status",
+            "art": "station:status",
+            "label": "status",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ command-bridge|m|doctor",
+            "art": "station:doctor",
+            "label": "doctor",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "$ command-bridge",
+          "station": "$ command-bridge|m|shot",
+          "pose": "photograph"
+        },
+        "since": 1584781190,
+        "arrive": 1584781190,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-b",
+        "color": "#4f8fe0",
+        "at": {
+          "floor": "$ command-bridge",
+          "station": "$ command-bridge|m|status",
+          "pose": "read"
+        },
+        "since": 1584781190,
+        "arrive": 1584781190,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-c",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "$ command-bridge",
+          "station": "$ command-bridge|m|doctor",
+          "pose": "fix"
+        },
+        "since": 1584781190,
+        "arrive": 1584781190,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "worker-d",
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584781100,
+        "arrive": 1584781100,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      }
+    ],
+    "beds": 4
+  }
+]

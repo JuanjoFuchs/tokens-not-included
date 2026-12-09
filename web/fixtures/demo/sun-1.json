@@ -1,0 +1,1138 @@
+[
+ {
+  "t": 1584781200,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 80000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 110000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 48000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 44000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781201,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781201
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 83100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 110000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 48000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 44000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781202,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 83400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+      "repo": "JuanjoFuchs.github.io",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781202
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 110000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 48000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 44000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781203,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 83700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781203
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781203
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 113100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 48000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 44000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781204,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781203
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 113400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781204
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781204
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 44000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781205,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781203
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 113700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781204
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781205
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 47100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781206,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781203
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781204
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 47400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781207,
+  "agents": [
+   {
+    "lane": "magnus",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781201
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "atlas",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/JuanjoFuchs.github.io/_posts/2026-11-10-the-fridge-screen.md",
+     "repo": "JuanjoFuchs.github.io",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781202
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "kepler",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781203
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 114300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "dexter",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781204
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 52000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 47700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": "magnus",
+    "leads": false,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": null,
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 36000,
+     "window": 200000
+    }
+   }
+  ]
+ }
+]

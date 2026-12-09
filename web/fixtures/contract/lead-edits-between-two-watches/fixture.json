@@ -1,0 +1,97 @@
+{
+ "about": "A lead parked in its watch (idle, its hand down), its watch returns, it writes its status file in 0.1 s and is back in its next watch 0.3 s later. The hidden moment is the builder's own document between the sampled two.",
+ "repos": {
+  "D:/work/board": "board"
+ },
+ "moments": [
+  {
+   "t": 1584781200,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781200.6,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   },
+   "hidden": true
+  },
+  {
+   "t": 1584781201,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781202,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781203,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781204,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781205,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  },
+  {
+   "t": 1584781206,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  }
+ ]
+}

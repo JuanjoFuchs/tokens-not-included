@@ -1,0 +1,86 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/api.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/a.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199.8 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781205,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/a.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199.8 },
+        "voice": null, "briefing": { "with": "worker-a", "dir": "from", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781206,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/b.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781205.5 },
+        "voice": null, "briefing": { "with": "worker-a", "dir": "from", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781208,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/c.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781207.5 },
+        "voice": null, "briefing": { "with": "worker-a", "dir": "from", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781213,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/d.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781212.5 },
+        "voice": null, "briefing": { "with": "worker-a", "dir": "from", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781215,
+    "agents": [
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Edit", "target": "D:/work/app/src/d.ts", "repo": "app", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781212.5 },
+        "voice": null, "briefing": { "with": "worker-a", "dir": "from", "t": 1584781204 }, "jobs": [] },
+      { "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781140,
+        "doing": { "tool": "Read", "target": "D:/work/lib/src/util.ts", "repo": "lib", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781199.5 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

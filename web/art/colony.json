@@ -1,0 +1,483 @@
+{
+ "rows": [
+  "fix",
+  "hammer",
+  "lever",
+  "rummage",
+  "handup",
+  "sleep",
+  "coffee",
+  "walk"
+ ],
+ "looks": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "machines": [
+  "git",
+  "search",
+  "script",
+  "web",
+  "deploy",
+  "herdr",
+  "bridge",
+  "other"
+ ],
+ "rooms": {
+  "machines": [
+   1200,
+   435
+  ],
+  "workshop": [
+   1200,
+   436
+  ],
+  "sleep": [
+   1200,
+   435
+  ],
+  "cafe": [
+   1200,
+   436
+  ]
+ },
+ "floor_y": 0.868,
+ "machine_size": {
+  "git": [
+   174,
+   212
+  ],
+  "search": [
+   221,
+   190
+  ],
+  "script": [
+   220,
+   229
+  ],
+  "web": [
+   126,
+   239
+  ],
+  "deploy": [
+   194,
+   209
+  ],
+  "herdr": [
+   192,
+   201
+  ],
+  "bridge": [
+   212,
+   187
+  ],
+  "other": [
+   224,
+   206
+  ]
+ },
+ "cell": [
+  167,
+  209
+ ],
+ "stand_h": 150,
+ "move_cell": [
+  138,
+  174
+ ],
+ "talk_cell": [
+  120,
+  168
+ ],
+ "talk_rows": [
+  "talk",
+  "nod",
+  "still",
+  "think",
+  "read",
+  "listen"
+ ],
+ "stations": [
+  "watch",
+  "say",
+  "brief",
+  "status",
+  "point",
+  "canvas",
+  "reload",
+  "shot",
+  "doctor",
+  "power",
+  "mail",
+  "describe",
+  "delegate",
+  "telegraph",
+  "files",
+  "other"
+ ],
+ "station_size": {
+  "watch": [
+   177,
+   225
+  ],
+  "say": [
+   121,
+   200
+  ],
+  "brief": [
+   186,
+   232
+  ],
+  "status": [
+   228,
+   218
+  ],
+  "point": [
+   126,
+   213
+  ],
+  "canvas": [
+   211,
+   229
+  ],
+  "reload": [
+   223,
+   196
+  ],
+  "shot": [
+   166,
+   221
+  ],
+  "doctor": [
+   201,
+   205
+  ],
+  "power": [
+   224,
+   204
+  ],
+  "mail": [
+   216,
+   202
+  ],
+  "describe": [
+   215,
+   215
+  ],
+  "delegate": [
+   219,
+   226
+  ],
+  "telegraph": [
+   223,
+   195
+  ],
+  "files": [
+   210,
+   223
+  ],
+  "other": [
+   237,
+   217
+  ]
+ },
+ "vault_stations": [
+  "guide",
+  "reference",
+  "project",
+  "research",
+  "article",
+  "concept",
+  "reflection",
+  "meeting",
+  "person",
+  "blog",
+  "book",
+  "inbox"
+ ],
+ "vault_size": {
+  "guide": [
+   202,
+   232
+  ],
+  "reference": [
+   224,
+   189
+  ],
+  "project": [
+   240,
+   193
+  ],
+  "research": [
+   231,
+   228
+  ],
+  "article": [
+   197,
+   214
+  ],
+  "concept": [
+   217,
+   205
+  ],
+  "reflection": [
+   167,
+   229
+  ],
+  "meeting": [
+   198,
+   229
+  ],
+  "person": [
+   190,
+   223
+  ],
+  "blog": [
+   225,
+   218
+  ],
+  "book": [
+   225,
+   212
+  ],
+  "inbox": [
+   209,
+   227
+  ]
+ },
+ "props": [
+  "mainframe",
+  "mainframe-open",
+  "desk",
+  "chair",
+  "cot",
+  "mug",
+  "lamp",
+  "plant"
+ ],
+ "prop_size": {
+  "mainframe": [
+   139,
+   285
+  ],
+  "mainframe-open": [
+   171,
+   286
+  ],
+  "desk": [
+   276,
+   203
+  ],
+  "chair": [
+   141,
+   178
+  ],
+  "cot": [
+   333,
+   135
+  ],
+  "mug": [
+   75,
+   63
+  ],
+  "lamp": [
+   134,
+   100
+  ],
+  "plant": [
+   155,
+   170
+  ],
+  "bunk": [
+   220,
+   259
+  ],
+  "bunk-bare": [
+   220,
+   259
+  ]
+ },
+ "characters": [],
+ "acts": [],
+ "act_rows": [],
+ "act_have": {},
+ "fringe": "baked",
+ "machine_loops": {
+  "script": {
+   "sheet": "machine-script-loop.webp",
+   "frames": 4,
+   "frame": [
+    364,
+    374
+   ],
+   "still": [
+    353,
+    366
+   ],
+   "still_at": [
+    5,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "git": {
+   "sheet": "machine-git-loop.webp",
+   "frames": 4,
+   "frame": [
+    328,
+    348
+   ],
+   "still": [
+    280,
+    340
+   ],
+   "still_at": [
+    10,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "web": {
+   "sheet": "machine-web-loop.webp",
+   "frames": 4,
+   "frame": [
+    242,
+    403
+   ],
+   "still": [
+    202,
+    383
+   ],
+   "still_at": [
+    21,
+    16
+   ],
+   "frame_s": 0.15
+  },
+  "bridge": {
+   "sheet": "machine-bridge-loop.webp",
+   "frames": 4,
+   "frame": [
+    347,
+    307
+   ],
+   "still": [
+    339,
+    299
+   ],
+   "still_at": [
+    4,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "deploy": {
+   "sheet": "machine-deploy-loop.webp",
+   "frames": 4,
+   "frame": [
+    355,
+    342
+   ],
+   "still": [
+    311,
+    334
+   ],
+   "still_at": [
+    10,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "search": {
+   "sheet": "machine-search-loop.webp",
+   "frames": 4,
+   "frame": [
+    362,
+    312
+   ],
+   "still": [
+    354,
+    304
+   ],
+   "still_at": [
+    4,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "herdr": {
+   "sheet": "machine-herdr-loop.webp",
+   "frames": 4,
+   "frame": [
+    315,
+    330
+   ],
+   "still": [
+    307,
+    322
+   ],
+   "still_at": [
+    4,
+    4
+   ],
+   "frame_s": 0.15
+  },
+  "other": {
+   "sheet": "machine-other-loop.webp",
+   "frames": 4,
+   "frame": [
+    378,
+    330
+   ],
+   "still": [
+    358,
+    330
+   ],
+   "still_at": [
+    0,
+    0
+   ],
+   "frame_s": 0.15
+  }
+ },
+ "station_loops": {
+  "shot": {
+   "sheet": "station-shot-loop.webp",
+   "frames": 4,
+   "frame": [
+    22,
+    33
+   ],
+   "still": [
+    265,
+    354
+   ],
+   "still_at": [
+    -34,
+    -79
+   ],
+   "frame_s": 0.15,
+   "over": true
+  },
+  "status": {
+   "sheet": "station-status-loop.webp",
+   "frames": 4,
+   "frame": [
+    222,
+    61
+   ],
+   "still": [
+    365,
+    349
+   ],
+   "still_at": [
+    -53,
+    -73
+   ],
+   "frame_s": 0.15,
+   "over": true
+  }
+ }
+}

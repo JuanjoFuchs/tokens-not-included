@@ -1,0 +1,24 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "4f1c2e9a", "up": false, "lead": null, "leads": false, "activity": "idle", "since": 1584771200, "doing": null, "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Read", "target": "D:/work/shop/src/api.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "read", "t": 1584781198 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781205,
+    "agents": [
+      { "lane": "4f1c2e9a", "up": false, "lead": null, "leads": false, "activity": "idle", "since": 1584771200, "doing": null, "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781204 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": false, "lead": null, "leads": false, "activity": "idle", "since": 1584781201, "doing": null, "voice": null, "briefing": null, "jobs": [] }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+ "about": "A lead whose only open call is its Agent launch, its sub-agent at work: delegating, doing the launch.",
+ "repos": {
+  "D:/work/shop": "shop"
+ },
+ "moments": [
+  {
+   "t": 1584781200,
+   "status": {
+    "lanes": [
+     "worker-a"
+    ],
+    "liaisons": {
+     "worker-a": []
+    }
+   }
+  }
+ ]
+}

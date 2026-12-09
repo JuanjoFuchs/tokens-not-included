@@ -1,0 +1,3118 @@
+[
+ {
+  "t": 1584781200,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "command-bridge",
+      "sub": "watch",
+      "op": null,
+      "t": 1584781198
+     },
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/specs/004-unified-lane.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781194
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781200
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781200
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "rg",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "rg",
+      "sub": null,
+      "op": null,
+      "t": 1584781200
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 57500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200,
+     "open": true
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+      "repo": "command-bridge",
+      "note": null,
+      "command": "python",
+      "sub": null,
+      "op": null,
+      "t": 1584781200,
+      "open": true
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 49500,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781201,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "rg",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 57800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 49800,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781202,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "rg",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 58100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 50100,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781203,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "rg",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 58400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 50400,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781204,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "rg",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 58700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 50700,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781205,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [
+     {
+      "tool": "Edit",
+      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "write",
+      "t": 1584781205
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 70200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/AGENTS.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781205
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 61800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781206,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 70500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51300,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781207,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 70800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": "D:/dev/command-bridge/scripts/canvasstays.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": "python",
+     "sub": null,
+     "op": null,
+     "t": 1584781200
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 51600,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781208,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 71100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 62700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "curl",
+     "sub": null,
+     "op": null,
+     "t": 1584781208
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "curl",
+      "sub": null,
+      "op": null,
+      "t": 1584781208
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 57100,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781209,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 71400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781205
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 63000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "curl",
+     "sub": null,
+     "op": null,
+     "t": 1584781208
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 57400,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781210,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "pytest",
+      "sub": "tests",
+      "op": null,
+      "t": 1584781210,
+      "open": true
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 76900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [
+     {
+      "tool": "Edit",
+      "target": "D:/dev/command-bridge/AGENTS.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "write",
+      "t": 1584781210
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 66900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "curl",
+     "sub": null,
+     "op": null,
+     "t": 1584781208
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 57700,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781211,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 77200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 67200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "curl",
+     "sub": null,
+     "op": null,
+     "t": 1584781208
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 58000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781212,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 77500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 67500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "curl",
+     "sub": null,
+     "op": null,
+     "t": 1584781208
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 58300,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781213,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 77800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 67800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "git",
+      "sub": "push",
+      "op": null,
+      "t": 1584781213,
+      "open": true
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 63800,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781214,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 78100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 68100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 64100,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781215,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 78400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Edit",
+     "target": "D:/dev/command-bridge/AGENTS.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "write",
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 68400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 64400,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781216,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 78700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/README.md",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781216
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 71500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 64700,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781217,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "pytest",
+     "sub": "tests",
+     "op": null,
+     "t": 1584781210
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 79000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 71800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781218,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [
+     {
+      "tool": "Bash",
+      "target": null,
+      "repo": null,
+      "note": null,
+      "command": "git",
+      "sub": "commit",
+      "op": null,
+      "t": 1584781218
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 72100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213,
+     "open": true
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65300,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781219,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 84800,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 72400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65600,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781220,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 85100,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 72700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "push",
+     "op": null,
+     "t": 1584781213
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 65900,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781221,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 85400,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 73000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781221
+     }
+    ],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 69000,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781222,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 85700,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 73300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 69300,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781223,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 86000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 73600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 69600,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781224,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 86300,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 73900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 69900,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781225,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 86600,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 74200,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 70200,
+     "window": 200000
+    }
+   }
+  ]
+ },
+ {
+  "t": 1584781226,
+  "agents": [
+   {
+    "lane": "vega",
+    "up": true,
+    "lead": null,
+    "leads": true,
+    "activity": "idle",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "command-bridge",
+     "sub": "watch",
+     "op": null,
+     "t": 1584781198
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 88000,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "rigel",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Bash",
+     "target": null,
+     "repo": null,
+     "note": null,
+     "command": "git",
+     "sub": "commit",
+     "op": null,
+     "t": 1584781218
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 86900,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "sirius",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/README.md",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781216
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 74500,
+     "window": 200000
+    }
+   },
+   {
+    "lane": "orion",
+    "up": true,
+    "lead": "vega",
+    "leads": false,
+    "activity": "working",
+    "since": 1584780900,
+    "doing": {
+     "tool": "Read",
+     "target": "D:/dev/command-bridge/command_bridge/web/index.html",
+     "repo": "command-bridge",
+     "note": null,
+     "command": null,
+     "sub": null,
+     "op": "read",
+     "t": 1584781221
+    },
+    "recent": [],
+    "voice": null,
+    "briefing": null,
+    "jobs": [],
+    "context": {
+     "used": 70500,
+     "window": 200000
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,22 @@
+Tokens Not Included: art licence
+
+The art in this repository (everything under web/art/ and web/cast/, the README's
+clips under docs/, and any character art distributed with Tokens Not Included) is
+licensed, to the extent it is
+copyrightable, under the Creative Commons Attribution-NonCommercial 4.0
+International licence (CC BY-NC 4.0):
+
+    https://creativecommons.org/licenses/by-nc/4.0/
+
+In short: you may share and adapt the art, with credit to "Tokens Not Included
+by Juan José Fuchs", and not for commercial purposes. The full legal code at
+the address above governs.
+
+The art is AI-generated with OpenAI image generation, then cleaned and cut by
+the project's own art scripts. Some of it may not be protected by copyright at
+all; this licence applies only to whatever is.
+
+The source code is licensed separately under the MIT licence: see LICENSE.
+
+Unofficial. Not affiliated with, endorsed by or sponsored by Klei
+Entertainment. Inspired by Oxygen Not Included.

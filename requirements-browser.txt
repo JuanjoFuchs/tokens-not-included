@@ -1,0 +1,7 @@
+# Python for the scripts that drive a real browser or read its pictures (scripts/shot.py, e2e.py, parity.py,
+# fixture_render.py, blanket_audit.py and the other checks AGENTS.md lists before deploying). Not needed for npm test.
+#   python -m pip install -r requirements-dev.txt -r requirements-browser.txt
+#   python -m playwright install chromium
+playwright>=1.53
+numpy>=2.0
+pillow>=11.0

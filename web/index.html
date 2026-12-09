@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens Not Included</title>
+<!-- the same schemes as Command Bridge: a frame whose colour scheme differs from its parent's is painted opaque -->
+<meta name="color-scheme" content="dark light">
+<script>
+  // INSIDE COMMAND BRIDGE'S COLONY TAB, ITS BACKGROUND SHOWS THROUGH (JJ: "It's full black instead of the
+  // normal command bridge background."): the page is see-through there, as the colony's canvas already is
+  if (window.top !== window.self) document.documentElement.classList.add("framed");
+</script>
+<style>
+  /* THE TEXT PLATE'S FONT (src/web/layout.ts TEXT_FONT): JetBrains Mono, shipped beside the page under the SIL Open Font
+     License (fonts/OFL.txt). By a path of the page's own, so it loads behind any front; fetched only when a plate first
+     shows text, and the machine's monospace stands in until it is in */
+  @font-face { font-family: "JetBrains Mono"; src: url("./fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #080b11; }
+  @media (prefers-color-scheme: light) { html, body { background: #e7e9e7; } }
+  html.framed, html.framed body { background: transparent; }
+  /* A STAGED SCENE FILLS ITS FRAME (recorded for a post, filling 16:9 with no light grey
+     anywhere): round a building narrower than the screen, a backdrop a shade under the colony's own walls (#051d13),
+     whatever the scheme and inside a frame too (main.ts sets `staged`) */
+  html.staged, html.staged body { background: #03120c; }
+  /* THE COLONY FILLS THE FRAME, THE BAR FLOATS OVER IT AS GLASS (JJ's ruling): the floors keep
+     clear of the bar and of Command Bridge's glass by the fit (src/web/insets.ts), not by a strip of the page */
+  #colony { width: 100%; height: 100%; }
+  /* the faces shrink to share the bar, down to what a thumb can hit; past that (a phone) it scrolls. Its left, bottom and
+     widest are set from the glass (main.ts placeBar); these are the same with none */
+  #roster { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); overflow-x: auto; padding: 6px 10px; border-radius: 40px; background: rgba(8, 14, 10, 0.42); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); box-shadow: inset 0 0 0 1px rgba(166, 255, 196, 0.14); scrollbar-width: none; }
+  #roster button { flex: 0 1 52px; box-sizing: border-box; width: 52px; min-width: 34px; aspect-ratio: 1; padding: 0; border: 3px solid var(--ring); border-radius: 50%; overflow: hidden; background: #16261f; cursor: pointer; transition: transform 0.12s; }
+  #roster button:hover { transform: translateY(-3px); }
+  #roster button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #roster canvas { display: block; width: 100%; height: 100%; }
+  #roster .asleep { opacity: 0.45; filter: grayscale(0.7); }
+  #roster .waiting { box-shadow: 0 0 0 3px #ffd23f; }
+  #roster .followed { box-shadow: 0 0 0 3px #fff; }
+  /* the hovered face's name, over it: the floor plates' green on dark */
+  #roster-name { position: fixed; transform: translateX(-50%); padding: 3px 10px; border: 2px solid #3f7f4a; border-radius: 6px; background: rgba(8, 14, 10, 0.94); color: #a6ffc4; font: bold 15px Consolas, 'Lucida Console', monospace; text-transform: uppercase; white-space: nowrap; pointer-events: none; z-index: 2; }
+  #roster-name[hidden] { display: none; }
+  /* an empty live building's one line (src/web/hint.ts), centred over it in the floor plates' green on dark */
+  #hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: calc(100vw - 48px); padding: 10px 16px; border: 2px solid #3f7f4a; border-radius: 8px; background: rgba(8, 14, 10, 0.94); color: #a6ffc4; font: 15px/1.4 Consolas, 'Lucida Console', monospace; text-align: center; z-index: 3; }
+  #hint[hidden] { display: none; }
+  /* THE OVERLAY ICONS, A GLASS PANEL TOP RIGHT (JJ's ruling): an icon per
+     overlay, its number on a badge at its bottom right, the one on outlined blue; a phone's a little smaller. Its top and
+     right are set from the glass (src/web/insets.ts panelPlace); the badge hangs BADGE_OUT (8 px) below its icon */
+  #overlays { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; gap: 12px; padding: 8px; border-radius: 16px; background: rgba(20, 26, 34, 0.38); border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  #overlays button { position: relative; box-sizing: border-box; width: 44px; height: 44px; padding: 0; border-radius: 12px; background: rgba(11, 17, 24, 0.72); border: 1px solid #3a4656; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #overlays button.on { border-color: #7dd3fc; background: rgba(29, 42, 58, 0.9); }
+  #overlays button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #overlays img { width: 36px; height: 36px; display: block; pointer-events: none; }
+  #overlays .badge { position: absolute; bottom: -8px; right: -8px; min-width: 20px; height: 20px; border-radius: 10px; background: #e8f4ff; color: #05070b; font: 700 12px/20px system-ui, sans-serif; text-align: center; pointer-events: none; }
+  @media (max-width: 600px) {
+    #overlays button { width: 40px; height: 40px; }
+    #overlays img { width: 32px; height: 32px; }
+  }
+  /* NO DISCLAIMER ON THE PAGE (JJ: "I think that's just for the npm, or those places, not to be displayed in
+     the colony tab or the TNI view."): it lives in the README, ASSETS-LICENSE and the npm description */
+</style>
+</head>
+<body>
+<div id="colony"></div>
+<p id="hint" hidden></p>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+[
+  {
+    "t": 1584781200,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "idle", "since": 1584781191, "doing": null,
+        "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781190 }],
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781199 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781205,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781203,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584781204 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781204 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781210,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781203,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781209 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781209 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781209 },
+        "voice": null, "briefing": { "with": "magnus", "dir": "from", "t": 1584781209 }, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781215,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781203,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "status", "op": null, "t": 1584781214 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781209 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781214 },
+        "voice": null, "briefing": { "with": "magnus", "dir": "from", "t": 1584781209 }, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781220,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "idle", "since": 1584781216, "doing": null,
+        "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781218 }],
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781209 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781219 },
+        "voice": null, "briefing": { "with": "magnus", "dir": "from", "t": 1584781209 }, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781225,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781223,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584781224 },
+        "voice": null, "briefing": null, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781224 },
+        "voice": null, "briefing": null, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781230,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584781223,
+        "doing": { "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584781229 },
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781229 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781229 },
+        "voice": null, "briefing": { "with": "magnus", "dir": "from", "t": 1584781229 }, "jobs": [] }
+    ]
+  },
+  {
+    "t": 1584781235,
+    "agents": [
+      { "lane": "magnus", "up": true, "lead": null, "leads": true, "activity": "idle", "since": 1584781231, "doing": null,
+        "recent": [{ "tool": "Bash", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584781233 }],
+        "voice": null, "briefing": { "with": "worker-b", "dir": "to", "t": 1584781229 }, "jobs": [] },
+      { "lane": "worker-b", "up": true, "lead": "magnus", "leads": false, "activity": "working", "since": 1584781180,
+        "doing": { "tool": "Edit", "target": "D:/work/shop/src/cart.ts", "repo": "shop", "note": null, "command": null, "sub": null, "op": "write", "t": 1584781234 },
+        "voice": null, "briefing": { "with": "magnus", "dir": "from", "t": 1584781229 }, "jobs": [] }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+# Python for the tests, never for running TNI itself (that is Node only).
+# npm test's second tier starts Python (tests/python-tier.ts); the scripts it reaches need only this.
+#   python -m pip install -r requirements-dev.txt
+# The browser scripts (scripts/shot.py, e2e.py and the checks AGENTS.md lists before deploying) need
+# requirements-browser.txt too.
+psutil>=7.0
+# the slow tier checks every gatherer event against schema/gatherer.schema.json with a validator written apart from this repo
+jsonschema>=4.18
+# a test's stand-in for a program spoken to over a websocket (websockets.asyncio.server)
+websockets>=13.0

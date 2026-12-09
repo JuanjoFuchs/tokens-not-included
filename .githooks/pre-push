@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every commit the push sends is scanned again, its message and the files it changed (scripts/public_scan.py --push): a
+# commit made with its hooks off, or before a check was added, is caught before it is public. Then a local extra check
+# if one is set, given the same ref lines on stdin.
+. "$(dirname "$0")/extra-check"
+PY=python; command -v python >/dev/null 2>&1 || PY=python3
+refs=$(cat)
+printf '%s\n' "$refs" | "$PY" scripts/public_scan.py --push && printf '%s\n' "$refs" | extra_check pre-push "$@"

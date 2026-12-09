@@ -1,0 +1,279 @@
+[
+  {
+    "t": 1584781200,
+    "floors": [
+      {
+        "key": "shop",
+        "label": "shop",
+        "stations": [
+          {
+            "key": "shop|o|README.md",
+            "art": "vstation:guide",
+            "label": "README.md",
+            "lit": true,
+            "touching": "README.md",
+            "shares": {
+              "deneb": 1
+            },
+            "working": true,
+            "workedBy": [
+              "deneb"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|src/cart.ts",
+            "art": "machine:script",
+            "label": "cart.ts",
+            "lit": true,
+            "touching": "cart.ts",
+            "shares": {
+              "sirius": 1
+            },
+            "working": true,
+            "workedBy": [
+              "sirius"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          },
+          {
+            "key": "shop|o|src/api.ts",
+            "art": "machine:script",
+            "label": "api.ts",
+            "lit": true,
+            "touching": "api.ts",
+            "shares": {
+              "capella": 1
+            },
+            "working": true,
+            "workedBy": [
+              "capella"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
+            }
+          }
+        ]
+      },
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|npm",
+            "art": "machine:script",
+            "label": "npm",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "vega": 1
+            },
+            "working": true,
+            "workedBy": [
+              "vega"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|ngrok",
+            "art": "machine:other",
+            "label": "ngrok",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "deneb": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": {
+              "since": 1584781110,
+              "jobs": [
+                "deneb"
+              ]
+            }
+          },
+          {
+            "key": "$ commands|m|pytest",
+            "art": "machine:script",
+            "label": "pytest",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "rigel": 1
+            },
+            "working": true,
+            "workedBy": [
+              "rigel"
+            ],
+            "clock": {
+              "since": 1584781000,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|docker",
+            "art": "machine:deploy",
+            "label": "docker",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "sirius": 1,
+              "capella": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": {
+              "since": 1584779700,
+              "jobs": [
+                "sirius",
+                "capella"
+              ]
+            }
+          },
+          {
+            "key": "$ commands|m|cargo",
+            "art": "machine:script",
+            "label": "cargo",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "orion": 1
+            },
+            "working": true,
+            "workedBy": [
+              "orion"
+            ],
+            "clock": {
+              "since": 1584780800,
+              "jobs": []
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "vega",
+        "color": "#40c0b0",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|npm",
+          "pose": "hammer"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "rigel",
+        "color": "#b0b84a",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|pytest",
+          "pose": "hammer"
+        },
+        "since": 1584781000,
+        "arrive": 1584781000,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781000,
+          "job": false
+        }
+      },
+      {
+        "lane": "orion",
+        "color": "#b0b84a",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|cargo",
+          "pose": "hammer"
+        },
+        "since": 1584780800,
+        "arrive": 1584780800,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584780800,
+          "job": false
+        }
+      },
+      {
+        "lane": "sirius",
+        "color": "#8f7fe6",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/cart.ts",
+          "pose": "vwrite"
+        },
+        "since": 1584779700,
+        "arrive": 1584779700,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "capella",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|src/api.ts",
+          "pose": "vread"
+        },
+        "since": 1584780600,
+        "arrive": 1584780600,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      },
+      {
+        "lane": "deneb",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "shop",
+          "station": "shop|o|README.md",
+          "pose": "vwrite"
+        },
+        "since": 1584781110,
+        "arrive": 1584781110,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": null
+      }
+    ],
+    "beds": 6
+  }
+]

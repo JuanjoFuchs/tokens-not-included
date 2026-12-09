@@ -1,0 +1,100 @@
+# The npm release (spec 006 FR8), on a v* tag. A tag never outranks a red suite: the suite runs again here, and a tag that
+# disagrees with package.json's version is refused before anything is built (Command Bridge's release.yml, the same rule:
+# a registry has no real unpublish).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        node: ["22.12", "lts/*"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+      - run: python -m pip install -r requirements-dev.txt
+      - run: npm run build
+      - run: npm test
+      - run: npm run typecheck
+
+  # THE RELEASE PROOF, before anything is published: a fresh clone of the tagged commit, its lockfile's tree installed,
+  # built, the demo served on a free port and driven in a real browser, on every system (scripts/clone_check.py)
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install -r requirements-dev.txt -r requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - run: python scripts/clone_check.py --ref HEAD --demo --install ci --port 0 --browse
+
+  publish:
+    needs: [test, proof]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # (no write token here, and none left in .git/config: npm ci and prepack run every dependency's install scripts)
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          registry-url: "https://registry.npmjs.org"
+      - name: The tag matches package.json
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "Tag v$TAG doesn't match package.json's version $VERSION"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      # trusted publishing (OIDC) needs npm 11.5.1 or later; whatever npm the lts Node ships, this one is new enough
+      - name: npm 11.5.1 or later
+        run: |
+          npm install -g "npm@>=11.5.1"
+          npm --version
+      - run: npm ci
+      # by trusted publishing (OIDC): npm trusts this repo's release.yml in the release environment, so no npm token
+      # exists anywhere, as a secret or here, for a dependency's install script or a leaked log to carry off
+      - name: Publish (prepack builds)
+        run: npm publish --provenance --access public
+      - name: The registry has it
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if [ "$(npm view tokens-not-included@"$VERSION" version 2>/dev/null)" = "$VERSION" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "npm view never returned $VERSION"
+          exit 1

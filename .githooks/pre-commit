@@ -1,0 +1,8 @@
+#!/bin/sh
+# The same command as anywhere else, so a green hook means what `npm run check` means: the fast tier, the Python tier and
+# the typecheck, which run on any system. `npm run check:full` adds the tiers that start real programs, time them and
+# replay contracts, on Windows and Linux alike. Then the public scan of every staged file (scripts/public_scan.py: no
+# address, home path, key, session link or recorded session goes in), and a local extra check if one is set.
+. "$(dirname "$0")/extra-check"
+PY=python; command -v python >/dev/null 2>&1 || PY=python3
+npm run -s check && "$PY" scripts/public_scan.py --staged && extra_check pre-commit

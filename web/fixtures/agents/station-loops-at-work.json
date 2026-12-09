@@ -1,0 +1,26 @@
+[
+ {
+  "t": 1584781200,
+  "agents": [
+   {
+    "lane": "worker-a", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781190,
+    "doing": { "tool": "Bash", "target": null, "repo": "shop", "note": null, "command": "command-bridge", "sub": "shot", "op": null, "t": 1584781198, "open": true },
+    "voice": null, "briefing": null, "jobs": []
+   },
+   {
+    "lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781190,
+    "doing": { "tool": "Bash", "target": null, "repo": "shop", "note": null, "command": "command-bridge", "sub": "status", "op": null, "t": 1584781197, "open": true },
+    "voice": null, "briefing": null, "jobs": []
+   },
+   {
+    "lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584781190,
+    "doing": { "tool": "Bash", "target": null, "repo": "shop", "note": null, "command": "command-bridge", "sub": "doctor", "op": null, "t": 1584781196, "open": true },
+    "voice": null, "briefing": null, "jobs": []
+   },
+   {
+    "lane": "worker-d", "up": true, "lead": null, "leads": false, "activity": "idle", "since": 1584781100,
+    "doing": null, "voice": null, "briefing": null, "jobs": []
+   }
+  ]
+ }
+]

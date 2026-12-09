@@ -1,0 +1,7 @@
+#!/bin/sh
+# The message is scanned as the files are (scripts/public_scan.py --message): no address, path, key, session link or
+# recorded prompt, the owner quoted with no date or time, and no agent named as the one who acted. Then a local extra
+# check if one is set, given the message's file.
+. "$(dirname "$0")/extra-check"
+PY=python; command -v python >/dev/null 2>&1 || PY=python3
+"$PY" scripts/public_scan.py --message "$1" && extra_check commit-msg "$1"

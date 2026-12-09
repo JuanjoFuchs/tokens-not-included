@@ -1,0 +1,4 @@
+{
+  "_": "Overlay 7's scale, tokens a minute an agent spends: a log scale from 40 a minute to top_per_min, eased past its knee (src/web/heat.ts heatLevel). A plain round number; a fork sets its own here.",
+  "top_per_min": 60000
+}

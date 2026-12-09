@@ -1,0 +1,27 @@
+name: Idea
+description: Something you'd like TNI to show or do, or to show differently.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. One idea per issue, so each can be discussed and closed on its own. [CONTRIBUTING.md](https://github.com/JuanjoFuchs/tokens-not-included/blob/main/CONTRIBUTING.md) says how ideas are handled.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like to see, or see differently.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it would let you notice or do.
+    validations:
+      required: true
+  - type: textarea
+    id: how-you-run
+    attributes:
+      label: How you run your agents
+      description: How many at once, and which tools, since that shapes what helps.

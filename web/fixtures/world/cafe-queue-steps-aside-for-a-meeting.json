@@ -1,0 +1,1835 @@
+[
+  {
+    "t": 1584870708,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 1
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870709,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870710,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870711,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870712,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870713,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870701,
+        "action": null,
+        "hold": true,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870714,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870715,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870716,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870717,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870718,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870719,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870720,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870721,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  },
+  {
+    "t": 1584870722,
+    "floors": [
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|command-bridge",
+            "art": "station:doctor",
+            "label": "command-bridge",
+            "lit": true,
+            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "shares": {
+              "worker-d": 2
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-d",
+          "side": 1,
+          "since": 1584870713.013,
+          "talks": false
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-b",
+        "run": null,
+        "color": "#4f8fe0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-c",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-d",
+        "run": null,
+        "color": "#e05f5f",
+        "at": "cafe",
+        "since": 1584870701,
+        "arrive": 1584870714.1666667,
+        "action": {
+          "kind": "meeting",
+          "with": "worker-a",
+          "side": 0,
+          "since": 1584870713.013,
+          "talks": true
+        },
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": 0.31796
+      },
+      {
+        "lane": "worker-e",
+        "run": null,
+        "color": "#8f7fe6",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-f",
+        "run": null,
+        "color": "#e0a13c",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      },
+      {
+        "lane": "worker-j",
+        "run": null,
+        "color": "#40c0b0",
+        "at": "cafe",
+        "since": 1584869960,
+        "arrive": 1584869960,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": true,
+        "context": null
+      }
+    ],
+    "beds": 7
+  }
+]

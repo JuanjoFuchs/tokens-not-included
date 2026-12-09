@@ -1,0 +1,10 @@
+# The owner's public repositories, the only repos the demo scenes put on a floor (JJ: "not to show a shop but instead to
+# show my public repos"). One name a line. The demo's generators (scripts/sun_world.py, scripts/overlay_world.py) and
+# tests/public-repos.test.ts read it; that test pins this file's hash, so a bulk rename can't rewrite it unseen.
+command-bridge
+tokens-not-included
+ccburn
+claudefana
+hwinfo-tui
+agent-mail-cli
+JuanjoFuchs.github.io

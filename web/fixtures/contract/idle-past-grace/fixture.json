@@ -1,0 +1,23 @@
+{
+ "about": "Working at its edit, then idle from its last result (T+5), not from the state's own time (T+6): the stage's idle-since rule. The idle is given at the reply, so the documents are the agent-state fixture's.",
+ "repos": {
+  "D:/work/shop": "shop"
+ },
+ "moments": [
+  {
+   "t": 1584781200
+  },
+  {
+   "t": 1584781210
+  },
+  {
+   "t": 1584781239
+  },
+  {
+   "t": 1584781240
+  },
+  {
+   "t": 1584781245
+  }
+ ]
+}

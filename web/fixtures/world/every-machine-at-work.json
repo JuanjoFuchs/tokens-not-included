@@ -1,0 +1,250 @@
+[
+  {
+    "t": 1584781200,
+    "floors": [
+      {
+        "key": "$ python",
+        "label": "Python",
+        "stations": [
+          {
+            "key": "$ python|m|build.py",
+            "art": "machine:script",
+            "label": "build.py",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          }
+        ]
+      },
+      {
+        "key": "$ commands",
+        "label": "$ commands",
+        "stations": [
+          {
+            "key": "$ commands|m|curl",
+            "art": "machine:web",
+            "label": "curl",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|docker",
+            "art": "machine:deploy",
+            "label": "docker",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-e": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-e"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|git",
+            "art": "machine:git",
+            "label": "git",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|herdr",
+            "art": "machine:herdr",
+            "label": "herdr",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-f": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-f"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
+            "key": "$ commands|m|rg",
+            "art": "machine:search",
+            "label": "rg",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-d": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-d"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "lane": "worker-a",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "$ python",
+          "station": "$ python|m|build.py",
+          "pose": "hammer"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "worker-b",
+        "color": "#4f8fe0",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|git",
+          "pose": "lever"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "worker-c",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|curl",
+          "pose": "fix"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "worker-d",
+        "color": "#e05f5f",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|rg",
+          "pose": "rummage"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "worker-e",
+        "color": "#8f7fe6",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|docker",
+          "pose": "lever"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      },
+      {
+        "lane": "worker-f",
+        "color": "#e0a13c",
+        "at": {
+          "floor": "$ commands",
+          "station": "$ commands|m|herdr",
+          "pose": "rummage"
+        },
+        "since": 1584781170,
+        "arrive": 1584781170,
+        "action": null,
+        "hold": false,
+        "waiting": false,
+        "thinking": false,
+        "context": null,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
+      }
+    ],
+    "beds": 6
+  }
+]

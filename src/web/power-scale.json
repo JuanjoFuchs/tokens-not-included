@@ -1,0 +1,5 @@
+{
+  "_": "Overlay 8's scale, $ an hour a station draws: amber from amber_per_h, red from red_per_h. Plain round numbers; a fork sets its own here.",
+  "amber_per_h": 0.9,
+  "red_per_h": 4.3
+}

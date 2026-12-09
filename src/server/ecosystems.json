@@ -1,0 +1,4 @@
+{
+  "python": ["python", "python3", "py", "pip", "pip3", "uv", "uvx", "pytest", "ruff", "mypy", "black", "pyright", "py_compile"],
+  "node": ["node", "npm", "npx", "pnpm", "yarn", "bunx", "vitest", "tsc", "esbuild", "eslint", "prettier", "vite", "jest"]
+}
