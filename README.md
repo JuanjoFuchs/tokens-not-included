@@ -14,6 +14,8 @@ npx tokens-not-included
 
 Then open http://127.0.0.1:8790/. It needs Node 22.12+ and reads the Claude Code logs under `~/.claude*`. To keep it installed, `npm install -g tokens-not-included` and then `tokens-not-included` (or `tni`). `--port 8871` picks another port, and `--demo` plays a made-up team instead of your own agents. The art ships built: nothing is drawn or generated on your machine. To run it from a clone of this repository, see [Develop](#develop).
 
+Tokens Not Included 0.1.0 runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.
+
 It binds to this machine only and sends nothing anywhere. Only tool names, file paths and command names reach the page; prompts, replies and command text never leave the process that reads the logs. One exception, on your own screen: follow an agent to a station and the page shows the last lines of the file it is writing or reading, asked for that one agent and stored nowhere; a demo, a shot or a recording never shows it. [SECURITY.md](SECURITY.md) says how it's guarded and how to report a problem.
 
 ## What it reads, writes and leaves running

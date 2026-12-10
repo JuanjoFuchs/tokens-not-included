@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
         node: ["22.12", "lts/*"]
     runs-on: ${{ matrix.os }}
     steps:
@@ -34,12 +34,13 @@ jobs:
       - run: npm run typecheck
 
   # THE RELEASE PROOF, before anything is published: a fresh clone of the tagged commit, its lockfile's tree installed,
-  # built, the demo served on a free port and driven in a real browser, on every system (scripts/clone_check.py)
+  # built, the demo served on a free port and driven in a real browser, on Windows and Linux (scripts/clone_check.py;
+  # macOS is not supported yet)
   proof:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

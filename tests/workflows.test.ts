@@ -21,14 +21,23 @@ function job(text: string, name: string): string {
 
 describe("the release proof in the public workflows", () => {
   for (const f of ["ci.yml", "release.yml"]) {
-    it(`${f}: a proof job runs it on all three systems, with the browser it drives installed`, () => {
+    it(`${f}: a proof job runs it on Windows and Linux, with the browser it drives installed`, () => {
       const proof = job(read(f), "proof");
       expect(proof).toContain(PROOF);
-      expect(proof).toContain("os: [windows-latest, macos-latest, ubuntu-latest]");
+      expect(proof).toContain("os: [windows-latest, ubuntu-latest]");
       expect(proof).toContain("-r requirements-browser.txt");
       expect(proof).toContain("python -m playwright install --with-deps chromium");
     });
+    // (macOS is not supported in 0.1.0, contributions welcome: no job of either workflow runs on it, so the publish never
+    // waits on a macOS runner)
+    it(`${f}: no job runs on macOS`, () => {
+      expect(read(f)).not.toMatch(/macos-/i);   // (a runner label: macos-latest, macos-14 ...; the comments may name it)
+    });
   }
+  it("the README says which systems 0.1.0 supports", () => {
+    expect(readFileSync(join(ROOT, "README.md"), "utf8")).toContain(
+      "Tokens Not Included 0.1.0 runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.");
+  });
   it("release.yml publishes only after the proof as well as the suite", () => {
     expect(job(read("release.yml"), "publish")).toMatch(/needs: \[test, proof\]/);
   });

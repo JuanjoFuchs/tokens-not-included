@@ -1,4 +1,4 @@
-# CI: the fast tier, the typecheck and a stranger's fresh clone, on all three systems.
+# CI: the fast tier, the typecheck and a stranger's fresh clone, on Windows and Linux (macOS is not supported yet).
 name: CI
 
 on:
@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
         # (the oldest Node package.json's engines allows, the oldest vitest runs on, and the current LTS)
         node: ["22.12", "lts/*"]
     runs-on: ${{ matrix.os }}
@@ -60,14 +60,14 @@ jobs:
       - name: A fresh clone, run as the README says
         run: python scripts/clone_check.py --ref HEAD
 
-  # THE RELEASE PROOF: what a stranger gets, end to end, on every system. A fresh clone at this commit, its lockfile's tree
+  # THE RELEASE PROOF: what a stranger gets, end to end, on Windows and Linux. A fresh clone at this commit, its lockfile's tree
   # installed, built, the demo served on a free port and driven in a real browser (scripts/clone_check.py)
   proof:
     if: github.event.action != 'edited'
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
