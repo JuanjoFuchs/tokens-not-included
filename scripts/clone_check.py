@@ -30,6 +30,7 @@ import ntpath
 import os
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -370,9 +371,17 @@ def remove_folder(base: Path, wait_s: float) -> tuple[bool, list[str], str | Non
     its files a moment longer, and one rmtree straight after the stop lost to it on public CI's first Windows run. Returns
     (left, up to LEFT_FILES paths still there, relative to `base`, and the last error's words) when it gives up."""
     deadline, why = time.monotonic() + wait_s, None
+    # (git writes its pack files read-only, and on Windows a read-only file cannot be deleted: WinError 5, every file left
+    # under .git on public CI's second Windows run. The handler makes such a path writable and tries it once more)
+    def writable(func, path, _exc):
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
     while True:
         try:
-            shutil.rmtree(base)
+            if sys.version_info >= (3, 12):
+                shutil.rmtree(base, onexc=writable)
+            else:
+                shutil.rmtree(base, onerror=writable)
         except FileNotFoundError:
             pass
         except OSError as e:

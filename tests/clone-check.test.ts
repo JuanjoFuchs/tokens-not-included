@@ -188,6 +188,40 @@ print(json.dumps({"left": out["left"], "left_files": out.get("left_files", []), 
     expect(r.left_files).toEqual([join("tokens-not-included", "held.log")]);
     expect(r.took).toBeLessThan(10);
   }, 60_000);
+  // A READ-ONLY FILE IN THE FOLDER STILL GOES (public CI's second Windows run: every file left was under .git, git writes
+  // its pack files read-only, and rmtree on Windows cannot delete a read-only file: WinError 5, Access is denied). Two
+  // shapes: one file made read-only by hand, and a real git clone of a tiny repo, the clone proof's own case.
+  const readOnly = String.raw`
+import json, os, stat, subprocess, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from clone_check import finish
+base = Path(tempfile.mkdtemp(prefix="tni-clone-test-"))
+if sys.argv[2] == "file":
+    f = base / "tokens-not-included" / "locked.txt"; f.parent.mkdir(); f.write_text("x"); os.chmod(f, stat.S_IREAD)
+else:
+    src = base / "src"; src.mkdir()
+    # (no GIT_* of whoever runs this: under a commit hook GIT_DIR and GIT_INDEX_FILE name the real repository, and these
+    # calls would init, add and commit there; it happened once)
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    run = lambda *a, cwd: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=cwd, check=True, capture_output=True, env=clean)
+    run("init", "-q", "-b", "main", cwd=src); (src / "a.txt").write_text("a"); run("add", "-A", cwd=src); run("commit", "-q", "-m", "a", cwd=src)
+    (src / "b.txt").write_text("b"); run("add", "-A", cwd=src); run("commit", "-q", "-m", "b", cwd=src)
+    # (CI's shape: its checkout is shallow, fetch-depth 1, and the proof copies it with --no-hardlinks; from a shallow
+    # source git writes a new pack, read-only: the .idx, .pack and .rev CI left)
+    shallow = base / "checkout"
+    run("clone", "-q", "--depth", "1", src.as_uri(), str(shallow), cwd=base)
+    run("clone", "-q", "--no-hardlinks", str(shallow), str(base / "tokens-not-included"), cwd=base)
+out = finish(base, None, base / "tokens-not-included", None, False, wait_s=3)
+print(json.dumps({"left": out["left"], "exists": base.exists(), "why": out.get("left_why")}))
+`;
+  for (const shape of ["file", "git clone of a shallow checkout"]) {
+    it(`a folder holding a read-only file still goes (${shape}): left false`, () => {
+      const out = spawnSync(PYTHON, ["-c", readOnly, join(__dirname, "..", "scripts"), shape === "file" ? "file" : "git"], { encoding: "utf8", timeout: 60_000 });
+      expect(out.status, out.stderr).toBe(0);
+      expect(JSON.parse(out.stdout.trim().split("\n").pop()!)).toEqual({ left: false, exists: false, why: null });
+    }, 60_000);
+  }
   // (found: a regex over the source stays green on a stop that is wired but broken, so the run's stop is run on a
   // real tree: a "server" with a detached "gatherer" child, as npm start leaves them, and a sleeper that isn't the run's)
   it("and the run's own stop takes down a real tree it started, the detached child included, and nothing else", () => {
