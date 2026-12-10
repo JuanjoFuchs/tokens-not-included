@@ -149,6 +149,45 @@ print(json.dumps({"left": out["left"], "exists": base.exists(), "closed": log.cl
     expect(out.stderr).toBe("");
     expect(JSON.parse(out.stdout)).toEqual({ left: false, exists: false, closed: true });
   }, 60_000);
+  // THE FOLDER GOES ONCE WHAT HELD IT HAS GONE (public CI's first run, 0.1.0 on Windows: every check passed and the run
+  // failed on `left`, its temp clone still there after one rmtree straight after the kill). A child holds a file in the
+  // folder open and exits a moment later, as a just-stopped node can still hold its handles: the folder must still go. One
+  // that holds it for good must leave `left` true and name the file, so a failure says what was in the way.
+  const holder = String.raw`
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from clone_check import finish
+hold_s = float(sys.argv[2])
+base = Path(tempfile.mkdtemp(prefix="tni-clone-test-"))
+(base / "tokens-not-included").mkdir()
+f = base / "tokens-not-included" / "held.log"
+f.write_text("x")
+# (the child takes the path from its environment, so its command line names no folder and no stop finds it)
+child = subprocess.Popen([sys.executable, "-c", "import os, time; h = open(os.environ['HELD'], 'a'); print('open', flush=True); time.sleep(float(os.environ['HOLD_S']))"],
+                         env={**os.environ, "HELD": str(f), "HOLD_S": str(hold_s)}, stdout=subprocess.PIPE, text=True)
+child.stdout.readline()
+t0 = time.monotonic()
+out = finish(base, None, base / "tokens-not-included", None, False, wait_s=4)
+took = time.monotonic() - t0
+child.kill(); child.wait()
+import shutil; shutil.rmtree(base, ignore_errors=True)
+print(json.dumps({"left": out["left"], "left_files": out.get("left_files", []), "took": round(took, 1)}))
+`;
+  const held = (holdS: number) => {
+    const out = spawnSync(PYTHON, ["-c", holder, join(__dirname, "..", "scripts"), String(holdS)], { encoding: "utf8", timeout: 60_000 });
+    expect(out.status, out.stderr).toBe(0);
+    return JSON.parse(out.stdout.trim().split("\n").pop()!) as { left: boolean; left_files: string[]; took: number };
+  };
+  it.runIf(process.platform === "win32")("a folder held a moment after the stop still goes: left false", () => {
+    expect(held(1.5)).toMatchObject({ left: false, left_files: [] });
+  }, 60_000);
+  it.runIf(process.platform === "win32")("a folder held for good is left, and the run names what is still there", () => {
+    const r = held(30);
+    expect(r.left).toBe(true);
+    expect(r.left_files).toEqual([join("tokens-not-included", "held.log")]);
+    expect(r.took).toBeLessThan(10);
+  }, 60_000);
   // (found: a regex over the source stays green on a stop that is wired but broken, so the run's stop is run on a
   // real tree: a "server" with a detached "gatherer" child, as npm start leaves them, and a sleeper that isn't the run's)
   it("and the run's own stop takes down a real tree it started, the detached child included, and nothing else", () => {

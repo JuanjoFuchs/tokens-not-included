@@ -354,16 +354,53 @@ def stop_clone_processes(clone: Path) -> list[int]:
     return [int(x) for x in out.split() if x.isdigit()]
 
 
-def finish(base: Path, server: subprocess.Popen | None, clone: Path, log, keep: bool) -> dict:
-    """The end of every run, failed or not: what it started stopped, the server's log closed (its open handle kept the
-    folder from going on Windows, and rmtree's ignore_errors said nothing), then the folder
-    removed unless kept. `left`: the folder is still there when it should be gone."""
+def pid_alive(pid: int) -> bool:
+    """Whether process `pid` still runs (Windows: still listed; elsewhere: still signalable and not a zombie)."""
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True, text=True).stdout
+        return f'"{pid}"' in out
+    return pid in process_table()
+
+
+LEFT_FILES = 10
+
+
+def remove_folder(base: Path, wait_s: float) -> tuple[bool, list[str], str | None]:
+    """Remove `base`, trying again for up to `wait_s` seconds with short pauses: on Windows a process just stopped can hold
+    its files a moment longer, and one rmtree straight after the stop lost to it on public CI's first Windows run. Returns
+    (left, up to LEFT_FILES paths still there, relative to `base`, and the last error's words) when it gives up."""
+    deadline, why = time.monotonic() + wait_s, None
+    while True:
+        try:
+            shutil.rmtree(base)
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            why = f"{type(e).__name__}: {e}"
+        if not base.exists():
+            return False, [], None
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.25)
+    files = sorted(str(p.relative_to(base)) for p in base.rglob("*") if p.is_file())[:LEFT_FILES]
+    return True, files, why
+
+
+def finish(base: Path, server: subprocess.Popen | None, clone: Path, log, keep: bool, wait_s: float = 10) -> dict:
+    """The end of every run, failed or not: what it started stopped and waited for until gone, the server's log closed
+    (its open handle kept the folder from going on Windows), then the folder removed unless kept, tried again for up to
+    `wait_s` s while something still holds it. `left`: the folder is still there when it should be gone, with `left_files`
+    naming what was still in it and `left_why` the last error, so a failure says what was in the way."""
     out: dict = {"stopped": stop_run(server, clone)}
     if log is not None and not log.closed:
         log.close()
+    deadline = time.monotonic() + wait_s
+    while any(pid_alive(p) for p in out["stopped"]) and time.monotonic() < deadline:
+        time.sleep(0.25)
     if not keep:
-        shutil.rmtree(base, ignore_errors=True)
-        out["left"] = base.exists()
+        out["left"], files, why = remove_folder(base, max(0.0, deadline - time.monotonic()))
+        if out["left"]:
+            out["left_files"], out["left_why"] = files, why
     return out
 
 
