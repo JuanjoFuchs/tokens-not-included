@@ -239,8 +239,14 @@ child = int(server.stdout.readline())
 other = subprocess.Popen(sleep)
 try:
     stop_run(server, Path(tempfile.gettempdir()) / "tni-clone-none")
-    time.sleep(0.5)
-    alive = process_table()
+    # (a stopped process leaves the table when the system has reaped it, sooner or later on a loaded runner: look until
+    # the stopped ones are gone, up to a deadline, never once at a fixed instant; at the deadline the result names who stayed)
+    deadline = time.monotonic() + 10
+    while True:
+        alive = process_table()
+        if not ({server.pid, child} & set(alive)) or time.monotonic() > deadline:
+            break
+        time.sleep(0.1)
     print(json.dumps({"server": server.pid in alive, "child": child in alive, "other": other.pid in alive}))
 finally:
     other.kill()
@@ -271,8 +277,14 @@ try:
     time.sleep(0.3)
     before = process_table()
     stop_run(server, Path(tempfile.gettempdir()) / "tni-clone-none")
-    time.sleep(0.5)
-    alive = process_table()
+    # (the orphan, reparented once its shell exited, leaves the table only when its new parent reaps it: on public CI's
+    # macOS runner that took longer than a fixed 0.5 s. Look until the stopped ones are gone, up to a deadline)
+    deadline = time.monotonic() + 10
+    while True:
+        alive = process_table()
+        if not ({server.pid, orphan} & set(alive)) or time.monotonic() > deadline:
+            break
+        time.sleep(0.1)
     print(json.dumps({"orphaned": before.get(orphan) != server.pid, "server": server.pid in alive, "orphan": orphan in alive,
                       "other": other.pid in alive, "reaped": server.returncode is not None}))
 finally:
