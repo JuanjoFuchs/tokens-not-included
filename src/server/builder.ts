@@ -6,7 +6,7 @@
 // Bridge's facts (C1: lead, leads, voice, its lanes) and file facts from disk into one document at `now`, by the stage's
 // field table. The same events, facts and `now` give the same document. Which terminals hold a session (G1) and how full each
 // session's context is (G2) are the contract's too; how big a model's window is stays TNI's judgement (`windowOf`).
-import { ACTIVE_S, AT_MAX_S, BG_MAX_S, CALL_MAX_S, DELEGATE_S, MEET_S, RECENT_CALLS, WORK_RECENT_S, carriedSince, commandOfRuns, commandsOfRuns, idleWork, parksBy } from "./reader.js";
+import { ACTIVE_S, AT_MAX_S, BG_MAX_S, CALL_MAX_S, DELEGATE_S, MEET_S, RECENT_CALLS, WORK_RECENT_S, carriedSince, commandsOfRuns, idleWork, parksBy } from "./reader.js";
 import type { Outcome } from "./contract.js";
 import type { Eco } from "./shell.js";
 import { windowOf, type Activity, type AgentRecord, type AgentState, type Bridge, type Doing, type FileFacts, type RunningJob } from "./agents.js";
@@ -17,6 +17,7 @@ export type ContractState = "working" | "waiting_person" | "waiting_agent" | "id
 export type Party = string | { kind: "address"; value: string };
 /** (`agent`, `name`, `parent`: every kind but `terminals`, which is about no one agent) */
 export interface ContractEvent {
+  harness?: string;
   seq: number; t: number; agent?: string; name?: string | null; parent?: string | null; kind: string;
   tool?: string; op?: string | null; path?: string | null; cmd?: string | null; sub?: string | null; runs?: [string, string | null][];
   call?: string | null; bg?: boolean; waits?: "person" | "agent" | "other"; job?: "started" | "ended"; ran?: string; rans?: (string | null)[]; tails?: number[]; ecos?: (Eco | null)[];
@@ -26,13 +27,13 @@ export interface ContractEvent {
   permission?: "person";
   state?: ContractState; from?: Party; to?: Party[]; channel?: string;
   /** `usage`: the tokens its model saw, and the model; `compact`: what fired it and the tokens before and kept; `terminals`. */
-  used?: number; model?: string | null; trigger?: "auto" | "manual" | null; pre?: number | null; post?: number | null; names?: string[] | null;
+  window?: number; used?: number; model?: string | null; trigger?: "auto" | "manual" | null; pre?: number | null; post?: number | null; names?: string[] | null;
   /** `spend`: the assistant message's id and tokens; a `call`'s msg: the message it was made in (attribution.ts). */
   msg?: string;
   output_of?: string;
   tokens?: { input: number; output: number; cache_read: number; cache_write_5m: number; cache_write_1h: number };
 }
-export interface ContractContext { used: number; model: string | null; t: number }
+export interface ContractContext { window?: number; used: number; model: string | null; t: number }
 export interface ContractEntity {
   id: string; name: string | null; parent: string | null; started: number; ended: number | null; state: ContractState; since: number;
   context?: ContractContext | null;
@@ -164,7 +165,7 @@ export function apply(mem: Memory, e: ContractEvent, history = false): void {
     // HOW FULL ITS CONTEXT IS (G2, spec 004): its newest usage, or a newer compaction's kept tokens; an automatic
     // compaction's size is its window's own evidence. A count and a model id: the window is `windowOf`'s judgement
     case "usage":
-      if (e.used !== undefined && e.t >= (m.context?.t ?? -Infinity)) m.context = { used: e.used, model: e.model ?? null, t: e.t };
+      if (e.used !== undefined && e.t >= (m.context?.t ?? -Infinity)) m.context = { ...(e.window ? { window: e.window } : {}), used: e.used, model: e.model ?? null, t: e.t };
       return;
     case "compact":
       if (e.trigger === "auto" && Number.isFinite(e.pre)) m.autoAt = Math.min(m.autoAt ?? Infinity, e.pre!);
@@ -225,7 +226,7 @@ function call(m: Mind, e: ContractEvent): void {
   if (c.bg && c.id && c.waits) { if (m.bgWaits.size > 200) m.bgWaits.clear(); m.bgWaits.set(c.id, c); }
   if (c.bg && c.id && !c.waits && (m.ended === null || c.t > m.ended)) {
     if (isLaunch(tool)) m.launches.set(c.id, c);
-    else m.jobs.set(c.id, { tool, ...jobCommand(c), ...(c.ran ? { ran: c.ran } : {}), t: c.t });
+    else m.jobs.set(c.id, { tool, ...jobCommand(c), t: c.t });
   }
 }
 
@@ -258,6 +259,7 @@ function message(mem: Memory, m: Mind, e: ContractEvent): void {
   // (anything that reaches an agent, a prompt, a sub-agent's return, a note, mail or the user's words: input after its reply)
   for (const to of e.to ?? []) if (typeof to === "string") { const r = mem.minds.get(to); if (r) r.heard = Math.max(r.heard ?? -Infinity, e.t); }
   if (e.channel === "prompt") {
+    if (e.harness === "codex") m.last = Math.max(m.last, e.t);
     for (const to of e.to ?? []) if (typeof to === "string") { const r = mem.minds.get(to); if (r) r.prompt = Math.max(r.prompt ?? -Infinity, e.t); }
     return;
   }
@@ -271,9 +273,14 @@ function message(mem: Memory, m: Mind, e: ContractEvent): void {
 const sameParty = (a: Party, b: Party) => (typeof a === "string" ? a === b : typeof b !== "string" && a.value === b.value);
 
 /** A job's command, in the reader's terms; an Agent's none. */
+// A BACKGROUND JOB'S CLOCK STANDS AT ITS CHAIN'S LAST COMMAND THAT DOES WORK (JJ: "the status station in the git floor had
+// a timer running, but no agent on it"): its long part is its last command, as `git add -A && git status; sh build.sh`
+// is the build, not the status read before it. A foreground call keeps its first (doingOf), its agent standing there
 const jobCommand = (c: OwnCall) => {
-  const r = commandOfRuns(c.runs, c.tails);
-  return { command: r?.cmd ?? null, sub: r?.sub ?? null };
+  const all = commandsOfRuns(c.runs, c.tails, c.rans ?? []), r = all.at(-1);
+  // (the file that stage ran, as a foreground stage's own file: `rans`; a chain of one, the call's own `ran`)
+  const ran = r ? (all.length > 1 ? c.rans?.[r.run] ?? undefined : c.ran ?? c.rans?.[r.run] ?? undefined) : c.ran;
+  return { command: r?.cmd ?? null, sub: r?.sub ?? null, ...(ran ? { ran } : {}) };
 };
 
 // ---- the document ----
@@ -453,7 +460,7 @@ export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Fact
     const talk = bridge?.speakers.includes(lane) ? "speaking" as const : bridge?.live === lane && bridge.heSpeaks ? "listening" as const : null;
     const voice = talk ?? ((bridge?.held[lane] ?? 0) > 0 ? "held" as const : null);
     return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs,
-             context: m?.context ? { used: m.context.used, window: windowOf(m.context.model, m.context.used, m.autoAt) } : null,
+             context: m?.context ? { used: m.context.used, window: m.context.window ?? windowOf(m.context.model, m.context.used, m.autoAt) } : null,
              own: { activity: ownWord, since: ownSince }, subs: subRecs };
   });
 

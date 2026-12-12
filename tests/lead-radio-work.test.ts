@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentRecord } from "../src/server/agents";
 import { SHOW_MIN_S, transform } from "../src/server/world";
 
-const T = 1795200000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "magnus", up: true, lead: null, leads: true, activity: "working", since: T - 60, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const read = (t: number) => ({ tool: "Read", target: "D:/w/vault/Guide.md", repo: "vault", note: null, rel: "Guide.md", command: null, sub: null, op: "read", t, open: false });
 const watch = (t: number) => ({ tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "watch", op: null, t, open: false });

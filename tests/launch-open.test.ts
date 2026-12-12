@@ -10,7 +10,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { Fold } from "../src/server/fold";
 import { newSession, readLine } from "../src/server/reader";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString();
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString();
 const prompt = (t: number) => JSON.stringify({ type: "user", timestamp: iso(t), message: { content: "go" } });
 const read = (t: number) => JSON.stringify({ type: "assistant", timestamp: iso(t), message: { content: [{ type: "tool_use", id: "toolu_r", name: "Read", input: { file_path: "D:/repo/a.ts" } }] } });
 const readResult = (t: number) => JSON.stringify({ type: "user", timestamp: iso(t), message: { content: [{ type: "tool_result", tool_use_id: "toolu_r", content: "ok" }] } });

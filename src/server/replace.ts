@@ -1,7 +1,6 @@
 // A SERVER REPLACES A GATHERER OLDER THAN ITSELF. The gatherer runs whoever starts first and outlives its server, so a server
-// started from a new build found the old gatherer on the port and followed it: a route the new server needs (its counts,
-// /tallies) answered 404, and the stations showed nothing with nothing said. And a restart script that stops only the server
-// never stops the gatherer. So a server asks the gatherer which build it runs (/build) and, when it is this server's own
+// started from a new build can find an old gatherer on the port, one that lacks a route the new server needs. And stopping
+// only the server never stops the gatherer. So a server asks the gatherer which build it runs (/build) and, when it is this server's own
 // gatherer file rebuilt since that gatherer started, asks it to leave (/leave) and starts its own. A gatherer from before
 // /build can't be asked: on its first start a server finds the process holding the agents port and stops it, but only
 // when its command line runs this server's own gatherer file. A gatherer of another checkout (a spare's, a worktree's) is
@@ -59,7 +58,11 @@ export const FREE_MS = 10_000;
  * BEFORE A SERVER STARTS ITS GATHERER: an older one of its own file on the port is asked to leave (or, from before /leave,
  * stopped), and the port waited for; anything else is left as it is. Every step is said. Returns what it did.
  */
-export async function replaceOld(mine: { file: string; mtimeMs: number }, m: Machine): Promise<ReturnType<typeof gathererAction> | "stopped" | "not-found"> {
+// THE SUCCESSOR FIRST, THEN THE OLD ONE ASKED TO LEAVE (the handover with no gap): started only after the port was free,
+// this server's gatherer lost the port, about 10 s on a restart, to one Command Bridge's companion watch started in the
+// gap, whose parent is Command Bridge, not this server. Started before the old one goes, with `succeed`, it waits for the
+// port (agents-main.ts `bindAgain`) and binds the moment the old one lets go, ahead of any start that tries once.
+export async function replaceOld(mine: { file: string; mtimeMs: number }, m: Machine, succeed?: () => void): Promise<ReturnType<typeof gathererAction> | "stopped" | "not-found"> {
   const r = await m.ask("/build");
   let answer: Build | "missing" | null = null;
   if (r?.status === 404) answer = "missing";
@@ -68,6 +71,7 @@ export async function replaceOld(mine: { file: string; mtimeMs: number }, m: Mac
   if (action === "other") m.log(`tni: the gatherer on the port (pid ${(answer as Build).pid}) runs another checkout's ${(answer as Build).file}: left running`);
   if (action === "leave") {
     m.log(`tni: the gatherer on the port (pid ${(answer as Build).pid}) runs ${mine.file} from before its last build: asking it to leave`);
+    succeed?.();
     await m.ask("/leave", "POST");
     await freed(m);
   }
@@ -77,6 +81,7 @@ export async function replaceOld(mine: { file: string; mtimeMs: number }, m: Mac
   if (!ps) { m.log("tni: the gatherer on the port is older than this server, and this system can't name its process: left running"); return "not-found"; }
   const pids = oldGatherers(ps.procs, ps.holders, mine.file);
   if (!pids.length) { m.log(`tni: the gatherer on the port is older than this server, but no process holding it runs ${mine.file}: left running`); return "not-found"; }
+  succeed?.();
   for (const pid of pids) {
     m.log(`tni: stopping the gatherer from before this build: pid ${pid}, ${ps.procs.find((p) => p.pid === pid)!.cmd}`);
     m.stop(pid);
@@ -86,6 +91,17 @@ export async function replaceOld(mine: { file: string; mtimeMs: number }, m: Mac
   const left = after ? pids.filter((p) => after.procs.some((x) => x.pid === p)) : [];
   m.log(left.length ? `tni: still running after the stop: pid ${left.join(", ")}` : `tni: stopped, no longer running: pid ${pids.join(", ")}`);
   return "stopped";
+}
+
+/** How long a successor waits for the old gatherer's port, and how often it tries it. */
+export const SUCCEED_WAIT_MS = 30_000, BIND_RETRY_MS = 100;
+
+/** A gatherer that found its port held, `waitedMs` after its first try: a successor (`succeeds`, started by a server
+ *  before it asked the old one to leave) tries again until SUCCEED_WAIT_MS, then gives up; any other start leaves at once,
+ *  one already running. */
+export function bindAgain(succeeds: boolean, waitedMs: number): "retry" | "gave-up" | "running" {
+  if (!succeeds) return "running";
+  return waitedMs < SUCCEED_WAIT_MS ? "retry" : "gave-up";
 }
 
 /** Waits up to FREE_MS for the port to be free, and says whether it is. */

@@ -2,8 +2,10 @@
 // it, so a route it needs answered 404 and its stations showed nothing with nothing said, and a restart that stops only the
 // server never stopped the gatherer. The decisions are pure here; the machine they act on is a stand-in, which records what
 // was asked, stopped and said.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { gathererAction, oldGatherers, replaceOld, samePath, type Build, type Machine } from "../src/server/replace";
+import { bindAgain, gathererAction, oldGatherers, replaceOld, samePath, SUCCEED_WAIT_MS, type Build, type Machine } from "../src/server/replace";
 
 const MINE = "D:\\dev\\tni\\dist\\agents.js";
 const build = (o: Partial<Build> = {}): Build => ({ pid: 41, file: MINE, builtMs: 1000, ...o });
@@ -103,5 +105,52 @@ describe("before a server starts its gatherer", () => {
     const blind = machine({ build: { status: 404, text: "" } });
     expect(await replaceOld(mine, blind.m)).toBe("not-found");
     expect(blind.said.at(-1)).toMatch(/can't name its process/);
+  });
+});
+
+// THE HANDOVER WITH NO GAP: the successor is started before the old one is asked to leave (or stopped), so it is waiting
+// on the port when the old one lets go; started after, it lost the port in the gap to a start Command Bridge made
+describe("the successor, started before the old gatherer goes", () => {
+  const mine = { file: MINE, mtimeMs: 2000 };
+  const withSuccessor = (o: Parameters<typeof machine>[0]) => {
+    const t = machine(o);
+    return { ...t, succeed: () => t.did.push("start successor") };
+  };
+  it("an older build: the successor starts, then the old one is asked to leave", async () => {
+    const t = withSuccessor({ build: { status: 200, text: JSON.stringify(build({ builtMs: 1000 })) } });
+    await replaceOld(mine, t.m, t.succeed);
+    expect(t.did).toEqual(["GET /build", "start successor", "POST /leave"]);
+  });
+  it("one from before /build: the successor starts, then the old one is stopped", async () => {
+    const t = withSuccessor({ build: { status: 404, text: "" }, procs: [{ pid: 10, cmd: `node ${MINE}` }], holders: [10] });
+    await replaceOld(mine, t.m, t.succeed);
+    expect(t.did).toEqual(["GET /build", "start successor", "stop 10"]);
+  });
+  it("nothing to replace (none running, its own build, another checkout's, none found to stop): no successor", async () => {
+    for (const o of [{ build: null }, { build: { status: 200, text: JSON.stringify(build({ builtMs: 2000 })) } },
+                     { build: { status: 200, text: JSON.stringify(build({ file: "E:\\wt\\x\\dist\\agents.js" })) } },
+                     { build: { status: 404, text: "" }, procs: [{ pid: 12, cmd: "node D:\\dev\\tni-other\\dist\\agents.js" }], holders: [12] }]) {
+      const t = withSuccessor(o);
+      await replaceOld(mine, t.m, t.succeed);
+      expect(t.did).not.toContain("start successor");
+    }
+  });
+});
+
+describe("a gatherer that finds its port held", () => {
+  it("a successor tries again until SUCCEED_WAIT_MS, then gives up; any other start leaves at once", () => {
+    expect(bindAgain(true, 0)).toBe("retry");
+    expect(bindAgain(true, SUCCEED_WAIT_MS - 1)).toBe("retry");
+    expect(bindAgain(true, SUCCEED_WAIT_MS)).toBe("gave-up");
+    expect(bindAgain(false, 0)).toBe("running");
+  });
+  it("the server starts its successor with TNI_GATHERER_SUCCEEDS and the gatherer reads it", () => {
+    const main = readFileSync(join(__dirname, "..", "src", "server", "main.ts"), "utf8");
+    expect(main).toContain('const env = succeeds ? { ...process.env, TNI_GATHERER_SUCCEEDS: "1" } : process.env;');
+    expect(main).toContain("() => { succeeded = true; startGatherer(true); })");
+    expect(main).toContain(".finally(() => { if (!succeeded) startGatherer(); });");
+    const agents = readFileSync(join(__dirname, "..", "src", "server", "agents-main.ts"), "utf8");
+    expect(agents).toContain('succeeds = process.env.TNI_GATHERER_SUCCEEDS === "1"');
+    expect(agents).toContain('if (next === "retry") { setTimeout(() => server.listen(port, "127.0.0.1"), BIND_RETRY_MS); return; }');
   });
 });

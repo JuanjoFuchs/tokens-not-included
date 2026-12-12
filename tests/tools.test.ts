@@ -3,10 +3,11 @@
 // keeps its meeting tool's watch parking and its commit tool counting, and the same for a notes vault's note types). Without the file the
 // tables know only public tools; with it, a user's own behave as they did before the split. Each case loads the modules
 // fresh under its own TNI_TOOLS, so one case's tools never leak into another's.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { codexHomes } from "../src/server/codex.js";
 import { NO_TOOLS, parseTools, toolsFile } from "../src/server/tools.js";
 
 const dir = mkdtempSync(join(tmpdir(), "tni-tools-"));
@@ -54,6 +55,47 @@ describe("the tools file", () => {
     expect(toolsFile(undefined, dir)).toBeUndefined();
     writeFileSync(join(dir, ".tni-tools.json"), "{}");
     expect(toolsFile(undefined, dir)).toBe(join(dir, ".tni-tools.json"));
+  });
+
+  // (each case read under both systems' path rules, named, so a run on either system sees what the other one would)
+  const quiet = () => {};
+  it("names the Codex homes, so the gatherer watches the same homes whoever starts it", () => {
+    expect(parseTools('{"codexDirs": ["D:/x/.codex", "//wsl/u/.codex"]}', "win32", quiet).codexDirs).toEqual(["D:/x/.codex", "//wsl/u/.codex"]);
+    expect(parseTools('{"codexDirs": ["/home/u/.codex"]}', "posix", quiet).codexDirs).toEqual(["/home/u/.codex"]);
+    expect(() => parseTools('{"codexDirs": "D:/x/.codex"}', "posix", quiet)).toThrow("codexDirs");
+  });
+
+  it("skips a home that is whole only on the other system, that one alone and saying so, so one file serves both", () => {
+    const said: string[] = [];
+    const text = '{"codexDirs": ["D:/x/.codex", "/home/u/.codex", "//wsl/u/.codex"]}';
+    expect(parseTools(text, "posix", (l) => said.push(l)).codexDirs).toEqual(["/home/u/.codex", "//wsl/u/.codex"]);
+    expect(said).toEqual(['TNI_TOOLS: "codexDirs" skips D:/x/.codex: a whole path only on Windows, not on this system']);
+    // (on Windows a path from the root takes the current drive, so every entry here is whole and none is skipped)
+    expect(parseTools(text, "win32", (l) => said.push(l)).codexDirs).toEqual(["D:/x/.codex", "/home/u/.codex", "//wsl/u/.codex"]);
+    expect(said).toHaveLength(1);
+  });
+
+  it("refuses a Codex home named relative to wherever the launcher started, on either system", () => {
+    for (const sys of ["win32", "posix"] as const) {
+      expect(() => parseTools('{"codexDirs": ["/home/u/.codex", ".codex"]}', sys, quiet), sys).toThrow("relative path (.codex)");
+      expect(() => parseTools('{"codexDirs": ["../x/.codex"]}', sys, quiet), sys).toThrow("codexDirs");
+    }
+  });
+
+  it("the Codex homes are the environment's, else the tools file's, else the home's own .codex folders", () => {
+    const home = mkdtempSync(join(dir, "home-")), own = join(home, ".codex"), named = join(dir, "named-codex");
+    mkdirSync(join(own, "sessions"), { recursive: true });
+    expect(codexHomes({}, home, [])).toEqual([own]);
+    expect(codexHomes({}, home, [named])).toEqual([resolve(named)]);
+    expect(codexHomes({ TNI_CODEX_DIRS: own }, home, [named])).toEqual([resolve(own)]);
+    // (an isolated replay that names its Claude logs reads no Codex home it wasn't given, the tools file's included)
+    expect(codexHomes({ TNI_CLAUDE_DIRS: join(dir, "logs") }, home, [named])).toEqual([]);
+  });
+
+  it("the gatherer reads its Codex homes with the tools file's, at both of its reads", () => {
+    const src = readFileSync(join(__dirname, "..", "src", "server", "agents-main.ts"), "utf8");
+    expect(src.split("codexHomes(process.env, homedir(), TOOLS.codexDirs)").length - 1).toBe(2);
+    expect(src).not.toMatch(/codexHomes\(\)/);
   });
 
   it("a file that doesn't parse adds nothing, and the colony still starts", async () => {

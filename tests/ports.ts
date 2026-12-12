@@ -9,7 +9,7 @@ import { connect, createServer } from "node:net";
 /** Where the system's dynamic range starts on Windows (and the IANA's): no block reaches it. */
 export const DYNAMIC_FROM = 49152;
 /** Ports held by name, by a test or a running server: no block overlaps them. */
-export const NAMED = [8765, 8768, 8769, 8783, 8784, 8790, 8792, 8795, 8796, 8797];
+export const NAMED = [8765, 8768, 8769, 8783, 8784, 8790, 8792, 8794, 8795, 8796, 8797];
 /** Each file's block, [first, past the last]. */
 export const BLOCKS = {
   "demo-live": [27100, 27120],

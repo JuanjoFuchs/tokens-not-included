@@ -46,7 +46,7 @@
             "ran": { "type": "string", "description": "A shell call's file, a script or a program named by its path, whole, when it was there as the call was read. Present only then." },
             "rans": { "type": "array", "items": { "type": ["string", "null"] }, "minItems": 2, "description": "A shell call with more than one run, one of which runs a file there when the call was read: per run, aligned with runs, that file's whole path; null where the run runs none. Present only then. A consumer stands a chain's each stage at its own file. Additive in schema 1." },
             "tails":{ "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1, "description": "A shell call with a pipe: the indexes into runs of a pipe's later stages, each a program after a | that follows one of its own pipe's runs (runs drops a stage that only looks, so a pipe's first run is never a tail). Present only then. A consumer reads each run that isn't a tail as a pipe's start, its tails after it, and places the call at each pipe's first stage that does the work. Additive in schema 1." },
-            "ecos":{ "type": "array", "minItems": 1, "items": { "oneOf": [ { "type": "null" }, { "type": "object", "required": ["eco", "tool"], "additionalProperties": false, "properties": { "eco": { "enum": ["python", "node"] }, "tool": { "type": "string", "minLength": 1 } } } ] }, "description": "A shell call that runs a Python or Node tool: each run's tool and its ecosystem, by the same index as runs, null for a run of neither: a launcher read through to what it launches (npx vitest is vitest, npm run build is build, uv run pytest is pytest), Python code run inline or from stdin is inline, a script its file name; only canonical public tools. Present only when one has one. Where the call is drawn reads it; the totals read runs. Additive in schema 1." },
+            "ecos":{ "type": "array", "minItems": 1, "items": { "oneOf": [ { "type": "null" }, { "type": "object", "required": ["eco", "tool"], "additionalProperties": false, "properties": { "eco": { "enum": ["python", "node"] }, "tool": { "type": "string", "minLength": 1 }, "sub": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A script's own subcommand: the plain lowercase word right after the script (python tools/notes.py search is notes.py's search). Present only then. Additive in schema 1." } } } ] }, "description": "A shell call that runs a Python or Node tool: each run's tool and its ecosystem, by the same index as runs, null for a run of neither: a launcher read through to what it launches (npx vitest is vitest, npm run build is build, uv run pytest is pytest), Python code run inline or from stdin is inline, a script its file name; only canonical public tools. Present only when one has one. Where the call is drawn reads it; the totals read runs. Additive in schema 1." },
             "searches": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "A shell call that searches: each search a pipeline stage runs (rg, grep, find, findstr, select-string; after a pipe only select-string, a filter of another command's output otherwise). Present only then. Additive in schema 1." },
             "subagent_type": { "type": "string", "description": "A sub-agent launch (Agent, Task): the type its input asks for, never its description. Present only when it names one. Additive in schema 1." },
             "commit": { "const": true, "description": "A run that records work, a version-control commit. Present only then; its op stays run." },
@@ -109,6 +109,7 @@
             "seq": { "$ref": "#/$defs/seq" }, "t": { "$ref": "#/$defs/t" }, "harness": { "$ref": "#/$defs/harness" }, "schema": { "$ref": "#/$defs/schema" }, "rules": { "$ref": "#/$defs/rules" },
             "agent": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/maybeString" }, "parent": { "$ref": "#/$defs/maybeString" },
             "kind": { "const": "usage", "description": "A main session's: the tokens its model saw for its newest message, when they or the model change." },
+            "window": { "type": "integer", "minimum": 1 },
             "used": { "type": "integer", "minimum": 0, "description": "Input, cache-read and cache-creation tokens: a count, never text." },
             "model": { "$ref": "#/$defs/maybeString", "description": "The model id its log names. What window that model has is the reader's judgement, not the stream's." }
           } },
@@ -132,6 +133,17 @@
             "seq": { "$ref": "#/$defs/seq" }, "t": { "$ref": "#/$defs/t" }, "harness": { "$ref": "#/$defs/harness" }, "schema": { "$ref": "#/$defs/schema" }, "rules": { "$ref": "#/$defs/rules" },
             "agent": { "$ref": "#/$defs/id" }, "name": { "type": "string", "description": "The name its log gives it now." }, "parent": { "$ref": "#/$defs/maybeString" },
             "kind": { "const": "name", "description": "The agent's log names it, or names it anew: its name at once, though it does nothing of its own for a while. Additive in schema 1." }
+          } },
+        { "type": "object", "additionalProperties": false,
+          "required": ["seq", "t", "harness", "schema", "agent", "name", "parent", "kind", "known", "enter", "leave"],
+          "properties": {
+            "seq": { "$ref": "#/$defs/seq" }, "t": { "$ref": "#/$defs/t" }, "harness": { "$ref": "#/$defs/harness" }, "schema": { "$ref": "#/$defs/schema" }, "rules": { "$ref": "#/$defs/rules" },
+            "agent": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/maybeString" }, "parent": { "$ref": "#/$defs/maybeString" },
+            "kind": { "const": "held", "description": "The files in the agent's context changed: its entity's held, after this. Start from the entities document at some seq, then each of these after it. Additive in schema 1." },
+            "known": { "type": "boolean", "description": "False: what it holds can't be told any more (held is null), enter and leave empty." },
+            "enter": { "type": "array", "items": { "$ref": "#/$defs/heldFile" }, "description": "Files it holds now and didn't, or holds differently: each replaces the one of its path." },
+            "leave": { "type": "array", "items": { "type": "string" }, "description": "Paths it no longer holds: a compaction let them go, or its session ended, was replaced or its terminal closed (all of them)." },
+            "past": { "type": "array", "items": { "$ref": "#/$defs/pastFile" }, "description": "When what its compactions let go changed: the whole list, replacing the entity's past. Absent: unchanged. Additive in schema 1." }
           } },
         { "type": "object", "additionalProperties": false,
           "required": ["seq", "t", "harness", "schema", "agent", "name", "parent", "kind", "from", "to", "channel", "chars"],
@@ -175,7 +187,9 @@
           "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["n", "t"],
             "properties": { "n": { "type": "integer", "minimum": 1 }, "t": { "type": "number" } } } },
         "open_calls": { "type": "array", "items": { "$ref": "#/$defs/openCall" }, "description": "Its own calls running now, oldest first: begun, their end not yet in its log (a background job's until its real end). A running command is a state here, without following the stream." },
-        "context": { "$ref": "#/$defs/context" }
+        "context": { "$ref": "#/$defs/context" },
+        "held": { "$ref": "#/$defs/held" },
+        "past": { "$ref": "#/$defs/past" }
       } },
     "entityNoTotals": { "type": "object", "additionalProperties": false,
       "required": ["id", "harness", "name", "parent", "type", "desc", "started", "ended", "state", "since", "open", "last", "open_calls", "context"],
@@ -189,11 +203,22 @@
         "open": { "type": "boolean", "description": "A call of its own is open now." },
         "last": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/lastCall" }], "description": "Its newest call." },
         "open_calls": { "type": "array", "items": { "$ref": "#/$defs/openCall" } },
-        "context": { "$ref": "#/$defs/context" }
+        "context": { "$ref": "#/$defs/context" },
+        "held": { "$ref": "#/$defs/held" },
+        "past": { "$ref": "#/$defs/past" }
       } },
     "context": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["used", "model", "t"],
-      "properties": { "used": { "type": "integer", "minimum": 0 }, "model": { "$ref": "#/$defs/maybeString" }, "t": { "type": "number" } } }],
+      "properties": { "window": { "type": "integer", "minimum": 1 }, "used": { "type": "integer", "minimum": 0 }, "model": { "$ref": "#/$defs/maybeString" }, "t": { "type": "number" } } }],
       "description": "The tokens its model last saw: its newest usage, or a newer compaction's post tokens (the model then its last usage's). Null when its log has said none. A count and a model id: how full a window that is, is the reader's judgement." },
+    "heldFile": { "type": "object", "additionalProperties": false, "required": ["path", "since", "part"],
+      "properties": { "path": { "type": "string", "description": "As its log names it: absolute, but where an agent named it otherwise." }, "since": { "type": "number", "description": "When the oldest record still holding it was written." }, "part": { "type": "boolean", "description": "Only some of it." } } },
+    "held": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "$ref": "#/$defs/heldFile" } }],
+      "description": "The files in its context now, by path: read, written or attached since its session began, less what its compactions let go. Its own, not its sub-agents': a sub-agent's are on its own record, with its parent. Empty: none, or it has ended. Null: can't be told (a harness whose log doesn't say, a compaction that doesn't say what it kept, a log not read since this run began); never the same as empty. Additive in schema 1." },
+    "pastFile": { "type": "object", "additionalProperties": false, "required": ["path", "ago", "part"],
+      "properties": { "path": { "type": "string" }, "ago": { "type": "integer", "minimum": 1, "description": "How many context windows ago it was last held: 1, the window before this one." }, "part": { "type": "boolean", "description": "Only some of it was held then." } } },
+    "past": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "$ref": "#/$defs/pastFile" } }],
+      "description": "The files its compactions let go and nothing brought back, each with how many context windows ago it was last held, a few windows back at most. Absent until said; empty when none; null when what it holds can't be told. Additive in schema 1." },
+    "heldRev": { "type": "string", "description": "A mark of every entity's held lists together, the same while none of them changes: a reader of those alone stops there. Additive in schema 1." },
     "terminals": { "type": ["array", "null"], "items": { "type": "string" },
       "description": "The agents' names on the terminal panes that hold a running agent now, sorted; null when the terminals couldn't be read (none running is an empty list)." },
     "openCall": { "type": "object", "additionalProperties": false, "required": ["call", "tool", "cmd", "sub", "t", "bg"],
@@ -210,6 +235,7 @@
         "seq": { "type": "integer", "minimum": 0, "description": "The last event it reflects: follow the stream from here." },
         "oldest": { "type": ["integer", "null"], "description": "The oldest seq still kept." },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "held_rev": { "$ref": "#/$defs/heldRev" },
         "run": { "type": "string", "minLength": 1, "description": "This run of the gatherer (its pid and start), in the published document: a reader asking /entities?since=<seq> sends it back, and a run that isn't this one's gets the whole document (the stream's seq goes on across a restart). Additive in schema 1." },
         "agents": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
       } },
@@ -226,6 +252,7 @@
         "oldest": { "type": ["integer", "null"] },
         "window_s": { "type": "number", "minimum": 0 },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "held_rev": { "$ref": "#/$defs/heldRev" },
         "gone": { "type": "array", "items": { "type": "string" }, "description": "Ids in the held document that are not in the current one." },
         "changed": { "type": "array", "items": { "$ref": "#/$defs/entity" }, "description": "Each record whose published text changed after `since`, or that is new, whole." }
       } },
@@ -237,6 +264,7 @@
         "oldest": { "type": ["integer", "null"], "description": "The oldest seq still kept." },
         "totals": { "const": false, "description": "No totals in it." },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "held_rev": { "$ref": "#/$defs/heldRev" },
         "agents": { "type": "array", "items": { "$ref": "#/$defs/entityNoTotals" } }
       } },
     "rebuilding": { "type": "object", "additionalProperties": false, "required": ["schema", "t", "status", "progress", "since"],

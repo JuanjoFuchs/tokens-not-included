@@ -1,6 +1,6 @@
 # Tokens Not Included
 
-A full-screen colony for your fleet of Claude Code agents. Each repository is a floor, the files your agents touch are the objects on it, the commands they run are machines, and each session is a little worker. You see who is doing what, on which file, without reading a list.
+A full-screen colony for your fleet of Claude Code and Codex agents. Each repository is a floor, the files your agents touch are the objects on it, the commands they run are machines, and each session is a little worker. You see who is doing what, on which file, without reading a list.
 
 ![A busy colony: agents at work on the floors of four repositories and at the machines of the commands they run](docs/colony.gif)
 
@@ -12,15 +12,15 @@ Nothing is simulated when it runs on your logs: every worker moves because of so
 npx tokens-not-included
 ```
 
-Then open http://127.0.0.1:8790/. It needs Node 22.12+ and reads the Claude Code logs under `~/.claude*`. To keep it installed, `npm install -g tokens-not-included` and then `tokens-not-included` (or `tni`). `--port 8871` picks another port, and `--demo` plays a made-up team instead of your own agents. The art ships built: nothing is drawn or generated on your machine. To run it from a clone of this repository, see [Develop](#develop).
+Then open http://127.0.0.1:8790/. It needs Node 22.12+ and reads the Claude Code logs under `~/.claude*` and Codex's under `~/.codex`. To keep it installed, `npm install -g tokens-not-included` and then `tokens-not-included` (or `tni`). `--port 8871` picks another port, and `--demo` plays a made-up team instead of your own agents. The art ships built: nothing is drawn or generated on your machine. To run it from a clone of this repository, see [Develop](#develop).
 
-Tokens Not Included 0.1.0 runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.
+Tokens Not Included 0.2.0 runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.
 
 It binds to this machine only and sends nothing anywhere. Only tool names, file paths and command names reach the page; prompts, replies and command text never leave the process that reads the logs. One exception, on your own screen: follow an agent to a station and the page shows the last lines of the file it is writing or reading, asked for that one agent and stored nowhere; a demo, a shot or a recording never shows it. [SECURITY.md](SECURITY.md) says how it's guarded and how to report a problem.
 
 ## What it reads, writes and leaves running
 
-**Reads.** The Claude Code session logs under `~/.claude*` (or the folders `TNI_CLAUDE_DIRS` names), and for each repository those logs mention, its git history (`git log`, about once a minute), for the commits it charts. If `herdr` or `command-bridge` is on your PATH it asks them who is running; without them it works from the logs alone. If `~/.tni-tools.json` exists (or the file `TNI_TOOLS` names), it reads your own tools from it, below.
+**Reads.** The session logs of Claude Code, under `~/.claude*` (or the folders `TNI_CLAUDE_DIRS` names), and of Codex, under `~/.codex`, `~/.codex-*` and `CODEX_HOME` (or the folders `TNI_CODEX_DIRS` names), and for each repository those logs mention, its git history (`git log`, about once a minute), for the commits it charts. If `herdr` or `command-bridge` is on your PATH it asks them who is running; without them it works from the logs alone. If `~/.tni-tools.json` exists (or the file `TNI_TOOLS` names), it reads your own tools from it, below.
 
 **Writes.** One folder, `~/.agent-state/`: the current state of your agents (`agents.json`, `entities.json`), a week of events (`events/`), how far each log has been read (`gatherer-cursor.jsonl`), the building's layout so a restart keeps it (`tni-world.json`), and a log (`tni-agents.log`). Nothing is written anywhere else, and nothing leaves your machine.
 
@@ -28,17 +28,17 @@ It binds to this machine only and sends nothing anywhere. Only tool names, file 
 
 **The demo** (`--demo`) does none of this: it reads no log, writes nothing and starts no gatherer. It plays scenes that ship with it.
 
-**To remove everything:** stop the server, wait a minute, and delete `~/.agent-state/`; if you installed it, `npm uninstall -g tokens-not-included`. TNI never changes your Claude Code logs or your repositories.
+**To remove everything:** stop the server, wait a minute, and delete `~/.agent-state/`; if you installed it, `npm uninstall -g tokens-not-included`. TNI never changes your agents' logs or your repositories.
 
 ## What you should see
 
 ![The demo: four agents at work in the colony, at a file's station and at the machines of the commands they run](docs/demo.png)
 
-A building with a floor for each repository your agents worked in lately, the files they touched as stations on it, and a worker for each session: walking to the file it's editing, at the machine for the command it's running, in the cafe when it's idle, in its bunk when it's gone. A worker with a name of its own (`/rename` in Claude Code) is drawn as that character if the cast has one. Any other is named by its project folder and the first four characters of its session id, and is given a character of the cast to be drawn as, the same one each time; only when there are more agents than characters are the ones left over drawn as generic workers.
+A building with a floor for each repository your agents worked in lately, the files they touched as stations on it, and a worker for each session: walking to the file it's editing, at the machine for the command it's running, in the cafe when it's idle, in its bunk when it's gone. A worker with a name of its own (`/rename` in Claude Code) is drawn as that character if the cast has one. Any other is named by its project folder and the first four characters of its session id (the last four for Codex), and is given a character of the cast to be drawn as, the same one each time; only when there are more agents than characters are the ones left over drawn as generic workers.
 
 ![Up close: one agent hammering at a file's machine while another climbs the ladder to a document's shelf](docs/agents.gif)
 
-With no recent Claude Code sessions the building is empty, and the page says so with one line: *No Claude Code sessions found yet. To see a demo, run npx tokens-not-included --demo.* The demo plays a made-up team at work, so you can see it alive before your own agents are.
+With no recent Claude Code or Codex sessions the building is empty, and the page says so with one line: *No Claude Code sessions found yet. To see a demo, run npx tokens-not-included --demo.* The demo plays a made-up team at work, so you can see it alive before your own agents are.
 
 ## Overlays
 
@@ -61,6 +61,7 @@ None of these is required: without them TNI works from the logs alone.
 - **[Herdr](https://herdr.dev)**, an app for running coding agents, on your PATH gives exact working, blocked and idle states. **`TNI_HERDR`** sets this: `auto` (the default: asked only when TNI runs on your own home and reads your own logs, never with `TNI_CLAUDE_DIRS` set), `off`, or `on`.
 - **[Command Bridge](https://github.com/JuanjoFuchs/command-bridge)**, a local voice tool for talking to your coding agents, running on this machine adds the radio: the live agent raises it while you or it speaks. TNI looks for `command-bridge` on your PATH and runs nothing when it isn't there. **`TNI_BRIDGE`** sets this: `auto` (the default), `off`, or a Command Bridge URL with its token.
 - **The cast in HD**: the npm package carries HD sprites, drawn at close zoom, for a starter cast of four characters; every other character is drawn from its base sheets at every zoom. A clone of this repository has the HD sprites of the whole cast. Nothing is fetched either way.
+- **`TNI_CODEX_DIRS`** lists Codex homes using the platform path separator; without it, the `codexDirs` list in `~/.tni-tools.json` does, so the gatherer reads the same homes however it is started. Each entry is a full path; one that is a full path only on another system (a `D:/` or `\\server` path on Linux) is skipped with a line saying so, so one file can serve Windows and Linux. The default reads `~/.codex`, `~/.codex-*` and `CODEX_HOME`. A Windows gatherer can include WSL homes by their UNC paths. With explicit Claude directories, supply Codex directories too for a mixed replay. A launcher can write a pane label to `<Codex home>/tni-lanes/<thread UUID>` to associate a rollout with its lane. Standalone sessions use the project folder and a short session ID.
 - **`TNI_CLAUDE_DIRS`** lists the Claude config folders to read, if not `~/.claude*` and Claude Code's own `CLAUDE_CONFIG_DIR`.
 - **`~/.tni-tools.json`** (or the file `TNI_TOOLS` names) adds tools of your own: a command with subcommands gets their stations, and a command can be drawn as a family's machine. [src/server/tools.ts](src/server/tools.ts) documents the fields.
 - **`TNI_ALLOW_HOSTS`** names a front you put TNI behind (a tunnel, a proxy that passes its own host name on), comma-separated: the server otherwise answers only to `127.0.0.1` and `localhost`. Each entry must match the `Host` header exactly: the name alone when the front serves on the default port (80 or 443), `name:port` on any other (`tni.example.com:8443`).
@@ -91,7 +92,7 @@ npm start
 
 `npm start -- --demo` plays the demo and `npm start -- --port 8871` picks another port; PowerShell drops that `--`, and both still work there, as `node dist/main.js --demo` does in every shell.
 
-The tests need a git clone (a few read the repository's own history, so a ZIP download fails them) and Python 3.11+, for their second tier and the dev scripts. Put its packages in a venv of the clone's own, and tell the tests to use it with `TNI_PYTHON`. On Linux and macOS:
+The tests need a git clone (a few read the repository's own history, so a ZIP download fails them) and Python 3.11+, for their second tier and the dev scripts. Put its packages in a venv of the clone's own, and tell the tests to use it with `TNI_PYTHON`. On Linux:
 
 ```
 python3 -m venv .venv
@@ -117,7 +118,7 @@ The browser checks also need their own packages and a browser for Playwright. On
 
 ```
 .venv/bin/pip install -r requirements-browser.txt
-.venv/bin/python -m playwright install --with-deps chromium   # Windows and macOS: playwright install chromium
+.venv/bin/python -m playwright install --with-deps chromium   # Windows: playwright install chromium
 .venv/bin/python scripts/e2e.py      # throwaway repos and logs, a real browser, ports 8791, 8798 and 8799
 TNI_URL=http://127.0.0.1:8789/ .venv/bin/python scripts/parity.py   # a server of this checkout on its own ports, never 8790
 ```

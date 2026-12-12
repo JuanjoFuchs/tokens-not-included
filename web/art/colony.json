@@ -88,8 +88,8 @@
   174
  ],
  "talk_cell": [
-  120,
-  168
+  127,
+  169
  ],
  "talk_rows": [
   "talk",
@@ -97,7 +97,15 @@
   "still",
   "think",
   "read",
-  "listen"
+  "listen",
+  "write",
+  "post",
+  "aim",
+  "draw",
+  "photograph",
+  "crank",
+  "radio_talk",
+  "radio_listen"
  ],
  "stations": [
   "watch",

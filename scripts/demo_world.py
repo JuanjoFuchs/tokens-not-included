@@ -212,7 +212,9 @@ def scratch():
     # (orion's last call well before the scene, so it is thinking as it opens: at work from the first second beside rigel, its
     # station's clock ran in step with rigel's, two clocks reading the same)
     orion.read(-12, "src/cart.ts").pad_read(4, "run.log").pad_write(10, "notes.md").write(18, "src/cart.ts")
-    rigel.read(0, "src/api.ts").write(6, "src/api.ts").run(12, "npm", "test", 6).read(22, "docs/api.md")
+    # (rigel's first call a second in: sirius, a probe written 19 s before the scene, works on at it as the scene opens, so a
+    # clock of rigel's begun at 0 would read the same as sirius's)
+    rigel.read(1, "src/api.ts").write(6, "src/api.ts").run(12, "npm", "test", 6).read(22, "docs/api.md")
     return [vega, rigel, sirius, orion], 28
 
 

@@ -49,6 +49,28 @@ describe("cold_boot --live: the cast as live sessions", () => {
     expect(src).toMatch(/if not live_ready\(f"http:\/\/127\.0\.0\.1:\{PORT\}\/world\?peek=1", LANES, 60\):/);
     expect(src).toContain('"TNI_HERDR": "off"');
   });
+  // (--cast N: a busy world draws twenty or so agents, the cast 5, and the floors wait on each one's still: a run at that
+  // size needs that many characters, each with art of its own)
+  it("--cast N widens the live cast to N working agents, its own first, then named characters not already in it", () => {
+    const names = ["altair", "lyra", "magnus", "nova", "rigel", "vega", "zed"];
+    const doc = py(`c.widen(json.load(open(${JSON.stringify(CAST)}))[0], 8, ${JSON.stringify(names)})`);
+    expect(doc.agents.map((a: any) => a.lane)).toEqual([...cast[0].agents.map((a: any) => a.lane), "altair", "nova", "zed"]);
+    // (each added agent at one of the cast's own calls in turn, so its log is written as theirs are)
+    expect(doc.agents.slice(5).map((a: any) => a.doing)).toEqual(cast[0].agents.slice(0, 3).map((a: any) => a.doing));
+    expect(py(`c.widen(json.load(open(${JSON.stringify(CAST)}))[0], 3, [])`).agents.length).toBe(3);
+  });
+  it("--cast N with more agents than characters is refused, never repeated", () => {
+    const code = `import sys, json; sys.argv = ["cold_boot.py"]; import cold_boot as c\ntry:\n  c.widen(json.load(open(${JSON.stringify(CAST)}))[0], 9, ["a", "b"])\nexcept ValueError as e: print(e)`;
+    const r = spawnSync(PYTHON, ["-c", code], { cwd: SCRIPTS, encoding: "utf8", timeout: 30_000 });
+    expect(r.stdout.trim()).toBe("--cast 9: the cast has 7 characters");
+  });
+  it("--cast is read with --live, the page waits for all N, and without --live it is refused and nothing runs", () => {
+    expect(py("[c.CAST_N, c.LANES]", ["--live", "--cast", "14"])).toEqual([14, 14]);
+    expect(py("[c.CAST_N, c.LANES]", ["--live"])).toEqual([0, 5]);
+    const r = spawnSync(PYTHON, ["-c", `import sys; sys.argv = ["cold_boot.py", "--cast", "14"]; import cold_boot`], { cwd: SCRIPTS, encoding: "utf8", timeout: 30_000 });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("--cast N needs --live");
+  });
   // (the warmed fringe worker is paid by every page load: a page with nobody to draw made none before)
   it("--idle: the live page with no session written, measured once its floors are in and it has settled", () => {
     expect(py("[c.IDLE, c.LIVE, c.IDLE_SETTLE_S]", ["--idle"])).toEqual([true, false, 3]);

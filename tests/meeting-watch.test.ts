@@ -37,7 +37,7 @@ describe("the meeting tool's subcommand is its station", () => {
   });
 });
 
-const T = Date.parse("2026-11-12T15:01:00Z") / 1000;
+const T = Date.parse("2020-02-01T15:01:00Z") / 1000;
 /** A lane's calls through the real adapter, then the builder's word for it at `now`. */
 function lane(calls: { id: string; tool: string; input: object; t: number }[], now: number) {
   const st = Object.assign(cc.newLogState("s-a"), { started: true, name: "worker-a" });

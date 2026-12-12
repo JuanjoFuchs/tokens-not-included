@@ -2,7 +2,8 @@
 // stream's contract, so a second adapter feeds it unchanged. Totals are fleet.py's (`_ingest_line`, `_merge_activity`),
 // ported field for field; the state rule is the agent-state document's, restated over events. Times are the events' own,
 // never the clock, so the same events always give the same document and the same `state` events.
-import type { CommandTotal, CommitDir, Draft, Entity, EntitiesDoc, EntitiesNoTotalsDoc, EntityNoTotals, FileTotal, GenericEvent, LastCall, OpenCallInfo, State, Waits } from "./contract.js";
+import { createHash } from "node:crypto";
+import type { CommandTotal, CommitDir, Draft, Entity, EntitiesDoc, EntitiesNoTotalsDoc, EntityNoTotals, FileTotal, GenericEvent, HeldFile, LastCall, OpenCallInfo, PastFile, State, Waits } from "./contract.js";
 import { SCHEMA } from "./contract.js";
 
 /** Work this recent is working (Command Bridge's laneBusy, spec 002's WORK_RECENT_S). */
@@ -156,7 +157,7 @@ function slimOf(ev: Draft): Draft {
 }
 
 const LAUNCHERS = new Set(["Agent", "Task"]);
-const SHELLS = new Set(["Bash", "PowerShell"]);
+const SHELLS = new Set(["Bash", "PowerShell", "exec_command", "functions.exec_command"]);
 /** A call's command boxes, fleet.py's (`_read_claude_session`): a shell line's programs and then its searches (`search`, each
  * by its program); a Glob or Grep one `search` box by its tool; a web search or fetch one `web` box; a sub-agent launch one
  * `agent` box by its type, or none named (FOUND regenerating AC3's golden: fleet.py counted these, the gatherer didn't). */
@@ -185,7 +186,7 @@ export class Fold {
     let n = this.nodes.get(id);
     if (!n) {
       n = { e: { id, harness: e.harness ?? "", name: e.name, parent: e.parent, type: null, desc: null, started: e.t, ended: null, state: "idle", since: e.t, open: false, last: null,
-                 files: {}, commands: {}, commits: 0, last_commit: null, commit_dirs: {}, open_calls: [], context: null },
+                 files: {}, commands: {}, commits: 0, last_commit: null, commit_dirs: {}, open_calls: [], context: null, held: null },
             tot: new Totals(), tev: [], oldest: Infinity, calls: {}, jobs: {}, lastWork: -Infinity, lastIn: -Infinity, lastOut: -Infinity, lastEvent: e.t,
             children: new Set(), known: false, stated: false, blocked: false, dialog: false, life: -Infinity, running: {}, clock: -Infinity, seq: -Infinity };
       this.nodes.set(id, n);
@@ -216,9 +217,19 @@ export class Fold {
 
   private applyOne(ev: Draft & { harness?: string; seq?: number }): void {
     // (the terminals open now: about no one agent)
-    if (ev.kind === "terminals") { this.terminals = ev.names ?? null; return; }
+    if (ev.kind === "terminals") { this.terminals = ev.names ?? null; for (const name of ev.names ?? []) this.inTerminals.add(name); return; }
     const n = this.node(ev.agent, ev);
     if (ev.seq !== undefined) n.seq = Math.max(n.seq, ev.seq);
+    // (what is in its context, no doing of its own: its state and times stand)
+    if (ev.kind === "held") {
+      const files = new Map((n.e.held ?? []).map((f) => [f.path, f]));
+      for (const p of ev.leave ?? []) files.delete(p);
+      for (const f of ev.enter ?? []) files.set(f.path, f);
+      n.e.held = ev.known ? [...files.values()].sort((a, b) => (a.path < b.path ? -1 : 1)) : null;
+      if (!ev.known) n.e.past = null;
+      else if (ev.past) n.e.past = ev.past.map((f) => ({ ...f }));
+      return;
+    }
     const t = ev.t;
     n.lastEvent = Math.max(n.lastEvent, t);
     if (ev.name) n.e.name = ev.name;
@@ -262,7 +273,7 @@ export class Fold {
       case "result": this.result(n, ev); break;
       // WHAT ITS MODEL LAST SAW (G2): the newest by time of its usage and a compaction's kept tokens, as spec 004's reader
       case "usage":
-        if (typeof ev.used === "number" && t >= (n.e.context?.t ?? -Infinity)) n.e.context = { used: ev.used, model: ev.model ?? n.e.context?.model ?? null, t };
+        if (typeof ev.used === "number" && t >= (n.e.context?.t ?? -Infinity)) n.e.context = { ...(ev.window ? { window: ev.window } : {}), used: ev.used, model: ev.model ?? n.e.context?.model ?? null, t };
         break;
       case "compact":
         if (typeof ev.post === "number" && t >= (n.e.context?.t ?? -Infinity)) n.e.context = { used: ev.post, model: n.e.context?.model ?? null, t };
@@ -425,6 +436,7 @@ export class Fold {
         if (n.tev.length) continue;
         this.nodes.delete(id);
         this.dirty.delete(id);
+        this.held.delete(id);
         if (n.e.parent) this.nodes.get(n.e.parent)?.children.delete(id);
         gone = true;
       }
@@ -447,14 +459,14 @@ export class Fold {
       agents.push({ ...this.own(n, t), files: clone(tot.files), commands: clone(tot.commands), commits, last_commit: own.lastCommit, commit_dirs: dirs });
     }
     agents.sort((a, b) => a.started - b.started || (a.id < b.id ? -1 : 1));
-    return { schema: SCHEMA, t, seq, oldest, window_s: this.windowS, terminals: this.terminals && [...this.terminals], agents };
+    return { schema: SCHEMA, t, seq, oldest, window_s: this.windowS, terminals: this.terminals && [...this.terminals], held_rev: heldRev(agents), agents };
   }
 
   /** The snapshot without totals (G3, `GET /entities?totals=0`): nothing summed, so it is right from a start's first step,
    * while the totals are still being rebuilt from the logs. */
   docNoTotals(seq: number, t: number, oldest: number | null): EntitiesNoTotalsDoc {
     const agents = [...this.nodes.values()].map((n) => this.own(n, t)).sort((a, b) => a.started - b.started || (a.id < b.id ? -1 : 1));
-    return { schema: SCHEMA, t, seq, oldest, totals: false, terminals: this.terminals && [...this.terminals], agents };
+    return { schema: SCHEMA, t, seq, oldest, totals: false, terminals: this.terminals && [...this.terminals], held_rev: heldRev(agents), agents };
   }
 
   /** One entity's own record, as both snapshots give it. */
@@ -463,7 +475,12 @@ export class Fold {
     // (a call whose end never came in its log, past a background job's longest life, is forgotten)
     const open_calls = Object.values(n.running).filter((c) => t - c.t < BG_MAX_S).sort((a, b) => a.t - b.t).map((c) => ({ ...c }));
     const { files: _f, commands: _c, commits: _n, last_commit: _l, commit_dirs: _d, ...e } = n.e;
-    return { ...e, open, last: n.e.last && { ...n.e.last }, open_calls, context: n.e.context && { ...n.e.context } };
+    const held = this.closed(n) ? [] : n.e.held;
+    // (what its compactions let go, as held: a context that has gone has let go of everything; absent until said)
+    const past = this.closed(n) ? (n.e.past === undefined ? undefined : []) : n.e.past;
+    const { past: _p, ...rest } = e;
+    return { ...rest, open, last: n.e.last && { ...n.e.last }, open_calls, context: n.e.context && { ...n.e.context }, held: held && held.map((f) => ({ ...f })),
+             ...(past === undefined ? {} : { past: past && past.map((f) => ({ ...f })) }) };
   }
 
   private descendants(n: Node, seen = new Set<string>()): string[] {
@@ -476,6 +493,55 @@ export class Fold {
       if (m) out.push(...this.descendants(m, seen));
     }
     return out;
+  }
+
+  /** What an agent's log says it holds in its context now (held.ts), null when it can't. */
+  setHeld(id: string, files: HeldFile[] | null, past: PastFile[] | null = files === null ? null : []): void {
+    this.held.set(id, files); this.past.set(id, past);
+  }
+  private held = new Map<string, HeldFile[] | null>();
+  private past = new Map<string, PastFile[] | null>();
+  /** What changed in any agent's held files since the stream last said them, as `held` events at `t`: what the document and
+   * a follower of the stream hold is the same at every `seq`. An agent whose log this run hasn't read yet keeps what was
+   * last said of it. */
+  heldChanges(t: number): Draft[] {
+    const out: Draft[] = [];
+    for (const n of this.nodes.values()) {
+      const was = n.e.held, read = this.held.has(n.e.id);
+      if (!read && !was?.length) continue;
+      const gone = this.closed(n);
+      if (!read && !gone) continue;
+      const now = gone ? [] : this.held.get(n.e.id)!;
+      // (what its compactions let go: said whole when it changed; a context that has gone has let go of everything)
+      const pastNow = gone || now === null ? [] : this.past.get(n.e.id) ?? [];
+      const pastMoved = JSON.stringify(n.e.past ?? []) !== JSON.stringify(pastNow);
+      const said = (known: boolean, enter: HeldFile[], leave: string[]) =>
+        out.push({ t, agent: n.e.id, name: n.e.name, parent: n.e.parent, kind: "held", known, enter, leave,
+                   ...(known && pastMoved ? { past: pastNow.map((f) => ({ ...f })) } : {}) });
+      if (now === null) { if (was !== null) said(false, [], []); continue; }
+      const before = new Map((was ?? []).map((f) => [f.path, f])), after = new Set(now.map((f) => f.path));
+      const enter = now.filter((f) => { const b = before.get(f.path); return !b || b.since !== f.since || b.part !== f.part; });
+      const leave = [...before.keys()].filter((p) => !after.has(p));
+      if (enter.length || leave.length || pastMoved || (was === null && !gone)) said(true, enter.map((f) => ({ ...f })), leave);
+    }
+    return out;
+  }
+  /** Every name a terminal has been seen to hold. */
+  private inTerminals = new Set<string>();
+  /** Whether an agent's context has gone, so it holds nothing whatever its log last said: it ended, or its session did, by
+   * its own word, by a newer session of its name, or by its terminal closing without one (a name no terminal was ever seen
+   * to hold runs somewhere else, so nothing is said of it). */
+  private closed(n: Node): boolean {
+    // (each once: the stream has agents that are their own parent, and a walk up one never ends)
+    const seen = new Set<Node>();
+    for (let m: Node | undefined = n; m && !seen.has(m); m = m.e.parent ? this.nodes.get(m.e.parent) : undefined) {
+      seen.add(m);
+      if (m.e.ended !== null) return true;
+      if (m.e.parent !== null || m.e.name === null) continue;
+      if (this.idByName(m.e.name) !== m.e.id) return true;
+      if (this.terminals && this.inTerminals.has(m.e.name) && !this.terminals.includes(m.e.name)) return true;
+    }
+    return false;
   }
 
   /** What herdr says of a main session's pane: blocked on a permission prompt or not. Its state follows at the next advance. */
@@ -511,6 +577,12 @@ export class Fold {
   /** One entity's own record, as the document would show it but for totals. */
   entity(id: string): Entity | undefined { return this.nodes.get(id)?.e; }
 }
+
+/** The entities' `held_rev`: the same for the same held and let-go lists, whatever else changed. (An agent with nothing let
+ * go is marked as it always was, so a document with no `past` keeps the mark it had.) */
+const heldRev = (agents: readonly Pick<Entity, "id" | "held" | "past">[]): string =>
+  createHash("sha1").update(JSON.stringify(agents.filter((a) => a.held === null || a.held.length || a.past?.length)
+    .map((a) => (a.past?.length ? [a.id, a.held, a.past] : [a.id, a.held])))).digest("hex").slice(0, 12);
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 

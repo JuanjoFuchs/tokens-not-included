@@ -10,7 +10,7 @@ import { gather, type AgentRecord, type AgentState, type Doing } from "../src/se
 import { newSession, parseCommand, Reader, readLine } from "../src/server/reader";
 import { newWorldMemory, step } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 
 describe("which file a command line runs", () => {
   it("a script by path, whatever runs it", () => {

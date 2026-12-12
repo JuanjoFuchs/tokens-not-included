@@ -47,7 +47,7 @@ onmessage = async (e) => {
 /** The worker's answer: the cleaned sheet's bytes, its size, or what went wrong. */
 export interface Cleaned { id: number; w?: number; h?: number; data?: ArrayBuffer; error?: string }
 /** The worker as the queue below sees it: what it is sent, and its answers. */
-export interface CleanWorker { postMessage(m: { id: number; blob: Blob; keep: boolean }): void; onmessage: ((e: { data: Cleaned }) => void) | null }
+export interface CleanWorker { postMessage(m: { id: number; blob: Blob; keep: boolean }): void; onmessage: ((e: { data: Cleaned }) => void) | null; onerror?: ((e: unknown) => void) | null }
 const realWorker = (): CleanWorker => new Worker(URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }))) as unknown as CleanWorker;
 /** THE SHEET AS A CANVAS THE PAGE HOLDS, FROM THE BYTES (one trace: the worker's bitmap was GPU-backed, and the page
  *  reading its pixels cost a 317 ms readback; the next: a bitmap made here from the bytes was GPU-backed too, 411 ms
@@ -65,36 +65,75 @@ const realCanvas = (c: Required<Pick<Cleaned, "w" | "h" | "data">>): Promise<HTM
 export const WARM_PNG = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=="), (ch) => ch.charCodeAt(0));
 export const WARM_ID = -1;
 
-/** The page's one cleaning worker, made the first time a sheet needs cleaning or when warmed (`warm`); null where a worker or an OffscreenCanvas is
- *  missing, and the page cleans on its own thread as before. `clean(blob, keep, urgent)`: the cleaned sheet on a canvas.
- *  ONE SHEET IN THE WORKER AT A TIME, AN URGENT ONE FIRST (measured CPU-only, the worker alone: all
+/** HOW MANY WORKERS CLEAN AT ONCE (a world of fourteen working agents waited 0.78 s from mounting to its floors, five
+ *  0.30 s: the floors wait for every awake agent's still, and one worker cleaned them one after another, 95 to 860 ms
+ *  each): the stills a cold page waits on are cleaned side by side, each worker one sheet at a time. */
+export const CLEAN_WORKERS = 3;
+
+/** The page's cleaning workers, `count` of them, made the first time a sheet needs cleaning or when warmed (`warm`); null
+ *  where a worker or an OffscreenCanvas is missing, and the page cleans on its own thread as before. `clean(blob, keep,
+ *  urgent)`: the cleaned sheet on a canvas.
+ *  ONE ACTION SHEET IN THE WORKERS AT A TIME, A STILL FIRST (measured CPU-only, the worker alone: all
  *  five agents 4.9 s sooner, the first 0.5 s later, its still sheet queued behind action sheets asked for at the same
- *  moment): a still sheet, which is all an agent needs to be drawn, goes before every waiting sheet that isn't. `make`:
- *  the worker, a real one unless a test hands its own. */
-export function fringeWorker(make?: () => CleanWorker, toSheet: (c: Required<Pick<Cleaned, "w" | "h" | "data">>) => Promise<HTMLCanvasElement> = realCanvas): { clean(blob: Blob, keep: boolean, urgent?: boolean): Promise<HTMLCanvasElement>; warm(): void } | null {
+ *  moment): a still sheet, which is all an agent needs to be drawn, goes in at once to the worker with the fewest sheets
+ *  in it, before every waiting sheet that isn't. `make`: a worker, a real one unless a test hands its own. */
+export function fringeWorker(make?: () => CleanWorker, toSheet: (c: Required<Pick<Cleaned, "w" | "h" | "data">>) => Promise<HTMLCanvasElement> = realCanvas,
+                             count = CLEAN_WORKERS): { clean(blob: Blob, keep: boolean, urgent?: boolean): Promise<HTMLCanvasElement>; warm(): void } | null {
   if (!make && (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof URL.createObjectURL !== "function")) return null;
-  let worker: CleanWorker | null = null, next = 0, busy = false, warmed = false;
+  let workers: CleanWorker[] = [], next = 0, busy = false, warmed = false;
+  const inside: number[] = [];   // (each worker's sheets in it now)
   const queue: { id: number; blob: Blob; keep: boolean; urgent: boolean; ok: (b: HTMLCanvasElement) => void; no: (e: Error) => void }[] = [];
-  const waiting = new Map<number, (typeof queue)[number]>();
+  const waiting = new Map<number, { job: (typeof queue)[number]; at: number }>();
+  // (the worker with the fewest sheets in it, the first such; a failed worker's count is Infinity, so it is never chosen)
+  const freest = () => inside.indexOf(Math.min(...inside));
+  // (with no worker left alive, the sheet fails: the page's load of it settles, and a still no longer holds the floors)
+  const send = (job: (typeof queue)[number]) => {
+    const at = freest();
+    if (inside[at] === Infinity) {
+      if (!job.urgent) busy = false;
+      job.no(new Error("no cleaning worker left"));
+      return;
+    }
+    inside[at]++;
+    waiting.set(job.id, { job, at });
+    workers[at].postMessage({ id: job.id, blob: job.blob, keep: job.keep });
+  };
   const pump = () => {
-    if (busy || !queue.length) return;
-    const job = queue.shift()!;
-    busy = true;
-    waiting.set(job.id, job);
-    worker!.postMessage({ id: job.id, blob: job.blob, keep: job.keep });
+    while (!busy && queue.length) {
+      busy = true;
+      send(queue.shift()!);
+    }
+  };
+  // A WORKER THAT FAILS HANDS ITS SHEETS BACK: each goes to a worker still alive, or fails if none is, so no sheet waits on
+  // an answer that will never come (the floors waited on such a still for STILLS_WAIT_MS, an action sheet for ever)
+  const failed = (at: number) => {
+    if (inside[at] === Infinity) return;
+    inside[at] = Infinity;
+    const stranded = [...waiting].filter(([, w]) => w.at === at);
+    for (const [id, w] of stranded) {
+      waiting.delete(id);
+      if (!w.job.urgent) busy = false;
+      if (w.job.urgent) send(w.job); else queue.unshift(w.job);
+    }
+    pump();
   };
   const ensure = () => {
-    if (worker) return;
-    worker = (make ?? realWorker)();
-    worker.onmessage = (e) => {
-      const w = waiting.get(e.data.id);
-      if (!w) return;   // (and the warm-up's answer, which nobody waits for)
-      waiting.delete(e.data.id);
-      if (!w.urgent) busy = false;
-      const d = e.data;
-      if (d.error || !d.data) w.no(new Error(d.error ?? "no pixels")); else toSheet({ w: d.w!, h: d.h!, data: d.data }).then(w.ok, w.no);
-      pump();
-    };
+    if (workers.length) return;
+    workers = Array.from({ length: Math.max(1, count) }, () => (make ?? realWorker)());
+    workers.forEach((worker, at) => {
+      inside.push(0);
+      worker.onerror = () => failed(at);
+      worker.onmessage = (e) => {
+        const w = waiting.get(e.data.id);
+        if (!w) return;   // (and the warm-up's answer, which nobody waits for)
+        waiting.delete(e.data.id);
+        inside[w.at]--;
+        if (!w.job.urgent) busy = false;
+        const d = e.data;
+        if (d.error || !d.data) w.job.no(new Error(d.error ?? "no pixels")); else toSheet({ w: d.w!, h: d.h!, data: d.data }).then(w.job.ok, w.job.no);
+        pump();
+      };
+    });
   };
   return {
     /** THE WORKER MADE AND WARMED BEFORE THE FIRST SHEET (a live cold boot's trace: the worker was made only when the first
@@ -105,15 +144,15 @@ export function fringeWorker(make?: () => CleanWorker, toSheet: (c: Required<Pic
       if (warmed) return;
       warmed = true;
       ensure();
-      worker!.postMessage({ id: WARM_ID, blob: new Blob([WARM_PNG], { type: "image/png" }), keep: false });
+      for (const worker of workers) worker.postMessage({ id: WARM_ID, blob: new Blob([WARM_PNG], { type: "image/png" }), keep: false });
     },
     clean(blob, keep, urgent = false) {
       ensure();
-      // (AN URGENT SHEET GOES IN AT ONCE, beside the one in the worker, measured: one at a time held the first
+      // (AN URGENT SHEET GOES IN AT ONCE, to the freest worker, measured: one at a time held the first
       // agent's still sheet behind a sheet already in the worker, its placing 1.85 s -> 2.82 s; the rest still queue)
       return new Promise((ok, no) => {
         const job = { id: next++, blob, keep, urgent, ok, no };
-        if (urgent) { waiting.set(job.id, job); worker!.postMessage({ id: job.id, blob, keep }); return; }
+        if (urgent) { send(job); return; }
         queue.push(job);
         pump();
       });

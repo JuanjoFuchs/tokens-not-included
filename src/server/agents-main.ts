@@ -7,6 +7,7 @@
 import { execFile } from "node:child_process";
 import { statSync, writeSync } from "node:fs";
 import { createServer } from "node:http";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -23,6 +24,8 @@ import { allowedHosts, mayAsk } from "./guard.js";
 import { entitiesPath, Gatherer, namesKnown, rebuilding } from "./gatherer.js";
 import { panesOf, Screens } from "./dialog.js";
 import { defaultConfigDirs, FIRST_LOOK_BYTES, Reader, slowScanLine, WARM_BUDGET_MS } from "./reader.js";
+import { codexHomes } from "./codex.js";
+import { TOOLS } from "./tools.js";
 import { herdrHere } from "./herdr.js";
 import { guarded, target } from "./request.js";
 import { graceOf, leavesWithServers, Servers } from "./servers.js";
@@ -30,7 +33,7 @@ import { serveEvents, Stream } from "./stream.js";
 import { Tallies, type TalliesDoc } from "./tallies.js";
 import { namesOf, textOf } from "./text.js";
 import { bridgeSetting, onPath, readStatus } from "./voice.js";
-import type { Build } from "./replace.js";
+import { BIND_RETRY_MS, bindAgain, SUCCEED_WAIT_MS, type Build } from "./replace.js";
 
 const run = promisify(execFile);
 const TICK_MS = 1000;
@@ -46,7 +49,7 @@ const file = agentStatePath(), entitiesFile = entitiesPath(file);
 
 /** The folders each loop watches (FsCache): every config folder's `projects`. `TNI_NO_WATCH=1` watches none, as if the
  * system dropped every notice (the tests' dropped notice, the AC4b card: the cache must find a log being written anyway). */
-const watchRoots = () => (process.env.TNI_NO_WATCH === "1" ? [] : defaultConfigDirs().map((d) => join(d, "projects")));
+const watchRoots = (dirs: string[]) => (process.env.TNI_NO_WATCH === "1" ? [] : [...defaultConfigDirs().map(d => join(d, "projects")), ...dirs.map(d => join(d, "sessions"))]);
 
 /** null, not {}, when herdr can't be read: no answer says nothing about which panes are gone. Never asked at all on a home
  * that isn't the user's own (`herdrAsked`): no process is started. */
@@ -162,9 +165,14 @@ if (isMainThread) {
     }
     else res.writeHead(404).end();
   }, console.error));
+  // (a successor, started by a server before it asks the old gatherer to leave, waits for the port: `bindAgain`)
+  const waitStart = Date.now(), succeeds = process.env.TNI_GATHERER_SUCCEEDS === "1";
   server.on("error", (e: NodeJS.ErrnoException) => {
     if (e.code !== "EADDRINUSE") throw e;
-    console.log(`tni-agents: already running on 127.0.0.1:${port}`);
+    const next = bindAgain(succeeds, Date.now() - waitStart);
+    if (next === "retry") { setTimeout(() => server.listen(port, "127.0.0.1"), BIND_RETRY_MS); return; }
+    console.log(next === "gave-up" ? `tni-agents: the port 127.0.0.1:${port} stayed held ${SUCCEED_WAIT_MS / 1000} s: the gatherer it waited to succeed never left; leaving`
+      : `tni-agents: already running on 127.0.0.1:${port}`);
     process.exit(0);
   });
   server.listen(port, "127.0.0.1", async () => {
@@ -254,6 +262,11 @@ function stall(loop: "agents" | "stream"): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(m[2]) * 1000);
 }
 
+/** The roots no watch covers (a WSL share), said once at a loop's start: looked at by listing and the sweep, not notices. */
+function unwatchedLine(loop: Loop, cache: FsCache): void {
+  if (cache.unwatched.length) console.error(`tni-agents: ${loop}: no watch on ${cache.unwatched.join(", ")}: its folders listed each scan, its files looked at when recent or on the sweep`);
+}
+
 /** A scan's logs found changed with no notice from the watch (fscache.ts, the AC4b card): said, so a dropped notice shows. */
 function unnoticed(loop: Loop, cache: FsCache): void {
   for (const by of ["scan", "sweep"] as const) {
@@ -266,8 +279,10 @@ function unnoticed(loop: Loop, cache: FsCache): void {
 async function agentStateLoop(main: MessagePort): Promise<void> {
   const send = (m: FromLoop) => main.postMessage(m);
   const at = (phase: string) => send({ kind: "phase", loop: "agent-state", phase, t: Date.now() });
-  const reader = new Reader(), cache = new FsCache(watchRoots());
+  const dirs = codexHomes(process.env, homedir(), TOOLS.codexDirs);
+  const reader = new Reader(undefined, undefined, dirs), cache = new FsCache(watchRoots(dirs));
   reader.fsCache = cache;
+  unwatchedLine("agent-state", cache);
   const herdr = heldSource(readHerdr, HERDR_TTL_S, HERDR_HOLD_S);
   const bridge = heldSource(async () => bridgeFrom(await readStatus()), BRIDGE_TTL_S, BRIDGE_HOLD_S);
   // THE FIRST DOCUMENT WITHIN ABOUT A SECOND (spec 005 contract-adds): it waits for herdr's and Command Bridge's first word,
@@ -344,7 +359,9 @@ async function streamLoop(main: MessagePort, names: LoopStart["names"]): Promise
   // (what it published, record by record, so /entities?since=<seq> answers only what changed: ./entities-delta.ts)
   // (named for this run, its pid and start, so a reader's seq from another run is never answered as if it were this one's)
   const book = new EntityBook(`${process.pid}-${Date.now()}`);
-  const cache = new FsCache(watchRoots());
+  const codexDirs = codexHomes(process.env, homedir(), TOOLS.codexDirs);
+  const cache = new FsCache(watchRoots(codexDirs));
+  unwatchedLine("stream", cache);
   const streamTick = async () => {
     const t0 = Date.now(), now = t0 / 1000;
     try {
@@ -353,7 +370,7 @@ async function streamLoop(main: MessagePort, names: LoopStart["names"]): Promise
       // TNI_TOTALS_WINDOW_S: the totals' window (default 24 h, fleet.py's board); a replay of a past day widens it
       if (!gatherer) {
         at("opening the stream");
-        gatherer = new Gatherer({ configDirs: defaultConfigDirs(), stateDir: dirname(file), since: Number(process.env.TNI_STREAM_SINCE) || undefined,
+        gatherer = new Gatherer({ configDirs: defaultConfigDirs(), codexDirs, stateDir: dirname(file), since: Number(process.env.TNI_STREAM_SINCE) || undefined,
                                   windowS: Number(process.env.TNI_TOTALS_WINDOW_S) || undefined, fsCache: cache, names });
         send({ kind: "stream" });
       }

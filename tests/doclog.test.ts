@@ -9,7 +9,7 @@ import type { AgentRecord, AgentState, Doing } from "../src/server/agents";
 import { DOC_LOG_MAX_DEFAULT, DocLog, DocLogCompactor, docLine, docLogMax, docLogNext, expandDocLog, KEYFRAME_S, listsOf, worldLine } from "../src/server/doclog";
 import type { World } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const edit: Doing = { tool: "Edit", target: "D:/w/shop/src/a.ts", repo: "shop", note: null, rel: "src/a.ts", command: null, sub: null, op: "write", t: T - 2 };
 const chain: Doing = { tool: "Bash", target: null, repo: null, note: null, command: "git", sub: "status", op: null, t: T, open: true,
   chain: [{ command: "git", sub: "status" }, { command: "npm", sub: "test" }] };

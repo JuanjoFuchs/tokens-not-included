@@ -11,9 +11,17 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": "kanban.html", "workedBy": ["worker-a"], "clock": {"since":1584781200,"jobs":[]}, "working": true,
+            "touching": "kanban.html",
             "shares": {
               "worker-a": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
             }
           }
         ]
@@ -27,9 +35,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -43,9 +59,17 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
@@ -54,7 +78,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -67,11 +90,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -84,11 +108,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -101,7 +129,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3
@@ -118,10 +151,13 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "worker-a": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -134,9 +170,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -150,26 +194,50 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "worker-a": 2
-            }
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -177,7 +245,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -190,11 +257,12 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -207,11 +275,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -224,7 +296,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3
@@ -241,10 +318,13 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "worker-a": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -257,9 +337,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -273,26 +361,50 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "worker-a": 2
-            }
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -300,7 +412,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -315,11 +426,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -332,11 +444,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -349,7 +465,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3
@@ -366,10 +487,13 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "worker-a": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -382,9 +506,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -398,26 +530,50 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "worker-a": 2
-            }
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -425,7 +581,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -440,11 +595,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -457,11 +613,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -474,7 +634,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3
@@ -491,10 +656,13 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "worker-a": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -507,9 +675,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -523,26 +699,50 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "worker-a": 2
-            }
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -550,7 +750,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -565,11 +764,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -582,11 +782,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -599,7 +803,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3
@@ -616,10 +825,13 @@
             "art": "machine:script",
             "label": "kanban.html",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "worker-a": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -632,9 +844,17 @@
             "art": "machine:script",
             "label": "a.ts",
             "lit": true,
-            "touching": "a.ts", "workedBy": ["worker-b"], "clock": {"since":1584781170,"jobs":[]}, "working": true,
+            "touching": "a.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
             }
           }
         ]
@@ -648,26 +868,50 @@
             "art": "machine:script",
             "label": "b.ts",
             "lit": true,
-            "touching": "b.ts", "workedBy": ["worker-c"], "clock": {"since":1584781160,"jobs":[]}, "working": true,
+            "touching": "b.ts",
             "shares": {
               "worker-c": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-c"
+            ],
+            "clock": {
+              "since": 1584781160,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "worker-a": 2
-            }
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -675,7 +919,6 @@
     "agents": [
       {
         "lane": "worker-a",
-        "run": null,
         "color": "#e05f5f",
         "at": {
           "floor": "board",
@@ -688,11 +931,12 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": { "since": 1584781170, "job": false },
         "color": "#4f8fe0",
         "at": {
           "floor": "x",
@@ -705,11 +949,15 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781170,
+          "job": false
+        }
       },
       {
         "lane": "worker-c",
-        "run": { "since": 1584781160, "job": false },
         "color": "#e0a13c",
         "at": {
           "floor": "y",
@@ -722,7 +970,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": {
+          "since": 1584781160,
+          "job": false
+        }
       }
     ],
     "beds": 3

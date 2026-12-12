@@ -8,7 +8,7 @@
 import { closeSync, fstatSync, openSync, readSync, rmSync, writeFileSync, appendFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { monitorEventLoopDelay } from "node:perf_hooks";
+import { performance } from "node:perf_hooks";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TAIL_BYTES, textOf } from "../../src/server/text";
 
@@ -43,14 +43,12 @@ function oldWay(path: string): string | null {
   } finally { closeSync(fd); }
 }
 
-/** How long the loop was held, in all, while `ask` ran ASKS times, a turn of the loop between each: ms. */
+/** Active event-loop milliseconds over the same requests. A delay histogram sums elapsed sampling intervals,
+ *  including time when the loop is idle waiting for asynchronous disk reads and can serve another request. */
 async function held(ask: () => unknown): Promise<number> {
-  const h = monitorEventLoopDelay({ resolution: 1 });
-  h.enable();
+  const start = performance.eventLoopUtilization();
   for (let i = 0; i < ASKS; i++) { await ask(); await new Promise((ok) => setImmediate(ok)); }
-  h.disable();
-  // (the histogram's mean over its count: the delay summed, in nanoseconds)
-  return (h.mean * h.count) / 1e6;
+  return performance.eventLoopUtilization(start).active;
 }
 
 describe("an ask for text on a big log", () => {

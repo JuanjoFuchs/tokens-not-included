@@ -14,7 +14,7 @@ function py(expr: string, data: unknown) {
   return JSON.parse(r.stdout);
 }
 
-const T = 1_793_740_000_000;
+const T = 1_584_774_000_000;
 type W = { meet: number | null; walking: boolean; x: number; radio?: string | null; drawn?: string };
 const frame = (dt: number, rigel: Partial<W>, vega: Partial<W>) =>
   ({ t: T + dt, w: { rigel: { meet: 0, walking: false, x: 100, ...rigel }, vega: { meet: 1, walking: false, x: 160, ...vega } } });

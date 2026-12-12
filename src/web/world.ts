@@ -28,6 +28,8 @@ export type Action = { kind: "meeting"; with: string; side: 0 | 1; since: number
  * say. */
 export interface WorldAgent {
   lane: string; color: string; at: WorldAt; since: number; arrive: number; action: Action | null; hold: boolean; waiting: boolean; thinking: boolean; context: number | null;
+  /** At work now, the server's word (its record working or delegating); absent in a world recorded before it was carried. */
+  working?: boolean;
   beside?: string;
   /** The cast character it is drawn as when its own name isn't one (src/server/faces.ts); absent, it is drawn by its name.
    * A copy wears its parent's. */
@@ -96,6 +98,8 @@ export function parseWorld(x: unknown): World {
     if (typeof a?.lane !== "string" || typeof a.color !== "string" || typeof a.since !== "number" || typeof a.arrive !== "number" || !("action" in a) || typeof a.hold !== "boolean"
         || typeof a.waiting !== "boolean" || typeof a.thinking !== "boolean") no(`agent ${JSON.stringify(a?.lane)} malformed`);
     if (a.context !== null && !(typeof a.context === "number" && a.context >= 0 && a.context <= 1)) no(`${a.lane}: context ${JSON.stringify(a.context)}`);
+    // (absent in a world recorded before it was carried: read as not at work, so an older recording still plays)
+    if (a.working !== undefined && typeof a.working !== "boolean") no(`${a.lane}: working ${JSON.stringify(a.working)}`);
     // (a face is a file's name on the page: a plain name, never a path)
     if (a.face !== undefined && !(typeof a.face === "string" && /^[\w-]+$/.test(a.face))) no(`${a.lane}: face ${JSON.stringify(a.face)}`);
     // (a copy is of a lane in this world, at a size above nothing and at most a whole agent's)
@@ -141,7 +145,7 @@ export function worldModel(w: World, perfNow = 0, art: Art = { hues: {} }): Mode
   const workers = w.agents.map((a): ModelWorker => ({
     lane: a.lane, color: color(a), look: lookOf(a.copy?.of ?? a.lane), at: atOf(a.at), waiting: a.waiting,
     ...(a.copy ? { copy: { of: a.copy.of, scale: a.copy.scale, tool: a.copy.tool, pinned: a.copy.pinned, follow: a.copy.follow } } : {}),
-    thinking: a.thinking, context: a.context,
+    thinking: a.thinking, context: a.context, working: a.working === true,
     // when it is there, moved onto the page's clock: the renderer walks to meet it. `arrive` at `since` is a world that has only
     // just seen it (a server's first document) and timed no move: with this page already open (the server restarted), a walk to
     // that place is the page's own, at its run, not one late by the age of the agent's place (measured across a server restart)

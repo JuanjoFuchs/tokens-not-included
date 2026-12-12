@@ -220,9 +220,10 @@ def shoot(o: dict) -> dict:
 def main(argv: list[str]) -> int:
     o = options(argv)
     if o["plan"]:
-        lines = [json.loads(line) for line in scene("SESSION", "HOME/work/shop", datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))]
+        # (the plan's scene written as of a made-up moment on the fixtures' 2020 weekend clock, never a real one)
+        lines = [json.loads(line) for line in scene("SESSION", "HOME/work/shop", datetime(2020, 3, 21, 12, 0, 0, tzinfo=timezone.utc))]
         calls = [b for rec in lines for b in ((rec.get("message") or {}).get("content") or []) if isinstance(b, dict) and b.get("type") == "tool_use"]
-        spike = [rec for rec in lines if rec.get("timestamp", "") > "2030-01-01T11:55:00"]
+        spike = [rec for rec in lines if rec.get("timestamp", "") > "2020-03-21T11:55:00"]
         print(json.dumps({"agent": AGENT, "log_lines": len(lines), "prompts": sum(1 for rec in lines if rec.get("type") == "user" and isinstance(rec["message"]["content"], str)),
                           "reads_of_the_log": sum(1 for c in calls if c["name"] == "Read" and c["input"]["file_path"].endswith("/" + REREAD)),
                           "runs_of_the_test": sum(1 for c in calls if c["name"] == "Bash" and c["input"]["command"] == RERUN),

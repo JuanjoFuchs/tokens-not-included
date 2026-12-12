@@ -1,13 +1,13 @@
-// THE RECORDED FIXTURES KEEP THEIR GAPS, NEVER THEIR DAYS: every moment in tests/fixtures (a log's timestamps, a contract
+// THE FIXTURES HAVE A CLOCK OF THEIR OWN: every moment in tests/fixtures (a log's timestamps, a contract
 // slice's and a golden's times, in seconds or milliseconds) sits on the fixtures' own clock: a weekend of 2020, from
-// Saturday 06:00 to Monday 11:00 UTC, the window the fixture scrubber moves every recorded run into. A test needs only how
+// Saturday 06:00 to Monday 11:00 UTC. A test needs only how
 // far apart two moments are; a fixture cut or regenerated with a real moment in it fails here.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(__dirname, "..");
-// (the recorded fixtures under tests/ and the page's under web/, the worlds and agent states made from them included)
+// (the fixtures under tests/ and the page's under web/, the worlds and agent states made from them included)
 const FIXES = [join(__dirname, "fixtures"), join(ROOT, "web", "fixtures")];
 const CLOCK_END = Date.parse("2021-01-01T00:00:00Z") / 1000;   // the fixtures' clock runs in 2020
 const CLOCK_START = Date.parse("2020-01-01T00:00:00Z") / 1000;
@@ -15,6 +15,7 @@ const FAR = Date.parse("2100-01-01T00:00:00Z") / 1000;
 // (ten-digit numbers in a test's code that are no moments, each with why: the scan would read them as times)
 const NOT_MOMENTS = new Set([
   "2654435761",   // Knuth's multiplicative hash constant (model.test.ts), a 2054 moment only by its digits
+  "2147483646",   // a process id past any real one, 2^31 - 2 (temp-root.test.ts), a 2038 moment only by its digits
 ]);
 const ISO = /(?<![\w-])(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d+)?Z?(?![\w:])/g;
 // (a number after a hyphen is read too where the hyphen follows a number, as a tag "7-<seconds>" writes one: a moment
@@ -35,28 +36,27 @@ export function onWeekendClock(t: number): boolean {
   return t < CLOCK_END && d.getUTCFullYear() === 2020 && ((day === 6 && hour >= 6) || day === 0 || (day === 1 && hour < 11));
 }
 
-/** The moments in `text` off the fixtures' clock, as written; `capturedOnly`: only those that look captured, not made up
- *  (`captured`). */
-export function offClock(text: string, capturedOnly = false): string[] {
+/** Whether a moment is in the fixtures' year, 2020: test code's clock. THE WEEKEND IS THE FIXTURES' CLOCK, NOT TEST CODE'S:
+ *  a recorded run is moved into one weekend so it says no day anyone worked; a test's own constants say nothing of when
+ *  anyone worked, only the year, and a test of the stream's kept days needs more than a weekend (its days a week apart). */
+export function inClockYear(t: number): boolean {
+  return t >= CLOCK_START && t < CLOCK_END;
+}
+
+/** The moments in `text` off `clock` (the fixtures' weekend, or for test code the year 2020), as written. */
+export function offClock(written: string, clock: (t: number) => boolean = onWeekendClock): string[] {
+  // (digit separators dropped first, so 1_796_000_017.5 is read as the moment it is: a test's code writes some so)
+  const text = written.replace(/(?<=\d)_(?=\d)/g, "");
   // (a number before 2020 is a test's round placeholder, as 1000000000 is, never a moved moment: only 2020 on is a clock)
-  const off = (t: number, frac: boolean) => t >= CLOCK_START && t < FAR && !onWeekendClock(t) && (!capturedOnly || captured(t, frac));
-  // (a fraction to the hundredth or finer, not a made-up half: ".616" is a log's, ".5" a test's)
-  const fr = (f: string | undefined) => !!f && f.length >= 3 && /[1-9]/.test(f);
+  const off = (t: number) => t >= CLOCK_START && t < FAR && !clock(t);
   return [
-    ...[...text.matchAll(ISO)].filter((m) => off(Date.parse(`${m[1]}Z`) / 1000, fr(m[2]))).map((m) => m[0]),
-    ...[...text.matchAll(EPOCH_S)].filter((m) => !NOT_MOMENTS.has(m[0]) && off(Number(m[1]), fr(m[2]))).map((m) => m[0]),
-    ...[...text.matchAll(EPOCH_MS)].filter((m) => off(Math.floor(Number(m[1]) / 1000), Number(m[1]) % 1000 !== 0)).map((m) => m[0]),
+    ...[...text.matchAll(ISO)].filter((m) => off(Date.parse(`${m[1]}Z`) / 1000)).map((m) => m[0]),
+    ...[...text.matchAll(EPOCH_S)].filter((m) => !NOT_MOMENTS.has(m[0]) && off(Number(m[1]))).map((m) => m[0]),
+    ...[...text.matchAll(EPOCH_MS)].filter((m) => off(Math.floor(Number(m[1]) / 1000))).map((m) => m[0]),
   ];
 }
 
-/** WHAT A CAPTURED MOMENT LOOKS LIKE, as a test's code may write one: a fraction of a second to the hundredth or finer,
- *  or a second that is no multiple of 5. A test's own clock is a round number it made up (a constant and its steps), which says nothing of when
- *  anyone worked; a moment copied from a log carries the log's own seconds and milliseconds. */
-export function captured(t: number, frac: boolean): boolean {
-  return frac || Math.floor(t) % 5 !== 0;
-}
-
-describe("the recorded fixtures keep their gaps, never their days", () => {
+describe("the fixtures keep their own clock", () => {
   it("the fixtures' clock is a 2020 weekend, Saturday 06:00 to Monday 11:00 UTC, and nothing else", () => {
     const at = (iso: string) => Date.parse(iso) / 1000;
     expect(onWeekendClock(at("2020-01-04T06:00:00Z"))).toBe(true);    // (a Saturday, the window's first moment)
@@ -72,6 +72,8 @@ describe("the recorded fixtures keep their gaps, never their days", () => {
     expect(offClock('{"t":1700000000.25,"startTime":1700000000123}')).toEqual(["1700000000.25", "1700000000123"]);
     expect(offClock('{"timestamp":"2020-01-08T12:00:00Z"}')).toEqual(["2020-01-08T12:00:00Z"]);
     expect(offClock('{"timestamp":"2020-02-29T07:00:00.940Z","t":1582959600.94,"n":1234567890123456,"window_s":315360000}')).toEqual([]);
+    // (a test's code may write a moment with digit separators, as 1_796_000_017.5; it is read as the number it is)
+    expect(offClock("cardUrl(x, 1_796_000_017.5); at(1_793_740_000_000); ok(1_584_774_007.5)")).toEqual(["1796000017.5", "1793740000000"]);
   });
   it("no moment in tests/fixtures or web/fixtures falls off the fixtures' clock", () => {
     const all = FIXES.flatMap(files);
@@ -79,22 +81,20 @@ describe("the recorded fixtures keep their gaps, never their days", () => {
     const off = all.flatMap((f) => offClock(readFileSync(f, "utf8")).slice(0, 1).map((m) => `${relative(ROOT, f)}: ${m}`));
     expect(off).toEqual([]);
   });
-  it("a captured moment has a fraction of a second or a second no multiple of 5; a test's round clock has neither", () => {
-    expect(captured(Date.parse("2022-03-01T10:00:00Z") / 1000, false)).toBe(false);
-    expect(captured(Date.parse("2022-03-01T10:00:35Z") / 1000, false)).toBe(false);
-    expect(captured(Date.parse("2022-03-01T10:00:37Z") / 1000, false)).toBe(true);
-    expect(captured(Date.parse("2022-03-01T10:00:00Z") / 1000, true)).toBe(true);
-    expect(offClock('{"t":1700000000.25,"at":1700000003,"round":1700000000,"half":1700000000.5,"ms":1700000000123}', true))
-      .toEqual(["1700000000.25", "1700000003", "1700000000123"]);
-    expect(offClock('"2022-03-01T10:00:00.000Z" "2022-03-01T10:00:00.120Z"', true)).toEqual(["2022-03-01T10:00:00.120Z"]);
+  it("test code's clock is the year 2020: a weekday of 2020 is on it, any moment after 2020, round or not, is off it", () => {
+    expect(offClock('"2020-11-04T12:00:00Z" 1604491200 1604491200000', inClockYear)).toEqual([]);   // (a Wednesday of 2020)
+    expect(offClock('{"round":1700000000,"half":1700000000.5,"ms":1700000000000,"iso":"2022-03-01T10:00:00.000Z"}', inClockYear))
+      .toEqual(["2022-03-01T10:00:00.000Z", "1700000000", "1700000000.5", "1700000000000"]);
+    expect(offClock("2021-01-01T00:00:00Z", inClockYear)).toEqual(["2021-01-01T00:00:00Z"]);
   });
-  // (a test's own moments too: one written into a test's code, as a constant or an expected value, that looks captured)
-  it("no captured moment written in a test's code falls off the fixtures' clock", () => {
+  // (a test's own moments too: every one written into a test's code, as a constant or an expected value, round or captured;
+  // a round constant says nothing of when anyone worked, but it still says the year)
+  it("no moment written in a test's code falls outside the fixtures' year, 2020", () => {
     const tests = [...readdirSync(__dirname).filter((n) => /\.test\.ts$/.test(n)).map((n) => join(__dirname, n)),
                    ...readdirSync(join(__dirname, "slow")).filter((n) => /\.test\.ts$/.test(n)).map((n) => join(__dirname, "slow", n))];
     expect(tests.length).toBeGreaterThan(100);
     const off = tests.filter((f) => f !== __filename)
-      .flatMap((f) => offClock(readFileSync(f, "utf8"), true).map((m) => `${relative(ROOT, f)}: ${m}`));
+      .flatMap((f) => offClock(readFileSync(f, "utf8"), inClockYear).map((m) => `${relative(ROOT, f)}: ${m}`));
     expect(off).toEqual([]);
   });
 });

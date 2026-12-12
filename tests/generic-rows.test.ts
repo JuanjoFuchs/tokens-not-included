@@ -21,7 +21,8 @@ describe("a generic worker's read and listen rows", () => {
     expect(genericTalkRow("speak", true, SIX)).toBe("listen");
   });
   it("without the row, or the sheet not loaded, the still atlas's fallback as before: rummage and fix", () => {
-    for (const pose of Object.keys(GENERIC_OWN_ROW)) {
+    // (the radio's poses fall back to the talk and nod rows instead: tests/generic-stations.test.ts)
+    for (const pose of Object.keys(GENERIC_OWN_ROW).filter((p) => !p.startsWith("radio_"))) {
       expect(genericTalkRow(pose, true, GENERIC_TALK_ROWS), pose).toBeNull();
       expect(genericTalkRow(pose, false, SIX), pose).toBeNull();
     }
@@ -55,6 +56,8 @@ describe("the page asks the talk sheet for a generic worker's pose", () => {
   it("for a generic worker only, standing, with the sheet's rows from colony.json", () => {
     expect(src).toContain("const TALK_ROWS = talkRowsOf(meta);");
     expect(src).toContain("const gt = !o.own && !o.path.length && (!o.waiting || o.meet)");
-    expect(src).toContain("? talkCell(pose, !!talks[o.look], TALK_ROWS, now + o.t0, (r) => (r === \"still\" ? FPS.sleep : FPS[r] || FPS.fix)) : null;");
+    // (the rows' rates by name, `talkFps`, which the frame also asks its next step by)
+    expect(src).toContain("const talkFps = (r) => (r === \"still\" ? FPS.sleep : FPS[r] || FPS.fix);");
+    expect(src).toContain("? talkCell(pose, !!talks[o.look], TALK_ROWS, now + o.t0, talkFps) : null;");
   });
 });

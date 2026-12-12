@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { adaptLine, newLogState } from "../src/server/claude-code";
 
-const T = 1793740000, A = "a5ca1ab1e0000004d", iso = (t: number) => new Date(t * 1000).toISOString();
+const T = 1584774000, A = "a5ca1ab1e0000004d", iso = (t: number) => new Date(t * 1000).toISOString();
 const line = (o: object) => JSON.stringify(o);
 const note = `<task-notification>\n<task-id>${A}</task-id>\n<tool-use-id>toolu_launch</tool-use-id>\n<status>completed</status>\n<summary>x</summary>\n</task-notification>`;
 const launch = (bg: boolean) => [

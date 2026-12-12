@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { byScore, HALF_LIFE_S, QUIET_SCORE, scoreAt, touched } from "../src/server/kinds";
 
-const T = 1793740000;
+const T = 1584774000;
 /** A station touched at these times, in this order, as the transform counts it. */
 const at = (id: string, ...ts: number[]) => {
   const th = { id, n: 0, t: 0, f: undefined as number | undefined };

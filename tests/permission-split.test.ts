@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { adaptLine, newLogState } from "../src/server/claude-code";
 import { personDecided, splitWait } from "../src/server/permission";
 
-const T = 1_800_000_000;
+const T = 1_584_774_000;
 
 describe("a call's time, split into the wait on a person and the run", () => {
   it("no person decided: all of it ran, whatever stretches the session was pending", () => {

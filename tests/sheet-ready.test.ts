@@ -1,7 +1,6 @@
 // EACH AGENT DRAWS WHEN ITS OWN SHEET IS IN (JJ: "why does the colony take so long to render? Initially, when I
-// switched tabs ... I have noticed it in the phone and in the computer"). CB's colony_switch log, its recorded days: a cold
-// switch spent a steady 2-3.5 s from TNI's boot to its first painted agent, on desktop and phone alike, because no worker
-// was drawn until every generic sheet had landed: the four looks' worker, move and talk atlases (2.2 MB, 16.4 megapixels of
+// switched tabs ... I have noticed it in the phone and in the computer"). A cold
+// switch waited seconds from TNI's boot to its first painted agent, because no worker was drawn until every generic sheet had landed: the four looks' worker, move and talk atlases (2.2 MB, 16.4 megapixels of
 // the 3.2 MB and 21) among them, though an agent with a character of its own is never drawn from them. Now a generic look is
 // fetched only when some agent is drawn as it, and an agent joins the floors once the sheet it is drawn from is in.
 import { describe, expect, it } from "vitest";

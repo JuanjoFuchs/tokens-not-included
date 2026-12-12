@@ -9,9 +9,9 @@
 // (`toModel` in model.ts: the idle grace, the call back to work, meetings held still, leads' radios, floors lingering),
 // unchanged (FR4).
 import { colorOf, IDLE_GRACE_S, keyOf, newMemory, radioOf, thinksUnder, toModel, type At as ModelAt, type Memory } from "./model.js";
-import type { AgentState, Doing } from "./agents.js";
+import type { Activity, AgentState, Doing } from "./agents.js";
 import { assignFaces, NO_CAST, type Cast } from "./faces.js";
-import { ACTIVE_S, AT_MAX_S, CMD_BOXES, ECO_FLOORS, MAX_OBJECTS, MAX_SUBS, RETAIN_S, SCRATCH_FLOOR, SCRATCH_PILE, SHARED_FLOOR, SHARED_MAX_SUBS, WEEK_S, baseName, byScore, familyOf, fileKind, isAbsolutePath, pileCounts, scoreAt, scratchId, scratchThings, touched } from "./kinds.js";
+import { ACTIVE_S, AT_MAX_S, CMD_BOXES, ECO_FLOORS, MIN_STATIONS, RETAIN_S, SCRATCH_FLOOR, SCRATCH_PILE, SHARED_FLOOR, SHARED_MAX_SUBS, STATIONS_PER_AGENT, WEEK_S, baseName, byScore, familyOf, fileKind, isAbsolutePath, pileCounts, scoreAt, scratchId, scratchThings, touched } from "./kinds.js";
 import { assignSlots, BAND, floorOrder, wings } from "../web/layout.js";
 import { copyQueue, defer, newQueue, tick, type Call, type Queue, type Source } from "./queue.js";
 import type { At, Floor, Thing, Voice, Worker } from "./reader.js";
@@ -87,6 +87,11 @@ export interface WorldAgent {
   thinking: boolean;
   /** How full its context window is, 0 to 1 (spec 004 FR2): the gatherer's `context.used` over its `window`; null unknown. */
   context: number | null;
+  /** AT WORK NOW, AS ITS RECORD SAYS (JJ: "I would like to differentiate who is idle [vs who] was working"): its record's
+   * activity is working, or delegating to its sub-agents; false when idle or waiting on the user (`waiting` says that), and
+   * for a copy, whose sub-agent has no record of its own. The agent bar marks it and follows only these; where it stands is
+   * `at`'s, decided apart. */
+  working: boolean;
   /** HOW LONG ITS CALL HAS RUN (JJ: "whenever a script is running I would like to show how long
    * it is running for"; the long-running overlay): while it stands at the station of a call of its own still running,
    * that call's start (document time) and whether it is a background job; null otherwise. The page counts from `since`. */
@@ -102,11 +107,17 @@ export interface WorldAgent {
 export const COPY_SCALE = 0.5;
 /** What its main session alone is doing (agents.ts `own`); a document from before it has its activity, where delegating,
  * nothing current of its own, is its own session idle since its record's since. */
+/** The activities that are at work, for the world's `working`. */
+const AT_WORK: ReadonlySet<Activity> = new Set<Activity>(["working", "delegating"]);
 const ownOf = (a: AgentState["agents"][number]) => a.own ?? { activity: a.activity === "delegating" ? "idle" as const : a.activity, since: a.since };
 export interface World { t: number; floors: WorldFloor[]; agents: WorldAgent[]; beds: number }
 
 const WINDOW_S = WEEK_S;            // what furnishes a floor: the last week's touches, as the reader keeps them and the stream holds
 const THINK_S = 8;                  // working, with nothing touched this long: thinking (the reader's)
+// AT A FILE IT LAST EDITED OR WROTE, LONGER (JJ: "while you were editing the file, I saw you had your thinking pose"): the
+// model writing its next edit's text logs nothing until the call is whole, so the gaps of an editing run read as thinking
+const WRITING_S = 30;
+const thinkAfter = (at: At | undefined) => (at && (at.op === "write" || at.op === "edit") ? WRITING_S : THINK_S);
 
 /** EVERY TOUCH SEEN: the floors' stations, each with its count, score and shares.
  * COUNTED FROM THE GATHERER'S STREAM WHEN THERE IS ONE (JJ: "I would assume the counting comes from the
@@ -170,11 +181,13 @@ export interface WorldMemory {
   shownFrom: Map<string, { t: number; from: number }>;
   /** Each lane's newest own work, a call that isn't Command Bridge's: what a lead's shown call is. */
   own: Map<string, { at: At; t: number }>;
+  /** Each floor's most agents on it since it last had none: its room is kept until it empties (`capOf`). */
+  crowds: Map<string, number>;
   /** The cast character each agent without one of its own is drawn as (./faces.ts), kept across a restart. */
   faces: Map<string, string>;
 }
 export const newWorldMemory = (): WorldMemory => ({ faces: new Map(), counts: newCounts(), counted: new Map(), last: new Map(), model: newMemory(), places: new Map(), thinking: new Map(), bridge: new Map(),
-  queue: newQueue(), meetings: [], leads: [], arrive: new Map(), seen: new Map(), gone: new Map(), stays: new Map(), idle: new Set(), clockJobs: [], slots: new Map(), order: [], walked: new Map(), walkedTo: new Map(), back: new Map(), fromHome: new Map(), shownFrom: new Map(), own: new Map() });
+  queue: newQueue(), meetings: [], leads: [], arrive: new Map(), seen: new Map(), gone: new Map(), stays: new Map(), idle: new Set(), clockJobs: [], slots: new Map(), order: [], walked: new Map(), walkedTo: new Map(), back: new Map(), fromHome: new Map(), shownFrom: new Map(), own: new Map(), crowds: new Map() });
 
 /** WHAT A RESTART KEEPS (on frecency: a TNI or server restart must not reshuffle the floors): the
  * floors' furniture with each station's touches and score, their slots and order, and the calls already counted, so a call
@@ -334,7 +347,8 @@ export function touchOf(d: Doing): { at: At; kind: string } | null {
   // A PYTHON OR NODE TOOL STANDS ON ITS ECOSYSTEM'S FLOOR, the tool it started its station (kinds.ts ECO_FLOORS)
   if (d.eco) {
     const fam = familyOf(d.command, d.sub) ?? "script";
-    return { at: { floor: ECO_FLOORS[d.eco.eco].key, machine: d.eco.tool, family: fam, op: "run" }, kind: fam };
+    // (a script's own subcommand is a station of its own, `notes.py search`, until the fold in `step` takes it back to the script)
+    return { at: { floor: ECO_FLOORS[d.eco.eco].key, machine: d.eco.sub ? `${d.eco.tool} ${d.eco.sub}` : d.eco.tool, family: fam, op: "run" }, kind: fam };
   }
   const family = familyOf(d.command, d.sub);
   if (!family || (family === "bridge" && d.sub === "brief")) return null;
@@ -523,7 +537,8 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     // mapping every call does. A COPY CHANGES WHERE WORK IS DRAWN, NEVER WHAT IS COUNTED (the ruling): its station is
     // only furnished, as a document furnishes a station it stands an agent at, and its count and shares stay what the
     // station counter says (counts.ts: a sub-agent's background job, for its lane; its foreground call, never), so no
-    // overlay number moves. Its place: its newest call with a place this document, else where it last really was. No
+    // overlay number moves. Its place: its newest call with a place this document, else where it last really was, else
+    // (before its first call with a place) its parent's newest own station. No
     // queue, meeting or radio: a copy only works. Command Bridge's calls are a lead's loop, never a copy's place
     for (const s of a.subs ?? []) {
       const lane = `${a.lane}/${s.id}`, subCalls = [...s.recent].reverse();
@@ -536,7 +551,11 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
         if (!here || d.t >= here.t) here = { at: touch.at, t: d.t };
       }
       if (here && here.t >= (mem.last.get(lane)?.t ?? -Infinity)) mem.last.set(lane, here);
-      copies.push({ lane, of: a.lane, id: s.id, tool: s.doing?.tool ?? null, at: here?.at ?? null, was: mem.last.get(lane)?.at ?? null });
+      // SUB-AGENTS LIVE AS LONG AS THEIR LOGS (the owner's rule 7): its log begins with its own prompt, seconds before its
+      // first call, so until it has a place of its own it stands at its parent's newest own station, where the work was
+      // handed over from. Only its place this document: where it last really was stays its own calls'
+      const was = mem.last.get(lane)?.at ?? null;
+      copies.push({ lane, of: a.lane, id: s.id, tool: s.doing?.tool ?? null, at: here?.at ?? (was ? null : mem.own.get(a.lane)?.at ?? null), was });
     }
   }
   forget(mem, now);
@@ -630,7 +649,7 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
   });
 
   // THE FLOORS, as the reader builds them (reader.ts `state`): a repo's files lit in the last 15 minutes or stood at, a floor
-  // per command with more than two subcommands (the busiest few, and any in use), and the rest one station each on `$ commands`
+  // per command with two or more subcommands showing (the busiest few, and any in use), and the rest one station each on `$ commands`
   const places = (w: (typeof raw)[number]) => (!w.a.up ? [] : [w.at, ...(w.own.activity !== "idle" || w.listening ? [w.was] : [])].filter((p): p is At => !!p));
   // (a copy stands at its call's station, or where it last really was: that station is in use, as an agent's is)
   const copyPlaces = () => copies.flatMap((c) => { const p = c.at ?? c.was; return p ? [p] : []; });
@@ -643,9 +662,37 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     if (!c) cmds.set(cmd, (c = { n: 0, t: 0, subs: new Map() }));
     c.n += th.n; c.t = Math.max(c.t, th.t); c.subs.set(th.id, th);
   }
-  // (an ecosystem's floor is always its own, however few its tools: kinds.ts ECO_FLOORS)
-  const ECO_CMDS = new Set(Object.values(ECO_FLOORS).map((f) => f.key.slice(2)));
-  const ownFloor = (cmd: string) => ECO_CMDS.has(cmd) || [...(cmds.get(cmd)?.subs.keys() ?? [])].filter((id) => id !== cmd).length > SHARED_MAX_SUBS;
+  // A SCRIPT'S SUBCOMMANDS FOLD AS A COMMAND'S DO (shell.ts `scriptSub`; JJ: "if we notice that so far the usage of Python
+  // subcommands is just one subcommand. Of course it's on a shared floor."): on the Python and Node floors, a script with two
+  // or more of its own subcommands showing has a station for each (`notes.py search`, `notes.py status`); with fewer, they are its
+  // one station, named for it, and whoever stands at one of them stands there
+  const scriptOf = (id: string) => { const i = id.indexOf(" "); return i > 0 && /\.(py|js|mjs|cjs|ts)$/.test(id.slice(0, i)) ? id.slice(0, i) : null; };
+  const folded = new Map<string, string>();
+  for (const eco of Object.keys(ECO_FLOORS)) {
+    const c = cmds.get(eco);
+    if (!c) continue;
+    const lit = (th: Thing) => th.t >= now - RETAIN_S || running.has(`$ ${eco}|${th.id}`);
+    const shown = new Map<string, number>();
+    for (const th of c.subs.values()) { const s = scriptOf(th.id); if (s && lit(th)) shown.set(s, (shown.get(s) ?? 0) + 1); }
+    for (const th of [...c.subs.values()]) {
+      const s = scriptOf(th.id);
+      if (!s || (shown.get(s) ?? 0) > SHARED_MAX_SUBS) continue;
+      const into = c.subs.get(s), shares = { ...(into?.shares ?? {}) };
+      for (const [who, n] of Object.entries(th.shares)) shares[who] = (shares[who] ?? 0) + n;
+      c.subs.delete(th.id);
+      c.subs.set(s, { ...(into ?? th), id: s, n: (into?.n ?? 0) + th.n, t: Math.max(into?.t ?? -Infinity, th.t), shares });
+      folded.set(`$ ${eco}|${th.id}`, s);
+    }
+  }
+  const unfold = (p: At | null) => { const s = p?.machine ? folded.get(`${p.floor}|${p.machine}`) : undefined; return s ? { ...p!, machine: s } : p; };
+  for (const w of [...raw, ...copies]) { w.at = unfold(w.at); w.was = unfold(w.was); }
+  for (const j of jobsRunning) j.at = unfold(j.at)!;
+  for (const [key, s] of folded) if (running.delete(key)) running.add(`${key.slice(0, key.indexOf("|"))}|${s}`);
+  // (a command's floor is earned by the subcommands it would show, kinds.ts SHARED_MAX_SUBS: never one seen hours ago; an
+  // ecosystem's floor too, its tools its subcommands, kinds.ts ECO_FLOORS)
+  const showing = (cmd: string) => [...(cmds.get(cmd)?.subs.values() ?? [])]
+    .filter((th) => th.id !== cmd && (th.t >= now - RETAIN_S || running.has(`$ ${cmd}|${th.id}`))).length;
+  const ownFloor = (cmd: string) => showing(cmd) > SHARED_MAX_SUBS;
   const toShared = (p: At | null) => {
     const cmd = p?.machine ? p.floor.slice(2) : null;
     return cmd && !ownFloor(cmd) ? { ...p!, floor: SHARED_FLOOR, machine: cmd } : p;
@@ -661,24 +708,32 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
   const alive = (f: string) => (th: Thing) => th.t >= since || stood(f)(th);
   // most wanted first, on every floor (kinds.ts `byScore`): the band nearest the ladder is theirs (`spotsOf`)
   const wanted = byScore(now);
-  const choose = (f: string, things: Thing[], most: number, by: (a: Thing, b: Thing) => number) => {
+  // A FLOOR'S ROOM (kinds.ts MIN_STATIONS): the agents and sub-agent copies on it now, its most since it last had none, and
+  // the stations that buys. A floor no one is on is forgotten, so its next crowd starts from its own count
+  const onFloor = new Map<string, Set<string>>();
+  for (const w of raw) for (const p of places(w)) onFloor.set(p.floor, (onFloor.get(p.floor) ?? new Set()).add(w.a.lane));
+  copies.forEach((c, i) => { const p = c.at ?? c.was; if (p) onFloor.set(p.floor, (onFloor.get(p.floor) ?? new Set()).add(`copy ${i}`)); });
+  for (const f of mem.crowds.keys()) if (!onFloor.has(f)) mem.crowds.delete(f);
+  for (const [f, on] of onFloor) mem.crowds.set(f, Math.max(mem.crowds.get(f) ?? 0, on.size));
+  const capOf = (f: string) => Math.max(MIN_STATIONS, STATIONS_PER_AGENT * (mem.crowds.get(f) ?? 0));
+  const choose = (f: string, things: Thing[], by: (a: Thing, b: Thing) => number) => {
     const here = things.filter(stood(f)), rest = things.filter((th) => th.t >= since && !stood(f)(th)).sort(by);
-    return [...here, ...rest.slice(0, Math.max(0, most - here.length))].sort(by).map((th) => ({ ...th, lit: true }));
+    return [...here, ...rest.slice(0, Math.max(0, capOf(f) - here.length))].sort(by).map((th) => ({ ...th, lit: true }));
   };
   const floors: Floor[] = [...mem.counts.repos].filter(([repo]) => repo !== SCRATCH_FLOOR).sort((a, b) => b[1].t - a[1].t)
-    .map(([repo, r]) => ({ repo, t: r.t, objects: choose(repo, [...r.objects.values()], MAX_OBJECTS, wanted), machines: [] })).filter((f) => f.objects.length);
+    .map(([repo, r]) => ({ repo, t: r.t, objects: choose(repo, [...r.objects.values()], wanted), machines: [], cap: capOf(repo) })).filter((f) => f.objects.length);
   for (const [cmd, c] of topCmds) {
     const repo = `$ ${cmd}`, all = [...c.subs.values()], real = all.filter((th) => th.id !== cmd && alive(repo)(th));
-    const machines = choose(repo, real.length ? real : all, MAX_SUBS, wanted);
-    if (machines.length) floors.push({ repo, command: true, t: c.t, objects: [], machines });
+    const machines = choose(repo, real.length ? real : all, wanted);
+    if (machines.length) floors.push({ repo, command: true, t: c.t, objects: [], machines, cap: capOf(repo) });
   }
   const small = [...cmds].filter(([cmd]) => !ownFloor(cmd)).map(([cmd, c]): Thing => {
     const subs = [...c.subs.values()], shares: Thing["shares"] = {};
     for (const th of subs) for (const [who, n] of Object.entries(th.shares)) shares[who] = (shares[who] ?? 0) + n;
     return { id: cmd, kind: subs[0].kind, top: "", t: c.t, n: c.n, lit: false, shares, f: subs.reduce((s, th) => s + scoreAt(th, c.t), 0) };
   });
-  const shared = choose(SHARED_FLOOR, small, MAX_SUBS, wanted);
-  if (shared.length) floors.push({ repo: SHARED_FLOOR, command: true, t: Math.max(...shared.map((th) => th.t)), objects: [], machines: shared });
+  const shared = choose(SHARED_FLOOR, small, wanted);
+  if (shared.length) floors.push({ repo: SHARED_FLOOR, command: true, t: Math.max(...shared.map((th) => th.t)), objects: [], machines: shared, cap: capOf(SHARED_FLOOR) });
   // THE SCRATCH FLOOR, LAST, SO IT KNOWS THE COLONY'S WIDTH (kinds.ts `scratchThings`): a loose box for each scratch file stood
   // at, the rest of the week's on its pile along the places left, and never more things than the widest other floor has
   // stations. An agent whose file is on the pile stands at the pile's first place. Its things don't linger as a floor's do:
@@ -709,7 +764,8 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     tokens: 0, last: own.since, home: null, at, was, up: a.up, ...(listening ? { listening } : {}), ...(inHand ? { inHand } : {}),
     // (never while a call of its own runs: it is doing that, not thinking, long commands, JJ; nor while its own session is
     // idle, its sub-agents' work being their copies')
-    thinking: a.up && own.activity !== "idle" && !a.jobs.length && !busy.has(a.lane) && now - Math.max(a.doing?.t ?? -Infinity, mem.last.get(a.lane)?.t ?? -Infinity) > THINK_S,
+    thinking: a.up && own.activity !== "idle" && !a.jobs.length && !busy.has(a.lane)
+      && now - Math.max(a.doing?.t ?? -Infinity, mem.last.get(a.lane)?.t ?? -Infinity) > thinkAfter(mem.last.get(a.lane)?.at),
   })),
   ...copies.map((c): Worker => ({ id: c.lane, name: c.lane, status: "working", tokens: 0, last: now, home: null, at: c.at, was: c.was, up: true, thinking: false, copy: c.of }))];
   // A COMMAND IS ON ONE FLOOR AT A TIME (JJ: "If we promote something to its own floor, we should remove the
@@ -731,6 +787,7 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
   const place = (p: ModelAt): Place => (p.room === "floor" ? { floor: p.floor, station: p.thing, pose: p.pose } : p.room === "cafe" ? "cafe" : { bed: p.bed });
   const firstSince = new Map(doc.agents.map((a) => [a.lane, a.since]));
   const fill = new Map(doc.agents.map((a) => [a.lane, contextFill(a.context)]));
+  const atWork = new Set(doc.agents.filter((a) => AT_WORK.has(a.activity)).map((a) => a.lane));
   // TALKING IS ITS OWN ACTION, NEVER DRAWN ON THE MOVE (JJ: "I saw you climbing the ladder and talking at the
   // same time. That shouldn't happen, right? All the animations should queue up one after the other"): the lead's say moved
   // it to Command Bridge's watch, three floors up, and its clip began as it climbed. So while it talks or listens its place
@@ -811,7 +868,7 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     mem.arrive.set(w.lane, arrive);
     const r = runs.get(w.lane), run = r && typeof p === "object" && "station" in p && p.station === r.key ? r.run : null;
     const c = copyOf.get(w.lane);
-    return { lane: w.lane, color: w.color, at: p, since: t, arrive, ...actionOf(radio, w.meet ? { kind: "meeting", with: w.meet.with, side: w.meet.side as 0 | 1, since: w.meet.t0, talks: w.meet.talks } : null, p), ...(beside ? { beside } : {}), waiting: w.waiting, thinking, context: fill.get(w.lane) ?? null, run,
+    return { lane: w.lane, color: w.color, at: p, since: t, arrive, ...actionOf(radio, w.meet ? { kind: "meeting", with: w.meet.with, side: w.meet.side as 0 | 1, since: w.meet.t0, talks: w.meet.talks } : null, p), ...(beside ? { beside } : {}), waiting: w.waiting, thinking, context: fill.get(w.lane) ?? null, working: !c && atWork.has(w.lane), run,
       ...(c ? { copy: { of: c.of, id: c.id, scale: COPY_SCALE, tool: c.tool, pinned: true, follow: c.of } } : {}) };
   }
   // (a lead's idle is its held radio, `hold`; one shown at its own call with its radio away is at work there, JJ)

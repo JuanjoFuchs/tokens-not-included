@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentRecord } from "../src/server/agents";
 import { transform, type World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const run = (...steps: [number, Partial<AgentRecord>][]): World[] => transform(steps.map(([t, r]) => ({ t, agents: [rec(r)] })));
 const npx = (open: boolean) => ({ tool: "Bash", target: null, repo: null, note: null, command: "npx", sub: null, op: null, t: T - 0.5, open });

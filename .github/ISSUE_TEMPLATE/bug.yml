@@ -7,19 +7,19 @@ body:
       value: |
         Thanks for reporting it. [CONTRIBUTING.md](https://github.com/JuanjoFuchs/tokens-not-included/blob/main/CONTRIBUTING.md) says how bugs are handled.
 
-        **Keep your own things out of it.** TNI shows the names of your repositories and files and the commands your agents run. Before you post a screenshot or a log, take out anything you wouldn't publish. Never attach your Claude Code session logs (`~/.claude*`): they hold your prompts and your agents' replies.
+        **Keep your own things out of it.** TNI shows the names of your repositories and files and the commands your agents run. Before you post a screenshot or a log, take out anything you wouldn't publish. Never attach your Claude Code or Codex session logs (`~/.claude*`, `~/.codex*`): they hold your prompts and your agents' replies.
   - type: input
     id: ran
     attributes:
       label: What you ran, and which version
-      description: "`npx tokens-not-included` or `npm start` in a clone, and the version the server's first line names (`tni: start ..., version 0.1.0`); in a clone, also `git rev-parse --short HEAD`."
+      description: "`npx tokens-not-included` or `npm start` in a clone, and the version the server's first line names (`tni: start ..., version 0.2.0`); in a clone, also `git rev-parse --short HEAD`."
     validations:
       required: true
   - type: input
     id: where
     attributes:
       label: Your system
-      description: Windows, macOS or Linux and its version, and `node --version`.
+      description: Windows or Linux and its version, and `node --version`.
     validations:
       required: true
   - type: textarea

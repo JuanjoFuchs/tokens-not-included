@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { adaptLine, newLogState } from "../src/server/claude-code";
 import { apply, build, newMemory, type ContractEvent } from "../src/server/builder";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString();
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString();
 const call = (t: number) => JSON.stringify({ type: "assistant", timestamp: iso(t), message: { content: [{ type: "tool_use", id: "toolu_1", name: "Bash", input: { command: "git status" } }] } });
 const result = (t: number) => JSON.stringify({ type: "user", timestamp: iso(t), message: { content: [{ type: "tool_result", tool_use_id: "toolu_1", content: "ok" }] } });
 

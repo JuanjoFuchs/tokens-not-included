@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentRecord } from "../src/server/agents";
 import { transform, type World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const station = (w: World) => { const at = w.agents[0].at; return at && typeof at === "object" && "station" in at ? at.station : null; };
 

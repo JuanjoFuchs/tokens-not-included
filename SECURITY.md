@@ -6,7 +6,7 @@ Please report it privately, through this repository's **Security** tab ("Report 
 
 ## What TNI exposes, and how it is guarded
 
-TNI reads your Claude Code session logs on your own machine and shows what your agents are doing, file names from your repositories included. It sends nothing anywhere.
+TNI reads your Claude Code and Codex session logs on your own machine and shows what your agents are doing, file names from your repositories included. It sends nothing anywhere.
 
 - **Its server listens on 127.0.0.1 only**, so other machines can't reach it.
 - **It answers only to its own name.** A request whose `Host` isn't `127.0.0.1:<port>` or `localhost:<port>` is refused, so a web page that points its own domain at 127.0.0.1 (DNS rebinding) can't read what TNI shows. A request whose `Origin` is another site is refused too. If you put TNI behind a front of your own that passes its name on, add that name with `TNI_ALLOW_HOSTS` (comma-separated).

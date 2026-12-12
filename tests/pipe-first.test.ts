@@ -35,7 +35,7 @@ describe("which of a line's programs come after a pipe", () => {
 });
 
 describe("the gatherer says it on the call", () => {
-  const line = (id: string, command: string) => JSON.stringify({ type: "assistant", timestamp: "2026-11-18T10:00:00Z", cwd: "D:/x",
+  const line = (id: string, command: string) => JSON.stringify({ type: "assistant", timestamp: "2020-02-01T10:00:00Z", cwd: "D:/x",
     message: { content: [{ type: "tool_use", id, name: "PowerShell", input: { command } }] } });
   it("a piped call carries tails; a call with no pipe carries none (additive: absent, not empty)", () => {
     const st = Object.assign(newLogState("s"), { started: true });

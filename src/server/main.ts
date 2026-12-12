@@ -364,21 +364,25 @@ const FIRST_LOOK_SLICE = 16 << 20;
 const GATHERER = join(dirname(fileURLToPath(import.meta.url)), "agents.js");
 if (!DEMO && existsSync(GATHERER)) {
   let startedAt = 0;
-  const startGatherer = () => {
+  // (`succeeds`: started before the old one leaves, so it waits for the port instead of exiting: agents-main.ts `bindAgain`)
+  const startGatherer = (succeeds = false) => {
     startedAt = Date.now();
     const log = join(dirname(agentStatePath()), "tni-agents.log");
     mkdirSync(dirname(log), { recursive: true });
     const out = openSync(log, "a");
-    const g = spawn(process.execPath, [GATHERER, ...gathererArgs(process.env)], { detached: true, stdio: ["ignore", out, out], windowsHide: true }).on("error", () => {});
+    const env = succeeds ? { ...process.env, TNI_GATHERER_SUCCEEDS: "1" } : process.env;
+    const g = spawn(process.execPath, [GATHERER, ...gathererArgs(process.env)], { detached: true, stdio: ["ignore", out, out], windowsHide: true, env }).on("error", () => {});
     g.unref();
     closeSync(out);
-    console.error(`tni: started the gatherer, pid ${g.pid}, its output in ${log} (it exits at once if one is running)`);
+    console.error(`tni: started the gatherer, pid ${g.pid}, its output in ${log} (${succeeds ? "it takes the port once the old one leaves" : "it exits at once if one is running"})`);
   };
-  // AN OLDER GATHERER OF THIS FILE IS REPLACED FIRST (replace.ts): asked to leave, or, from before it could be asked,
-  // stopped, the port waited for; then ours, as before. Another checkout's gatherer is left running
-  void replaceOld({ file: GATHERER, mtimeMs: statSync(GATHERER).mtimeMs }, liveMachine(GATHERER_URL))
+  // AN OLDER GATHERER OF THIS FILE IS REPLACED (replace.ts): ours started first, as its successor, then the old one asked
+  // to leave or, from before it could be asked, stopped; with none to replace, ours as before. Another checkout's gatherer
+  // is left running
+  let succeeded = false;
+  void replaceOld({ file: GATHERER, mtimeMs: statSync(GATHERER).mtimeMs }, liveMachine(GATHERER_URL), () => { succeeded = true; startGatherer(true); })
     .catch((e) => console.error(`tni: replacing an older gatherer failed: ${(e as Error).message}`))
-    .finally(startGatherer);
+    .finally(() => { if (!succeeded) startGatherer(); });
   // AND AGAIN WHENEVER NONE HOLDS THE PORT (servers.ts `startsAgain`): a gatherer leaves with its last server, so one
   // found running at this start may be at the end of its grace and gone before this server has followed it
   if (startsItsOwn(process.env)) setInterval(() => {

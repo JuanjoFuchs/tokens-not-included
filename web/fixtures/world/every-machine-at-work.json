@@ -3,30 +3,6 @@
     "t": 1584781200,
     "floors": [
       {
-        "key": "$ python",
-        "label": "Python",
-        "stations": [
-          {
-            "key": "$ python|m|build.py",
-            "art": "machine:script",
-            "label": "build.py",
-            "lit": true,
-            "touching": null,
-            "shares": {
-              "worker-a": 1
-            },
-            "working": true,
-            "workedBy": [
-              "worker-a"
-            ],
-            "clock": {
-              "since": 1584781170,
-              "jobs": []
-            }
-          }
-        ]
-      },
-      {
         "key": "$ commands",
         "label": "$ commands",
         "stations": [
@@ -103,6 +79,24 @@
             }
           },
           {
+            "key": "$ commands|m|python",
+            "art": "machine:script",
+            "label": "python",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "worker-a": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-a"
+            ],
+            "clock": {
+              "since": 1584781170,
+              "jobs": []
+            }
+          },
+          {
             "key": "$ commands|m|rg",
             "art": "machine:search",
             "label": "rg",
@@ -128,8 +122,8 @@
         "lane": "worker-a",
         "color": "#e05f5f",
         "at": {
-          "floor": "$ python",
-          "station": "$ python|m|build.py",
+          "floor": "$ commands",
+          "station": "$ commands|m|python",
           "pose": "hammer"
         },
         "since": 1584781170,
@@ -139,6 +133,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -159,6 +154,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -179,6 +175,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -199,6 +196,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -219,6 +217,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -239,6 +238,7 @@
         "waiting": false,
         "thinking": false,
         "context": null,
+        "working": true,
         "run": {
           "since": 1584781170,
           "job": false

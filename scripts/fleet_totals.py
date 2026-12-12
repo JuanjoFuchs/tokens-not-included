@@ -1,4 +1,4 @@
-"""The totals Command Bridge's fleet.py gives a recorded-log fixture: the independent answer AC3 holds the gatherer to.
+"""The totals Command Bridge's fleet.py gives a session-log fixture: the independent answer AC3 holds the gatherer to.
 
     python scripts/fleet_totals.py [--fixture tests/fixtures/agent-logs] --cb <command-bridge checkout>   (or COMMAND_BRIDGE_REPO)
 
@@ -34,7 +34,7 @@ def copy_fixture(src: str, dst: str) -> None:
         shutil.copyfile(p, out)
 
 
-WINDOW_CUT = "2020-02-01T07:05:33+00:00"     # fleet-totals-window.json: fleet.py's `since` here, inside the fixture
+WINDOW_CUT = "2020-03-01T02:03:41+00:00"     # fleet-totals-window.json: fleet.py's `since` here, inside the fixture
 
 
 def totals(fleet, home: str, since: dt.datetime = dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)) -> dict:

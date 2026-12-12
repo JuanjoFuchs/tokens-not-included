@@ -10,7 +10,7 @@ import { MEETINGS, replay } from "./replays";
 
 const T = 1582957959;
 const world = (): World => ({ t: T, floors: [], beds: 1,
-  agents: [{ lane: "a", color: "#888888", at: "cafe", since: T, arrive: T + 5, action: null, hold: false, waiting: false, thinking: false, context: null, run: null }] });
+  agents: [{ lane: "a", color: "#888888", at: "cafe", since: T, arrive: T + 5, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null }] });
 
 describe("a peek at /world changes nothing", () => {
   it("a peek leaves the served record empty, and the page's own first read still dates the move", () => {
@@ -30,7 +30,7 @@ describe("a peek at /world changes nothing", () => {
     const peeked = replay(MEETINGS, 0, 4, MEETINGS.to, 0.6, 4).frames;
     expect(plain.some((f) => f.w.agents.some((a) => a.action?.kind === "meeting"))).toBe(true);
     expect(pick(peeked)).toEqual(pick(plain));
-    // A BACKSTOP, NOT A MEASURE: two replays of a recorded 7.5-minute case at 4 Hz, every time the fixture's
+    // A BACKSTOP, NOT A MEASURE: two replays of a 7.5-minute case at 4 Hz, every time the fixture's
     // own; 0.9 s alone, past vitest's 5 s default in a loaded fast tier at 76% CPU. No clock to inject: the work is the test
   }, 60_000);
   it("main.ts serves a peek as a peek", () => {

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { notReady } from "../src/server/follow";
 
-const T = 1793740000;
+const T = 1584774000;
 
 describe("the contract's 503 says why, truthfully", () => {
   it("caught up, before the first build: the first gatherer document is being built", () => {

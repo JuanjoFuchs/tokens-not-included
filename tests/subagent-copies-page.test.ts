@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { labelShown } from "../src/web/layout";
 import { clickLane, lookOf, parseWorld, worldModel, type World } from "../src/web/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const world = (copy: object): World => ({
   t: T,
   floors: [{ key: "shop", label: "shop", stations: [{ key: "shop|o|src/cart.ts", art: "machine:script", label: "cart.ts", lit: true, touching: "cart.ts", shares: { vega: 1 } }] }],

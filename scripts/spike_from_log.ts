@@ -7,7 +7,7 @@
 //
 // Usage (node 22, from the repository's root):
 //   npx esbuild scripts/spike_from_log.ts --bundle --platform=node --format=esm --outfile=<tmp>/spike_from_log.mjs
-//   node <tmp>/spike_from_log.mjs <events/2026-12-05.jsonl>
+//   node <tmp>/spike_from_log.mjs <events/a-day.jsonl>
 import { readFileSync } from "node:fs";
 import { Attribution, SETTLE_S } from "../src/server/attribution";
 import type { ContractEvent } from "../src/server/builder";

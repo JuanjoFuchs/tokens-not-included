@@ -69,7 +69,11 @@ EXAMPLE_DOMAINS = re.compile(r"(^|\.)(example\.(com|org|net)|example|test|invali
 PATH = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:(?:\\\\|\\|/)(?i:users)(?:\\\\|\\|/)[A-Za-z0-9_.$ -]*[A-Za-z0-9_$]"
                   r"|(?<![A-Za-z0-9])[A-Za-z]:(?:\\\\|\\|/)[A-Za-z0-9_.$ -]*[A-Za-z0-9_$]|/(?:home|Users)/[A-Za-z0-9_.-]+")
 HOST = re.compile(r"\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.ts\.net\b", re.I)
-IPV4 = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])")
+# (a sentence's full stop may follow the address; a further digit group may not, or it's a version or a timestamp)
+IPV4 = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\d|\.\d)")
+# (a package version's tail, not an address: apt writes a Debian or Ubuntu revision as "-0ubuntu0.24.04.5", the four dotted
+# numbers right after the distribution's name; an address glued to any other word, "server_" or "x", is still one)
+VERSION_TAIL = re.compile(r"-\d*(?:ubuntu|deb|debian)$", re.I)
 KEY = re.compile(
     r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----"
     r"|(?<![A-Za-z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}(?![A-Za-z0-9])"              # an AWS access key
@@ -143,6 +147,13 @@ def public_ip(m: re.Match) -> bool:
     return not (a == 127 or octets == [0, 0, 0, 0] or (a, b, octets[2]) in {(192, 0, 2), (198, 51, 100), (203, 0, 113)})
 
 
+def addresses(line: str) -> list[str]:
+    """The public IPv4 addresses on a line, as written: a dotted quad that is no package version's tail (`VERSION_TAIL`, the
+    one rule for it, read by the release export's check too). Nothing in the digits tells a version from an address, so a
+    bare dotted quad with no distribution's name right before it is still one."""
+    return [m.group(0) for m in IPV4.finditer(line) if public_ip(m) and not VERSION_TAIL.search(line[:m.start()])]
+
+
 def line_checks(line: str, paths: frozenset[str] = frozenset()) -> list[str]:
     """The checks a line of any text breaks: files, messages and prose alike. `paths`: the made-up paths the allow list
     clears by their exact text for this file (`path_literals`); any other path on the line is still a hit."""
@@ -155,7 +166,7 @@ def line_checks(line: str, paths: frozenset[str] = frozenset()) -> list[str]:
     for check, pat in (("host", HOST), ("key", KEY), ("session", SESSION), ("profile", PROFILE)):
         if pat.search(line):
             out.append(check)
-    if any(public_ip(m) for m in IPV4.finditer(line)):
+    if addresses(line):
         out.append("ip")
     if WIKILINK.search(line) or NOTE_NAME.search(line):
         out.append("vault")

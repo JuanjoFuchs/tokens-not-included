@@ -19,7 +19,7 @@ import type { EntitiesDoc } from "./contract.js";
  *  at, in the snapshot's order, and each id gone since this run's first snapshot with the seq it left at. */
 export interface DeltaIndex {
   run: string; from: number; seq: number; t: number;
-  head: { schema: number; oldest: number | null; window_s: number; terminals: string[] | null };
+  head: { schema: number; oldest: number | null; window_s: number; terminals: string[] | null; held_rev: string };
   /** The document's text up to its `agents` list's opening bracket: its own keys as the fold wrote them, then `run`. */
   prefix: string;
   ids: string[]; records: string[]; changedAt: number[]; gone: [string, number][];
@@ -46,7 +46,7 @@ export class EntityBook {
       ids.push(a.id); records.push(text); changedAt.push(at);
     }
     for (const id of [...this.texts.keys()]) if (!seen.has(id)) { this.texts.delete(id); this.goneAt.set(id, doc.seq); }
-    const head = { schema: doc.schema, oldest: doc.oldest, window_s: doc.window_s, terminals: doc.terminals };
+    const head = { schema: doc.schema, oldest: doc.oldest, window_s: doc.window_s, terminals: doc.terminals, held_rev: doc.held_rev };
     const prefix = JSON.stringify(published({ ...doc, agents: [] }, this.run)).slice(0, -"]}".length);
     const index = { run: this.run, from: this.from, seq: doc.seq, t: doc.t, head, prefix, ids, records, changedAt, gone: [...this.goneAt] };
     return { text: indexText(index), index };
@@ -72,6 +72,6 @@ export function deltaText(x: DeltaIndex, since: string | null, run: string | nul
   const changed = x.records.filter((_, i) => x.changedAt[i] > s);
   const gone = x.gone.filter(([, at]) => at > s).map(([id]) => id);
   const head = JSON.stringify({ schema: x.head.schema, kind: "delta", run: x.run, since: s, t: x.t, seq: x.seq, oldest: x.head.oldest,
-    window_s: x.head.window_s, terminals: x.head.terminals, gone, changed: [] });
+    window_s: x.head.window_s, terminals: x.head.terminals, held_rev: x.head.held_rev, gone, changed: [] });
   return `${head.slice(0, -2)}${changed.join(",")}]}`;
 }

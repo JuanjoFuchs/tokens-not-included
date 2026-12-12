@@ -9,7 +9,7 @@ import { Follower } from "../../src/server/follow";
 import { newWorldMemory, step } from "../../src/server/world";
 
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const T = 1795000000, ROOT = "D:/dev/repo/";
+const T = 1584774000, ROOT = "D:/dev/repo/";
 const files: FileFacts = (p) => (p.startsWith(ROOT) ? { repo: "repo", note: null, rel: p.slice(ROOT.length) } : { repo: null, note: null });
 const base = { harness: "claude-code", schema: 1, agent: "s1", name: "vega", parent: null };
 const read = (seq: number, t: number, file: string) =>

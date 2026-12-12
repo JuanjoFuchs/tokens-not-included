@@ -8,7 +8,7 @@ import type { ContractEvent } from "../src/server/builder";
 import { countFollowed, StationCounter } from "../src/server/counts";
 import { newWorldMemory, restored, snapshotOf, step, type World } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const ROOT = "D:/dev/repo/";
 const files: FileFacts = (p) => (p.startsWith(ROOT) ? { repo: "repo", note: null, rel: p.slice(ROOT.length) } : { repo: null, note: null });
 

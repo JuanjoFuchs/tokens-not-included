@@ -121,8 +121,8 @@ describe("the entry files only apply it", () => {
 
   it("the server starts one again on startsAgain's word, from its follower's refused connect and its own last start, and only its own", () => {
     expect(MAIN).toMatch(/if \(startsItsOwn\(process\.env\)\) setInterval\(\(\) => \{\r?\n\s*try \{ if \(startsAgain\(follower\.status\(\)\.refused !== null, \(Date\.now\(\) - startedAt\) \/ 1000\)\) startGatherer\(\); \}/);
-    // (each start dated, the first included: the ten seconds run from the newest)
-    expect(MAIN).toMatch(/const startGatherer = \(\) => \{\r?\n\s*startedAt = Date\.now\(\);/);
+    // (each start dated, the first and a successor's included: the ten seconds run from the newest)
+    expect(MAIN).toMatch(/const startGatherer = \(succeeds = false\) => \{\r?\n\s*startedAt = Date\.now\(\);/);
   });
 
   it("the follower says refused only for a refused connect, and takes it back at any answer", () => {

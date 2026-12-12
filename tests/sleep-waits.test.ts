@@ -52,7 +52,7 @@ describe("a background sleep, by the command's shape", () => {
 /** One Bash call in the background, through the real adapter and the builder; the lane's state a minute on. */
 function laneRunning(command: string) {
   const st = Object.assign(newLogState("s-pollux"), { started: true, name: "pollux" });
-  const T = Date.parse("2026-11-20T15:00:00Z") / 1000;
+  const T = Date.parse("2020-02-01T15:00:00Z") / 1000;
   const rec = JSON.stringify({ type: "assistant", timestamp: new Date(T * 1000).toISOString(), cwd: "D:/w/repo",
     message: { content: [{ type: "tool_use", id: "toolu_nap", name: "Bash", input: { command, run_in_background: true } }] } });
   const mem = newMemory();

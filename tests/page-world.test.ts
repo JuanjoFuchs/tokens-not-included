@@ -12,10 +12,10 @@ const EXAMPLE = (): World => ({
   floors: [{ key: "repo", label: "repo", stations: [{ key: "repo|o|src/app.ts", art: "machine:script", label: "app.ts", lit: true, touching: "app.ts", shares: { "worker-a": 3, "worker-b": 1 } }] }],
   agents: [
     { lane: "worker-a", color: "#4f8fe0", at: { floor: "repo", station: "repo|o|src/app.ts", pose: "vwrite" }, since: 1584781190.0, arrive: 1584781191.5,
-      action: { kind: "meeting", with: "worker-b", side: 1, since: 1584781180.0, talks: false }, hold: false, waiting: false, thinking: false, context: 0.5 },
-    { lane: "worker-b", color: "#e0a13c", at: "cafe", since: 1584781135.0, arrive: 1584781135.0, action: { kind: "meeting", with: "worker-a", side: 0, since: 1584781180.0, talks: true }, hold: false, waiting: false, thinking: false, context: null },
-    { lane: "worker-c", color: "#888888", at: { bed: 2 }, since: 1584771200.0, arrive: 1584771200.0, action: null, hold: false, waiting: false, thinking: false, context: null },
-    { lane: "worker-d", color: "#40c0b0", at: "cafe", since: 1584781135.0, arrive: 1584781135.0, action: { kind: "listen" }, hold: false, waiting: false, thinking: false, context: 0 },
+      action: { kind: "meeting", with: "worker-b", side: 1, since: 1584781180.0, talks: false }, hold: false, waiting: false, thinking: false, context: 0.5, working: true },
+    { lane: "worker-b", color: "#e0a13c", at: "cafe", since: 1584781135.0, arrive: 1584781135.0, action: { kind: "meeting", with: "worker-a", side: 0, since: 1584781180.0, talks: true }, hold: false, waiting: false, thinking: false, context: null, working: false },
+    { lane: "worker-c", color: "#888888", at: { bed: 2 }, since: 1584771200.0, arrive: 1584771200.0, action: null, hold: false, waiting: false, thinking: false, context: null, working: false },
+    { lane: "worker-d", color: "#40c0b0", at: "cafe", since: 1584781135.0, arrive: 1584781135.0, action: { kind: "listen" }, hold: false, waiting: false, thinking: false, context: 0, working: false },
   ],
   beds: 3,
 });
@@ -47,6 +47,16 @@ describe("the world loader (AC8, AC9 seam)", () => {
     const w = EXAMPLE();
     w.agents[2].at = { bed: 3 };
     expect(() => parseWorld(w)).toThrow(/worker-c: bed 3 of 3/);
+  });
+
+  it("refuses a working that isn't true or false, and reads one absent (an older recording) as not at work", () => {
+    const w = EXAMPLE();
+    (w.agents[0] as { working: unknown }).working = "yes";
+    expect(() => parseWorld(w)).toThrow(/worker-a: working "yes"/);
+    const old = EXAMPLE();
+    delete old.agents[0].working;
+    expect(worldModel(parseWorld(old)).workers[0].working).toBe(false);
+    expect(worldModel(parseWorld(EXAMPLE())).workers.map((x) => x.working)).toEqual([true, false, false, false]);
   });
 
   it("refuses a meeting with an agent not in the world", () => {

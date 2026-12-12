@@ -159,7 +159,13 @@ export function programOf(head: string, rest: string[]): { name: string; rest: s
  * of ecosystems.json count, and a script by its extension: anything else is null and stays where it was. For display only:
  * `runs` (fleet.py's rule, the totals) never read it.
  */
-export type Eco = { eco: "python" | "node"; tool: string };
+export type Eco = { eco: "python" | "node"; tool: string; sub?: string };
+// A SCRIPT'S OWN SUBCOMMAND IS ITS THIRD LEVEL (JJ: "we want to have full detail of what things of within Python are being
+// run" · "two, three levels deep"): python, then the script, then the word right after the script when it names a command
+// (`python tools/notes.py search` is notes.py's search). Only the word in that place, and only a plain lowercase name, so a path,
+// a flag or a flag's value is never taken for one; and never deeper than that
+const SUBCOMMAND = /^[a-z][a-z0-9-]*$/;
+const scriptSub = (after: readonly string[]): string | undefined => (after[0] !== undefined && SUBCOMMAND.test(after[0]) ? after[0] : undefined);
 const ECO_OF = new Map(Object.entries(ECOSYSTEMS).flatMap(([eco, tools]) => tools.map((t) => [t, eco as Eco["eco"]] as const)));
 // (a launcher's flags that take a value, so `npm --prefix web run build` reads run, not web, as its verb)
 // (npm's -w names a workspace; pnpm's -w is the workspace root and takes nothing)
@@ -181,11 +187,13 @@ const RUN_SCRIPT = /^[a-z0-9][a-z0-9._:+-]*$/;
 // (Node's own launchers: named after pnpm or yarn they are a verb of theirs, never a binary run)
 const LAUNCHERS = new Set(["node", "npm", "npx", "pnpm", "yarn"]);
 export function ecoTool(head: string, rest: readonly string[], inline: boolean): Eco | null {
-  const tool = (t: string | undefined): Eco | null => {
+  // (`after`: the words after a script, for its own subcommand)
+  const tool = (t: string | undefined, after: readonly string[] = []): Eco | null => {
     if (!t) return null;
     const name = unversioned(ntBase(t.replaceAll("\\", "/")).toLowerCase().replace(/\.(exe|cmd)$/, ""));
-    if (/\.py$/.test(name)) return { eco: "python", tool: name };
-    if (/\.(js|mjs|cjs|ts)$/.test(name)) return { eco: "node", tool: name };
+    const sub = scriptSub(after);
+    if (/\.py$/.test(name)) return { eco: "python", tool: name, ...(sub ? { sub } : {}) };
+    if (/\.(js|mjs|cjs|ts)$/.test(name)) return { eco: "node", tool: name, ...(sub ? { sub } : {}) };
     const eco = ECO_OF.get(name);
     return eco ? { eco, tool: name } : null;
   };
@@ -196,12 +204,15 @@ export function ecoTool(head: string, rest: readonly string[], inline: boolean):
     // (`-m` before a script word: the word is the module's argument, `python -m py_compile x.py` runs py_compile)
     const m = rest.indexOf("-m");
     const script = w.find((t) => SCRIPT.test(t));
-    if (script && (m < 0 || rest.indexOf(script) < m)) return tool(script);
+    if (script && (m < 0 || rest.indexOf(script) < m)) return tool(script, rest.slice(rest.indexOf(script) + 1));
     if (m >= 0 && m + 1 < rest.length) return tool(rest[m + 1]) ?? { eco: "python", tool: "python" };
     // (code comes in only by -c, by stdin as "-", or with no words at all; a flag alone, --version, -V, a bare -m, runs no code of the call's)
     return { eco: "python", tool: inline || !rest.length || rest.includes("-") ? "inline" : "python" };
   }
-  if (head === "node") return tool(w.find((t) => SCRIPT.test(t))) ?? { eco: "node", tool: "node" };
+  if (head === "node") {
+    const script = w.find((t) => SCRIPT.test(t));
+    return tool(script, script ? rest.slice(rest.indexOf(script) + 1) : []) ?? { eco: "node", tool: "node" };
+  }
   if (head === "npx" || head === "bunx" || head === "uvx") {
     const t = tool(w[0]);
     return t && (t.eco === (head === "uvx" ? "python" : "node") || (head !== "uvx" && ON_NPM.has(t.tool))) ? t : null;
@@ -221,7 +232,7 @@ export function ecoTool(head: string, rest: readonly string[], inline: boolean):
     if (bin?.eco === "node") return bin;
     return { eco: "node", tool: w[0] && CMDNAME.test(w[0]) ? `${head} ${w[0]}` : head };
   }
-  return tool(head);
+  return tool(head, rest);
 }
 
 export function normalizeCommand(whole: string): [string, string | null][] {
@@ -540,7 +551,28 @@ const LOOKERS = new Set(["cat", "head", "tail", "grep", "rg", "sed", "awk", "les
 /** The words a line's looking commands (each command's first stage) name, as paths against where the line stands (its
  * `cd`s followed, as `gitSubIn`): candidates, a pattern or a script among them; the caller keeps those that are files. */
 export function lookedPaths(cmd: string, cwd: string | null): string[] {
-  const out: string[] = [], dirs: (string | null)[] = [];
+  return commandsIn(cmd, cwd).flatMap((c) => (LOOKERS.has(c.prog) ? c.paths : []));
+}
+// WHAT A COMMAND PUT IN FRONT OF ITS AGENT: the files a line shows with these, whole or only some of their lines; not what a
+// search matched, nor a file edited in place, nor what went to another file
+const SHOW_WHOLE = new Set(["cat", "type", "get-content", "gc"]), SHOW_PART = new Set(["head", "tail", "sed", "awk", "less"]);
+const COUNTS = new Set(["wc", "measure-object", "measure", "md5sum", "sha1sum", "sha256sum"]), SEARCHES = new Set(["grep", "rg"]);
+/** The words a line's showing commands name, as `lookedPaths` gives them, each `part` when only some of it is shown (a
+ * command that shows some, or one whose output another filters). */
+export function shownFiles(cmd: string, cwd: string | null): { path: string; part: boolean }[] {
+  return commandsIn(cmd, cwd).flatMap((c) => {
+    if (!SHOW_WHOLE.has(c.prog) && !SHOW_PART.has(c.prog)) return [];
+    if (c.stages.some((s) => s.some((w) => /^(?:1?>|&>)/.test(w))) || (c.prog === "sed" && c.args.some((a) => /^(?:-i|--in-place)/.test(a)))) return [];
+    // (nor one its output's reader only counted or weighed)
+    if (c.stages.slice(1).some((s) => { const [prog, args] = headOf(s); return COUNTS.has(prog) || (SEARCHES.has(prog) && args.some((a) => /^(?:-[A-Za-z]*[cq][A-Za-z]*|--count|--quiet)$/.test(a))); })) return [];
+    const some = SHOW_PART.has(c.prog) || c.stages.length > 1 || c.args.some((a) => /^-(?:totalcount|tail|head|first|last)\b/i.test(a));
+    return c.paths.map((path) => ({ path, part: some }));
+  });
+}
+/** A line's commands but its folder changes, each with its program, arguments and pipeline, and its arguments as paths
+ * against where the line stands by then. */
+function commandsIn(cmd: string, cwd: string | null): { prog: string; args: string[]; stages: string[][]; paths: string[] }[] {
+  const out: { prog: string; args: string[]; stages: string[][]; paths: string[] }[] = [], dirs: (string | null)[] = [];
   let cur = cwd;
   for (const stages of parseShell(cmd)) {
     const [prog, args] = headOf(stages[0]);
@@ -550,19 +582,15 @@ export function lookedPaths(cmd: string, cwd: string | null): string[] {
       if (target) {
         if (prog === "pushd" || prog === "push-location") dirs.push(cur);
         cur = joinDir(cur, target, cur?.startsWith("/") ? "/" : "\\");
-      }
+      } else cur = null;      // (home, or back where it was: not known here, so a plain name after it names no file)
       continue;
     }
-    if (!LOOKERS.has(prog)) continue;
     // (a file looked for on disk, so joined as the folder's own system joins: a POSIX folder with `/`, since `/tmp/x` and a
     // backslash name no file on Linux or macOS. The commit directories keep fleet.py's backslash, `gitSubIn`, which only
     // names a directory, so the two count the same)
-    const sep = cur?.startsWith("/") ? "/" : "\\";
-    for (const a of args) {
-      if (a.startsWith("-") || a.startsWith("$") || /[*?\n]/.test(a)) continue;
-      const p = joinDir(cur, a, sep);
-      if (p) out.push(p);
-    }
+    const sep = cur?.startsWith("/") ? "/" : "\\", at = cur;
+    const paths = args.filter((a) => !a.startsWith("-") && !a.startsWith("$") && !/[*?\n]/.test(a)).flatMap((a) => joinDir(at, a, sep) || []);
+    out.push({ prog, args, stages, paths });
   }
   return out;
 }

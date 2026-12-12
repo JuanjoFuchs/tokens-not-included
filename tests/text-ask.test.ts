@@ -61,7 +61,7 @@ describe("where a text is shown", () => {
     expect(colony.match(/textPlate\.style\.display = "block"/g)).toHaveLength(1);
   });
   it("an answer that comes back after a later ask's is not taken", () => {
-    expect(colony).toContain("if (textFor === lane && sent > textTaken) { textTaken = sent; textGot = got?.text ?? null; }");
+    expect(colony).toContain("if (textFor === lane && sent > textTaken) { textTaken = sent; textGot = got?.text ?? null; wake(); }");
     expect(colony.match(/textGot = /g)).toHaveLength(3);
   });
 });

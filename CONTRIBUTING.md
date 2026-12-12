@@ -22,7 +22,7 @@ python -m pip install -r requirements-dev.txt
 git config core.hooksPath .githooks
 ```
 
-The hooks run what CI runs, before anything leaves your machine: **pre-commit** runs `npm run check` (the fast tier, the Python tier and the typecheck) and the public scan of every staged file; **commit-msg** scans the message; **pre-push** scans every commit the push sends again, its message and the files it changed. CI runs the same scan on every push and pull request, over each commit, the pull request's title and body, and the whole tree, then the fast tier and the typecheck on Windows, macOS and Linux.
+The hooks run what CI runs, before anything leaves your machine: **pre-commit** runs `npm run check` (the fast tier, the Python tier and the typecheck) and the public scan of every staged file; **commit-msg** scans the message; **pre-push** scans every commit the push sends again, its message and the files it changed. CI runs the same scan on every push and pull request, over each commit, the pull request's title and body, and the whole tree, then the fast tier and the typecheck on Windows and Linux.
 
 ## What the public scan refuses, and why
 
@@ -56,12 +56,12 @@ If `git config tni.extraCheck` (or the `TNI_EXTRA_CHECK` environment variable) n
 
 ## A good bug report
 
-- **What you ran:** the command (`npx tokens-not-included`, or `npm start` in a clone), and which version: the server's first line names it (`tni: start ..., version 0.1.0`), and in a clone add its commit (`git rev-parse --short HEAD`).
-- **Where:** your system (Windows, macOS or Linux, and its version) and `node --version`.
+- **What you ran:** the command (`npx tokens-not-included`, or `npm start` in a clone), and which version: the server's first line names it (`tni: start ..., version 0.2.0`), and in a clone add its commit (`git rev-parse --short HEAD`).
+- **Where:** your system (Windows or Linux, and its version) and `node --version`.
 - **What you saw, and what you expected.** For something the page draws wrong, a screenshot helps most; for something that doesn't start, the server's output and the end of `~/.agent-state/tni-agents.log`.
 - **Whether it happens again** the same way, and since when (a version that worked, if you know one).
 
-**Keep your own things out of it.** TNI shows the names of your repositories and files and the commands your agents run. Before you post a screenshot or a log, take out anything you wouldn't publish. Never attach your Claude Code session logs (`~/.claude*`): they hold your prompts and your agents' replies. If a bug only shows on one of your sessions, describe its shape (what the agent was doing, which tools it used) instead.
+**Keep your own things out of it.** TNI shows the names of your repositories and files and the commands your agents run. Before you post a screenshot or a log, take out anything you wouldn't publish. Never attach your Claude Code or Codex session logs (`~/.claude*`, `~/.codex*`): they hold your prompts and your agents' replies. If a bug only shows on one of your sessions, describe its shape (what the agent was doing, which tools it used) instead.
 
 ## A good idea
 

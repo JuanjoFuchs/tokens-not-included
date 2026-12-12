@@ -9,7 +9,7 @@ import { transform } from "../src/server/world";
 import { layoutRow, plateH } from "../src/web/layout";
 import { parseWorld, worldModel, type World } from "../src/web/world";
 
-const NOW = 1793740000;
+const NOW = 1584774000;
 const iso = (t: number) => new Date(t * 1000).toISOString();
 const said = (t: number, model: string, input: number, read: number, created: number) => JSON.stringify({
   type: "assistant", timestamp: iso(t),

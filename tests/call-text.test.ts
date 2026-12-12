@@ -10,7 +10,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { CALLS_AGE_S, callText, FILE_CALLS, fileCalls, FIRST_TAIL_BYTES, namesOf, reaches, TAIL_BYTES, tailSizes, TEXT_LINES, textOf } from "../src/server/text";
 
 const rec = (o: object) => JSON.stringify(o) + "\n";
-const call = (id: string, name: string, input: object, t = "2026-01-05T10:00:00.000Z") =>
+const call = (id: string, name: string, input: object, t = "2020-03-21T07:00:00.000Z") =>
   rec({ type: "assistant", timestamp: t, message: { role: "assistant", content: [{ type: "tool_use", id, name, input }] } });
 const result = (id: string, content: unknown) => rec({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content }] } });
 const lines = (n: number, word = "line") => Array.from({ length: n }, (_, i) => `${word} ${i + 1}`).join("\n");

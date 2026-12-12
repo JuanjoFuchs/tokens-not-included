@@ -547,6 +547,8 @@ export function floorOrder(prev: readonly string[], names: readonly string[]): s
 export const POSE_FALLBACK: Record<string, string> = { listen: "fix", speak: "fix", post: "rummage", draw: "fix", photograph: "fix", aim: "lever",
   read: "rummage", crank: "lever", talk: "walk", nod: "walk", radio_listen: "walk", radio_talk: "walk", think: "walk", vread: "rummage",
   vwrite: "fix", stand: "walk" };
+/** The poses that move a figure from place to place: drawn from the move atlas, and from the still atlas only as a walk. */
+export const MOVE_POSES: ReadonlySet<string> = new Set(["walk", "climb", "run"]);
 /** The poses a worker without its own art stands still for, rather than walk on the spot (see `stillRow`). */
 export const STAND_IN = new Set(Object.keys(POSE_FALLBACK).filter((p) => POSE_FALLBACK[p] === "walk"));
 
@@ -560,14 +562,47 @@ export function orNullAfter<T>(p: Promise<T>, ms: number): Promise<T | null> {
 
 /** A generic look's talk sheet (talk-<look>.webp, JJ "Yes, go."): its rows, side on, in order. */
 export const GENERIC_TALK_ROWS = ["talk", "nod", "still"] as const;
-/** The rows of the generic looks' talk sheets: colony.json's `talk_rows` (`think`, `read` and `listen` after the three,
- * each once its art is built for every look: tests/generic-think.test.ts, tests/generic-rows.test.ts), else the first
+/** The rows of the generic looks' talk sheets: colony.json's `talk_rows` (`think`, `read`, `listen` and `write` after the
+ * three, each once its art is built for every look: tests/generic-think.test.ts, tests/generic-rows.test.ts,
+ * tests/generic-write.test.ts), else the first
  * three (GENERIC_TALK_ROWS). */
 export const talkRowsOf = (meta: { talk_rows?: readonly string[] }): readonly string[] => meta.talk_rows ?? GENERIC_TALK_ROWS;
 /** THE POSES A GENERIC LOOK'S OWN SHEET ROW TAKES OVER, once its sheet has that row (JJ: "others that don't work well"): a
  *  file read draws the read row, not rummage, which reads as searching; listening and speaking to the user draw the listen
- *  row, facing out, not fix, a bench job with its back turned. Without the row, the still atlas's fallback as before. */
-export const GENERIC_OWN_ROW: Readonly<Record<string, string>> = { read: "read", vread: "read", listen: "listen", speak: "listen" };
+ *  row, facing out, not fix, a bench job with its back turned; a file write draws the write row, a pad and a pencil, not
+ *  fix, a wrench swung at the file's station (the owner: "hammering at a bookshelf"). Each Command Bridge station's pose
+ *  (a brief, the spotlight, the canvas, a shot, the reload wheel) draws its own row, not the box, lever or wrench it
+ *  borrowed, and on its radio to the user it talks and listens holding the radio, not empty-handed. Without the row, the
+ *  still atlas's fallback (or the talk and nod rows, for the radio) as before. */
+export const GENERIC_OWN_ROW: Readonly<Record<string, string>> = { read: "read", vread: "read", listen: "listen", speak: "listen", vwrite: "write",
+  post: "post", aim: "aim", draw: "draw", photograph: "photograph", crank: "crank", radio_talk: "radio_talk", radio_listen: "radio_listen" };
+/** The pose a file read or write is drawn in. A character without its own read or write row (`have`, colony.json's
+ *  act_have) reads and writes on its station rows, read and draw. A generic worker (`own` false) keeps the file pose, so
+ *  its look's sheet can draw it on its own row (`GENERIC_OWN_ROW`); without that row the still atlas's fallback takes it
+ *  (`POSE_FALLBACK`), as before. */
+export function filePose(pose: string, have: readonly string[], own: boolean): string {
+  if (!own || have.includes(pose)) return pose;
+  return pose === "vread" ? "read" : pose === "vwrite" ? "draw" : pose;
+}
+/** The pose a worker on its radio to the user is drawn in. A LEAD WITHOUT ITS RADIO ROWS still reads as talking to the
+ *  user: a character (`own`) whose acts atlas (`have`) has a talk row but not the radio row takes its talk row while it
+ *  speaks and its nod while it listens. A generic worker keeps the radio pose, so its look's talk sheet can draw it on
+ *  its own radio row (`GENERIC_OWN_ROW`), or talk and nod without one (`genericTalkRow`). */
+export function radioPose(pose: string, have: readonly string[], own: boolean): string {
+  if (!own || !/^radio_/.test(pose) || have.includes(pose) || !have.includes("talk")) return pose;
+  return pose === "radio_talk" ? "talk" : "nod";
+}
+/** The acts rows a worker drawn as `art` has (colony.json act_have); a figure with no entry of its own, every generic
+ *  look among them, gets the first ten act rows, the ones every character's acts atlas carries. */
+export function actsHave(art: string, meta: { act_have?: Record<string, readonly string[]>; act_rows?: readonly string[] }): readonly string[] {
+  return (meta.act_have || {})[art] || (meta.act_rows || []).slice(0, 10);
+}
+/** THE POSE THE PAGE DRAWS for the pose the world queued, in the page's order: the radio first (`radioPose`), then a file
+ *  read or write (`filePose`); the talk sheet or an atlas is asked for the result. One function, so the order is held by a
+ *  test of what it returns, not by reading the page. */
+export function drawnPose(pose: string, have: readonly string[], own: boolean): string {
+  return filePose(radioPose(pose, have, own), have, own);
+}
 /**
  * The talk-sheet row a generic worker draws for `pose`, or null for the still atlas. A pose its sheet has its own row for
  * (`GENERIC_OWN_ROW`) draws it. It talks and nods; on its radio to the user
@@ -619,7 +654,9 @@ export function talkCell(pose: string, has: boolean, rows: readonly string[], t:
  * meeting stand from it, its back turned to the one it met.
  */
 export function stillRow(pose: string, has: (row: string) => boolean, standIn: boolean): { row: string; still: boolean } {
-  const p1 = has(pose) ? pose : POSE_FALLBACK[pose] ?? "fix";
+  // (a move this atlas has no row for is drawn as a move, its walk row, never the default work row: a climb drawn from the
+  // still atlas swung the fix row's wrench on the ladder, JJ: "climbing the stairs while hammering")
+  const p1 = has(pose) ? pose : MOVE_POSES.has(pose) ? "walk" : POSE_FALLBACK[pose] ?? "fix";
   return { row: p1 === "climb" || p1 === "stand" ? "walk" : p1, still: pose === "stand" || standIn };
 }
 

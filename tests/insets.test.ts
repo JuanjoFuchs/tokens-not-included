@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BADGE_OUT, BAR_GAP, barPlace, CARD_GAP, CARD_MARGIN, cardPlace, clearArea, fitRect, followY, MOVED_PX, MOVED_ZOOM, nextFit, NO_INSETS, PANEL_GAP, panelPlace, parseInsets, restoredCamera, viewCentre, viewMoved, type Insets } from "../src/web/insets";
+import { BADGE_OUT, BAR_GAP, barPlace, CARD_GAP, CARD_MARGIN, cardPlace, clearArea, fitRect, followPlace, followY, MOVED_PX, MOVED_ZOOM, nextFit, NO_INSETS, PANEL_GAP, panelPlace, parseInsets, restoredCamera, viewCentre, viewMoved, type Insets } from "../src/web/insets";
 
 type Case = { name: string; width: number; height: number; message: Record<string, unknown> };
 const CASES: Case[] = JSON.parse(readFileSync(join(__dirname, "..", "web", "fixtures", "insets", "cb-insets.json"), "utf8"));
@@ -86,6 +86,9 @@ describe("the overlay icon panel: top right, inside the glass, the floors under 
   const PANEL = 62;   // (44 px icons, 8 px padding above and below, a 1 px border: web/index.html)
   it("PANEL_GAP inside the top and right glass; with none, the mock's 12, 12", () => {
     expect(panelPlace(NO_INSETS)).toEqual({ top: 12, right: 12 });
+    // (the follow-who-is-working button, its mirror at the top left: the same gap inside the top and left glass)
+    expect(followPlace(NO_INSETS)).toEqual({ top: 12, left: 12 });
+    expect(followPlace({ top: 40, left: 226, right: 277, bottom: 0 })).toEqual({ top: 40 + PANEL_GAP, left: 226 + PANEL_GAP });
     expect(panelPlace({ top: 40, left: 226, right: 277, bottom: 0 })).toEqual({ top: 40 + PANEL_GAP, right: 277 + PANEL_GAP });
   });
   for (const c of CASES) it(`${c.name}: the floors start below the panel and its badges, and clear of the bar`, () => {
@@ -182,7 +185,8 @@ describe("the page applies them", () => {
   const main = readFileSync(join(__dirname, "..", "src", "web", "main.ts"), "utf8");
   const html = readFileSync(join(__dirname, "..", "web", "index.html"), "utf8");
   it("the follow camera's height comes from followY, against the building's top and the glass over the frame's top", () => {
-    expect(colony).toContain("view.cy += (followY(fo.y + CH * 0.45, bounds.y1, view.k, CWpx, CHpx, insets.top) - view.cy) * e;");
+    expect(colony).toContain("gy = followY(fo.y + CH * 0.45, bounds.y1, view.k, CWpx, CHpx, insets.top) - view.cy;");
+    expect(colony).toContain("view.cx += gx * e; view.cy += gy * e;");
   });
   it("the fit: its scale from the clear rectangle, its centre from viewCentre", () => {
     expect(colony).toContain("const clear = () => fitRect(fullFit, CWpx, CHpx, insets, barH, panelH);");
@@ -209,6 +213,9 @@ describe("the page applies them", () => {
     expect(main).toContain("Object.assign(bar.style, { left: `${r.left}px`, bottom: `${r.bottom}px`, maxWidth: `${r.maxWidth}px` });");
     expect(main).toContain("view?.setBar(bar.getBoundingClientRect().height);");
     expect(main).toMatch(/roster\.update\(m\);\r?\n\s*placeBar\(\);/);
+    // (and the follow-who-is-working button with it, at the top left from followPlace, whenever the glass moves)
+    expect(main).toContain("const f = followPlace(glass);");
+    expect(main).toContain("if (follow) Object.assign(follow.style, { top: `${f.top}px`, left: `${f.left}px` });");
   });
   it("the icon panel: placed from panelPlace and measured for the fit, whenever the glass or the frame moves", () => {
     expect(colony).toContain('strip.id = "overlays";');

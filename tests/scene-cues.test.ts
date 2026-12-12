@@ -76,13 +76,13 @@ describe("a pinned card takes the side clear of the floor's furniture (the heat 
 
 describe("a card's last hour comes from the scene drawn", () => {
   it("live, the url as it was", () => {
-    expect(cardUrl("./power?station=a", "", 1_796_000_123)).toBe("./power?station=a");
-    expect(cardUrl("./heat?agent=vega", "?agents=demo", 1_796_000_123)).toBe("./heat?agent=vega");
+    expect(cardUrl("./power?station=a", "", 1_584_774_123)).toBe("./power?station=a");
+    expect(cardUrl("./heat?agent=vega", "?agents=demo", 1_584_774_123)).toBe("./heat?agent=vega");
   });
 
   it("in a contract scene, that scene at the world's time, rounded down to 10 s so a held card asks again only as it moves", () => {
-    expect(cardUrl("./heat?agent=sirius", "?contract=overlay-heat&follow=sirius@6", 1_796_000_017.5))
-      .toBe("./heat?agent=sirius&contract=overlay-heat&t=1796000010");
+    expect(cardUrl("./heat?agent=sirius", "?contract=overlay-heat&follow=sirius@6", 1_584_774_007.5))
+      .toBe("./heat?agent=sirius&contract=overlay-heat&t=1584774000");
     expect(cardUrl("./power?station=a", "?contract=overlay-power", null)).toBe("./power?station=a");
   });
 });

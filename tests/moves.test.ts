@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentRecord, AgentState, Doing } from "../src/server/agents";
 import { newWorldMemory, step, transform, withVoice, type Served, type World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: T - 100, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const edit = (file: string, t: number, open = false): Doing => ({ tool: "Edit", target: `D:/work/shop/${file}`, repo: "shop", note: null, command: null, sub: null, op: "write", t, open });
 const station = (w: World, lane = "worker-a") => { const at = w.agents.find((a) => a.lane === lane)!.at; return typeof at === "object" && "station" in at ? at.station : at; };

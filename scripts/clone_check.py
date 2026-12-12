@@ -128,7 +128,7 @@ def stop_run(server: subprocess.Popen | None, clone: Path) -> list[int]:
     not a zombie that still lists."""
     if not server:
         return stop_clone_processes(clone)
-    gone = stop_tree(server.pid) + stop_group(server.pid)
+    gone = stop_tree(server.pid) + stop_group(server)
     try:
         server.wait(timeout=10)
     except subprocess.TimeoutExpired:
@@ -136,19 +136,51 @@ def stop_run(server: subprocess.Popen | None, clone: Path) -> list[int]:
     return gone + stop_clone_processes(clone)
 
 
-def stop_group(leader: int) -> list[int]:
-    """Off Windows, the process group `leader` leads, every member of it killed. Only a group the server leads: the run
-    starts it in a session of its own, and a server in the caller's group (a test's) is never the leader, so a stop
-    can't take down whoever ran the check."""
-    if os.name == "nt":
+def group_members(group: int) -> set[int]:
+    """Off Windows, the pids now in process group `group`, zombies left out (they run nothing)."""
+    rows = subprocess.run(["ps", "-eo", "pid=,pgid=,stat="], capture_output=True, text=True).stdout.split("\n")
+    return {int(r[0]) for r in (x.split() for x in rows if x.strip()) if len(r) >= 3 and int(r[1]) == group and not r[2].startswith("Z")}
+
+
+def group_is_ours(leader: int, reaped: bool, members: set[int]) -> bool:
+    """Whether group `leader` is still the one the run started (its server, in a session of its own, so the group's id is
+    the server's pid by construction), and so safe to kill. Not yet reaped, the server's pid is held by it, alive or a
+    zombie, so no other process can have it: ours. Reaped (it crashed mid-run and was waited on), its pid is free again:
+    the group is ours only while members are left (a pid can't be handed out while a group of that id has members) and
+    none of them is a new process under that pid; with none left there is nothing to stop."""
+    if not reaped:
+        return True
+    return bool(members) and leader not in members
+
+
+def stop_group(server: subprocess.Popen) -> list[int]:
+    """Off Windows, the process group of a server the run started in a session of its own, every member killed: npm's
+    shell and node share it, and an orphan in it is out of reach of a tree walk. Decided by how the run started it, never
+    by asking the server, so a server that died before the stop still has its group stopped. A server in the caller's
+    group (a test's, started without a session of its own) is never stopped by group, so a stop can't take down whoever
+    ran the check."""
+    if os.name == "nt" or server.pid not in OWN_SESSION:
+        return []
+    reaped = server.returncode is not None
+    if not group_is_ours(server.pid, reaped, group_members(server.pid) if reaped else set()):
         return []
     try:
-        if os.getpgid(leader) != leader:
-            return []
-        os.killpg(leader, 9)
-        return [leader]
-    except OSError:   # (the leader is gone: its group went with the tree)
+        os.killpg(server.pid, 9)
+        return [server.pid]
+    except OSError:   # (no member left: the group went with the tree)
         return []
+
+
+# (the servers this run started in a session of their own: their group id is their pid, start_server)
+OWN_SESSION: set[int] = set()
+
+
+def start_server(args: list[str], **kw) -> subprocess.Popen:
+    """The server, off Windows in a session of its own, so the stop takes its whole group, and only it."""
+    server = subprocess.Popen(args, start_new_session=os.name != "nt", **kw)
+    if os.name != "nt":
+        OWN_SESSION.add(server.pid)
+    return server
 
 
 def git_dir(git: Path) -> Path:
@@ -474,10 +506,8 @@ def main() -> int:
         senv = {**env, "TNI_AGENTS_PORT": str(agents_port), "TNI_SOURCE": a.source}
         log = (base / "server.log").open("w", encoding="utf-8")
         url = f"http://127.0.0.1:{port}"
-        server = subprocess.Popen(tool(["npm", "start", "--", "--port", str(port), *(["--demo"] if a.demo else [])], senv), cwd=clone, env=senv,
-                                  stdout=log, stderr=subprocess.STDOUT, creationflags=BELOW,
-                                  # (off Windows, a session of its own: the stop takes its whole group, and only it)
-                                  start_new_session=os.name != "nt")
+        server = start_server(tool(["npm", "start", "--", "--port", str(port), *(["--demo"] if a.demo else [])], senv), cwd=clone, env=senv,
+                              stdout=log, stderr=subprocess.STDOUT, creationflags=BELOW)
         t0, found = time.monotonic(), None
         while time.monotonic() - t0 < a.wait and found is None:
             code, body = get(f"{url}/world")

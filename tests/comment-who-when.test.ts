@@ -6,7 +6,7 @@
 // character is an agent wherever it appears. A fixture's recorded time with no name stays. scripts/strip_quote_dates.py
 // takes the dates and times off the owner's quotes where it can read them with certainty.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -130,10 +130,31 @@ const BINARY = /\.(?:webp|png|gif|jpe?g|woff2?|ico)$/i;
 function shipped(): string[] {
   const tracked = spawnSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\0").filter(Boolean);
   const list = join(ROOT, "release", "exclude.txt");
-  const globs = existsSync(list) ? readFileSync(list, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"))
+  return shippedOf(tracked, existsSync(list) ? readFileSync(list, "utf8") : null);
+}
+
+/** Which of `tracked` ship, given the exclude list's text (null: none, a public clone). A CLOUD RUN'S `results/` NEVER
+ *  SHIPS: its handback stages the run's outputs there, and their test names and logs read as prose about the owner, so
+ *  a results commit was refused by this check over an e2e test's own name. */
+export function shippedOf(tracked: string[], exclude: string | null): string[] {
+  const globs = exclude ? exclude.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"))
     .map((l) => new RegExp(`^${l.split("\t")[0].replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`)) : [];
   const placed = (f: string) => f === "release/AGENTS.md" || f.startsWith("release/.github/") || f.startsWith("release/.githooks/");
-  return tracked.filter((f) => !globs.some((g) => g.test(f)) && (!f.startsWith("release/") || placed(f)));
+  return tracked.filter((f) => !f.startsWith("results/") && !globs.some((g) => g.test(f)) && (!f.startsWith("release/") || placed(f)));
+}
+
+/** Every JSON fixture under `root`'s tests/fixtures that ships: through git where `root` is a checkout, else by walking
+ *  the folder, so a copy with no .git (a public clone's archive, a tarball) reads the fixtures' notes as the private repo
+ *  does. */
+export function fixtureJsons(root: string): string[] {
+  if (existsSync(join(root, ".git"))) {
+    const tracked = spawnSync("git", ["ls-files", "-z", "--", "tests/fixtures"], { cwd: root, encoding: "utf8" }).stdout.split("\0").filter(Boolean);
+    const list = join(root, "release", "exclude.txt");
+    return shippedOf(tracked, existsSync(list) ? readFileSync(list, "utf8") : null).filter((f) => f.endsWith(".json"));
+  }
+  const walk = (rel: string): string[] => readdirSync(join(root, rel), { withFileTypes: true })
+    .flatMap((d) => (d.isDirectory() ? walk(`${rel}/${d.name}`) : d.name.endsWith(".json") ? [`${rel}/${d.name}`] : []));
+  return existsSync(join(root, "tests", "fixtures")) ? walk("tests/fixtures").sort() : [];
 }
 
 /** The page's HTML files, their script and style comments read as a source file's. */
@@ -295,7 +316,8 @@ describe("a comment names no one who acted, and quotes the owner with no date or
 
   // (every other text file that ships is read whole, data included: a dated note in an asset's JSON or a config's comment
   // publishes the development schedule as surely as a code comment does. The recorded logs in tests/fixtures are left out:
-  // their times are recorded moments, shifted, as a fixture's time with no name may be)
+  // their times are recorded moments, shifted, as a fixture's time with no name may be. It needs git to know what ships,
+  // so without .git it skips: the public repository's CI runs it in a checkout with .git, and that is where it holds)
   it.skipIf(!existsSync(join(ROOT, ".git")))("holds for every line of every other text file the repository ships", () => {
     const read = new Set([...files("src"), ...files("tests"), ...files("scripts"), ...pages(), ...docs()]);
     // (in JSON a quote is a string, never the owner's words: every value is read as written, its quotes left in)
@@ -307,14 +329,31 @@ describe("a comment names no one who acted, and quotes the owner with no date or
     expect(hits).toEqual([]);
   });
 
+  it("lists the JSON fixtures in a copy with no .git by walking tests/fixtures, so the fixture prose is read there too", () => {
+    const root = mkdtempSync(join(tmpdir(), "tni-fixtures-"));
+    try {
+      for (const [f, text] of [["tests/fixtures/a/b.json", "{}"], ["tests/fixtures/c.json", "{}"], ["tests/fixtures/d.jsonl", ""], ["src/e.json", "{}"]]) {
+        mkdirSync(join(root, f, ".."), { recursive: true });
+        writeFileSync(join(root, f), text);
+      }
+      expect(fixtureJsons(root)).toEqual(["tests/fixtures/a/b.json", "tests/fixtures/c.json"]);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  it("leaves a cloud run's results/ out of what ships, staged or not, in the private tree and a public clone alike", () => {
+    const tracked = ["results/e2e.out", "results/summary.md", "src/a.ts", "release/AGENTS.md", "release/exclude.txt", "scripts/x.py"];
+    expect(shippedOf(tracked, "scripts/x.py\tprivate tool\n")).toEqual(["src/a.ts", "release/AGENTS.md"]);
+    expect(shippedOf(tracked, null)).toEqual(["src/a.ts", "release/AGENTS.md", "scripts/x.py"]);
+  });
+
   // (the recorded fixtures' own prose is read too: a JSON fixture's note on what it is or how it was measured is written by
   // whoever made it, and dated it once; their data, recorded and shifted, stays unread)
-  it.skipIf(!existsSync(join(ROOT, ".git")))("holds for the prose of every JSON fixture in tests/fixtures: its about, note, measured, description and why", () => {
+  it("holds for the prose of every JSON fixture in tests/fixtures: its about, note, measured, description and why", () => {
     const PROSE = new Set(["about", "note", "notes", "measured", "description", "why"]);
     const prose = (v: unknown, at: string): [string, string][] => Array.isArray(v) ? v.flatMap((x, i) => prose(x, `${at}[${i}]`))
       : v && typeof v === "object" ? Object.entries(v as Record<string, unknown>).flatMap(([k, x]) =>
           PROSE.has(k) && typeof x === "string" ? [[`${at}.${k}`, x] as [string, string]] : prose(x, `${at}.${k}`)) : [];
-    const json = shipped().filter((f) => f.startsWith("tests/fixtures/") && f.endsWith(".json"));
+    const json = fixtureJsons(ROOT);
     expect(json.length).toBeGreaterThan(10);
     const hits = json.flatMap((f) => prose(JSON.parse(readFileSync(join(ROOT, f), "utf8")), "")
       .flatMap(([at, text]) => { const why = who(text, text); return why ? [`${f} ${at} ${why}`] : []; }));

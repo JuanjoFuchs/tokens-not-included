@@ -51,8 +51,8 @@ describe("the page's stage marks", () => {
     // (boot-parallel: mount no longer waits behind the first world, so the first poll is awaited after it, before the mark)
     expect(main).toMatch(/view = await mount\([^\n]*\r?\nawait firstPoll;\r?\n[^\n]*\r?\nmark\("mounted"\);/);
     expect(main).toContain('void view.ready.then(() => { mark("floors"); })');
-    expect(colony).toContain('.then((bm) => { sheetSpan("decode", url, t1, performance.now()); mark("sheet"); return bm; });');
-    expect(colony).toContain('.then((cv) => { sheetSpan("clean", url, t1, performance.now()); mark("sheet"); return cv; })');
+    expect(colony).toContain('.then((bm) => { sheetSpan("decode", url, t1, performance.now()); mark("sheet"); return landed(bm); });');
+    expect(colony).toContain('.then((cv) => { sheetSpan("clean", url, t1, performance.now()); mark("sheet"); return landed(cv); })');
     // (the first agent whose art is ready: every agent is placed for its seat, `all`, and only those drawable are `placed`)
     expect(colony).toMatch(/const placed = all\.filter\(\(\[w\]\) => book\.drawable\(w\)\);\r?\n\s*if \(placed\.length\) mark\("agent"\);/);
     // (rest: when every floor sheet is in, on the same promise the first agent's placing waits behind)

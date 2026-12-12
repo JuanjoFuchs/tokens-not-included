@@ -9,7 +9,7 @@ import type { Draft, GenericEvent } from "../src/server/contract";
 import { Fold } from "../src/server/fold";
 import { Gatherer } from "../src/server/gatherer";
 
-const H = 3600, T = 1793740000;
+const H = 3600, T = 1580591200;
 const base = (t: number, agent: string, parent: string | null = null) => ({ t, agent, name: agent, parent });
 const call = (t: number, agent: string, id: string, x: Partial<Draft>): Draft => ({ ...base(t, agent), kind: "call", call: id, msg: "m".repeat(2000), ...x } as Draft);
 const result = (t: number, agent: string, id: string, chars: number): Draft => ({ ...base(t, agent), kind: "result", call: id, chars, duration_s: 1, outcome: "ok" } as Draft);
@@ -44,7 +44,7 @@ describe("the fold keeps each call and result as only what its totals read", () 
 
 describe("the gatherer numbers the fold's entities as it appends their events", () => {
   it("every agent with an event in the stream stays in the snapshot, its totals' window long past (the fixture's logs, days old)", async () => {
-    const fix = join(__dirname, "fixtures", "agent-logs"), end = Date.parse("2026-11-05T00:00:00Z") / 1000;
+    const fix = join(__dirname, "fixtures", "agent-logs"), end = Date.parse("2020-03-15T00:00:00Z") / 1000;
     const g = new Gatherer({ configDirs: [fix], stateDir: mkdtempSync(join(tmpdir(), "tni-forget-")), since: 0, windowS: 60, clock: () => new Date(end * 1000) });
     const evs = await g.step(end);
     const inStream = [...new Set(evs.map((e) => e.agent).filter(Boolean))].sort();

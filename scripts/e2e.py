@@ -98,9 +98,14 @@ rigel.tool("Bash", command="git status --short --secret-flag-hunter2")
 draco.tool("Read", file_path=str(vault / "Idea.md"))
 # A SESSION NOBODY NAMED, as every session of a stranger's fleet is: the world names it for its folder and gives it a cast
 # character to be drawn as, its face (src/server/faces.ts). It runs the command rigel runs, so it adds no floor and no station
-CAST_NAMES = {"vega", "rigel", "draco", "lyra"}
+CAST_NAMES = {"vega", "rigel", "draco", "lyra", "mira"}
 stranger = Log("stranger", code, named=False)
 stranger.tool("Bash", command="git status")
+# A SESSION THAT HAS EXITED, so the bar's sleepers counter is judged holding one: it read the vault's concept note (no floor
+# or station of its own) and its harness wrote its exit record going down, so it sleeps
+mira = Log("mira", vault)
+mira.tool("Read", file_path=str(vault / "Idea.md"))
+mira.say({"type": "cost-state"})
 os.utime(projects, None)
 logged_t = time.time()     # (the trio's calls are in their logs from here, each open: no result follows)
 
@@ -339,6 +344,27 @@ try:
         time.sleep(0.5)
     check(bool(faced) and faced.get("face") in characters - CAST_NAMES,
           "server: /world gives a session nobody named a cast character as its face, one no agent up is", faced and (faced["lane"], faced.get("face")))
+
+    # (the agent bar's status: /world says working exactly for the agents whose record works or delegates; a copy never.
+    # Read from one document: /agents and /world asked until both carry the same `t`)
+    pair = None
+    for _ in range(40):
+        try:
+            ad = json.load(urllib.request.urlopen(URL + "agents", timeout=10))
+            wd = json.load(urllib.request.urlopen(URL + "world?peek=1", timeout=10))
+            if ad.get("t") == wd.get("t"):
+                pair = (ad, wd)
+                break
+        except (OSError, ValueError, http.client.HTTPException):
+            pass
+        time.sleep(0.25)
+    if pair:
+        rec = {a["lane"]: a["activity"] for a in pair[0]["agents"]}
+        wrong = [(a["lane"], a.get("working"), rec.get(a["lane"])) for a in pair[1]["agents"]
+                 if a.get("working") is not (not a.get("copy") and rec.get(a["lane"]) in ("working", "delegating"))]
+        check(not wrong, "server: /world's working is true exactly for the agents whose record works or delegates", wrong)
+    else:
+        check(False, "server: /agents and /world at the same moment, for the working check", "never the same t in 10 s")
 
     with sync_playwright() as p:
         b = launch_browser(p)
@@ -751,6 +777,113 @@ try:
         check(pg.evaluate("() => window.__tni.snapshot().view.k") > vp["k"], "page: the wheel zooms")
         pg.evaluate("() => window.__tni.fit()")
         check(before == pg.evaluate("() => window.__tni.snapshot().order"), "page: floors keep their places")
+
+        # THE AGENT BAR (agent-bar.ts): each face's mark is the world's word, green at work, the hand up, grey between
+        # tasks; its ring is filled from the context window; and the follow-who-is-working button, off at load, follows
+        # only an agent the world says is at work, and lets go when pressed again
+        # (the faces of agents up are in the bar, a sleeper's behind the bar's counter in #sleepers: read both)
+        def bar():
+            return pg.evaluate("""() => [...document.querySelectorAll(':is(#roster, #sleepers) button[data-mark]')].map((b) =>
+                [b.getAttribute('aria-label').replace(/^Follow /, ''), b.dataset.mark, getComputedStyle(b).backgroundImage])""")
+        # ONE AT WORK AND ONE AT REST, BY THIS CHECK'S OWN CALL: these logs' calls carry no id, so none is ever open and an
+        # agent is at work for 20 s from its last (fold.ts WORK_RECENT_S). The last was vega's as the meeting ended, its end
+        # (a wait of up to 45 s), the voice and a reload ago, so on a slower machine the bar was read with nobody at work. A
+        # fresh call of vega's, where she stands; lyra, one call at the run's start, has long been between tasks
+        vega.tool("Edit", file_path=str(code / "tests" / "test_pay.py"), new_string="v")
+        end = time.time() + 15
+        while time.time() < end and not {"work", "rest"} <= {mark for _, mark, _ in bar()}:
+            time.sleep(0.2)
+        wd = json.load(urllib.request.urlopen(URL + "world?peek=1", timeout=10))
+        by = {a["lane"]: a for a in wd["agents"] if not a.get("copy")}
+        marks = {lane: mark for lane, mark, _ in bar()}
+        want = {lane: ("none" if isinstance(a["at"], dict) and "bed" in a["at"] else "hand" if a["waiting"] else "work" if a["working"] else "rest")
+                for lane, a in by.items()}
+        # (a poll can land between the two reads: a lane whose mark differs is read again once, a second later)
+        off = [l for l in want if marks.get(l) != want[l]]
+        if off:
+            time.sleep(1.2)
+            wd = json.load(urllib.request.urlopen(URL + "world?peek=1", timeout=10))
+            by = {a["lane"]: a for a in wd["agents"] if not a.get("copy")}
+            marks = {lane: mark for lane, mark, _ in bar()}
+            off = [(l, marks.get(l), by[l].get("working"), by[l]["waiting"]) for l in off if l in by and marks.get(l) != (
+                "none" if isinstance(by[l]["at"], dict) and "bed" in by[l]["at"] else "hand" if by[l]["waiting"] else "work" if by[l]["working"] else "rest")]
+        check(not off, "page: each face in the bar is marked as the world says: at work, hand up, or between tasks", off)
+        check(all("conic-gradient" in ring for _, _, ring in bar()), "page: each face's ring is drawn from its context window", bar()[:2])
+        # (an agent that is up keeps its face whole, at work or between tasks; only its dot tells the two apart, the dot
+        # between tasks a hollow grey ring)
+        dims = pg.evaluate("""() => [...document.querySelectorAll(':is(#roster, #sleepers) button[data-mark]')].map((b) =>
+            [b.dataset.mark, getComputedStyle(b).opacity,
+             getComputedStyle(b, '::after').backgroundColor + ' / ' + getComputedStyle(b, '::after').borderTopColor])""")
+        check(all(o == "1" for m, o, _ in dims if m in ("work", "rest", "hand"))
+              and all(dot == "rgb(22, 38, 31) / rgb(138, 154, 144)" for m, _, dot in dims if m == "rest")
+              and all(dot.startswith("rgb(94, 224, 138) / ") for m, _, dot in dims if m == "work")
+              and all(o == "0.45" for m, o, _ in dims if m == "none"),
+              "page: every face that is up is drawn whole, between tasks its dot a hollow ring; only a sleeper's face dimmed"
+              # (each clause holds over the faces that carry its mark, and holds trivially over none: the line names how
+              # many of each it read, so a pass shows what it judged)
+              + " (read: %s)" % ", ".join(f"{sum(1 for m, _, _ in dims if m == k)} {k}" for k in ("work", "rest", "hand", "none")), dims)
+        check(any(m == "work" for m, _, _ in dims) and any(m == "rest" for m, _, _ in dims),
+              "page: the bar read held a face at work and a face between tasks, so both dots were judged", dims)
+        # THE SLEEPERS BEHIND ONE COUNTER (roster.ts, agent-bar.ts shelfOf): no asleep face in the bar; the counter its last
+        # circle, naming how many sleep, hidden with none; a tap opens them, and a face there follows its agent
+        shelf = pg.evaluate("""() => ({
+            inBar: [...document.querySelectorAll('#roster button[data-mark]')].map((b) => b.dataset.mark),
+            listed: [...document.querySelectorAll('#sleepers button[data-mark]')].map((b) => b.getAttribute('aria-label').replace(/^Follow /, '')),
+            count: document.querySelector('#roster-sleepers')?.hidden ? null : document.querySelector('#roster-sleepers')?.textContent,
+            last: document.querySelector('#roster')?.lastElementChild?.id })""")
+        asleep_n = sum(1 for m, _, _ in dims if m == "none")
+        # (the world holds one exited session, mira: the counter is judged with a sleeper behind it, never only hidden)
+        check(asleep_n >= 1, "page: the bar read held a sleeper, so the counter was judged holding one", dims)
+        check("none" not in shelf["inBar"] and len(shelf["listed"]) == asleep_n and shelf["last"] == "roster-sleepers"
+              and shelf["count"] == (f"z{asleep_n}" if asleep_n else None),
+              f"page: the bar holds only agents up; the {asleep_n} asleep sit behind its last circle, which names them", shelf)
+        if asleep_n:
+            pg.click("#roster-sleepers")
+            pg.wait_for_timeout(300)
+            lane = shelf["listed"][-1]
+            pg.click(f'#sleepers button[aria-label="Follow {lane}"]')
+            pg.wait_for_timeout(300)
+            check(pg.is_visible("#sleepers") and pg.evaluate("() => window.__tni.following()") == lane,
+                  f"page: the counter opens the sleepers and a tap on one ({lane}) follows it", pg.evaluate("() => window.__tni.following()"))
+            pg.click(f'#sleepers button[aria-label="Follow {lane}"]')
+            pg.click("#roster-sleepers")
+            pg.wait_for_timeout(300)
+            check(pg.is_hidden("#sleepers"), "page: a second tap on the counter closes the sleepers")
+        # (follow-who-is-working stands apart from the bar, at the top left, like the overlay icons at the top right)
+        where = pg.evaluate("""() => { const b = document.querySelector('#follow-working'); const r = b.getBoundingClientRect();
+            return [!!b.closest('#roster'), Math.round(r.left), Math.round(r.top), innerWidth, innerHeight]; }""")
+        check(not where[0] and where[1] < 100 and where[2] < 100, "page: follow-who-is-working is outside the bar, at the top left", where)
+        check(pg.get_attribute("#follow-working", "aria-pressed") == "false", "page: follow-who-is-working is off at load")
+        pg.click("#follow-working")
+        on, took = None, None
+        for i in range(10):
+            time.sleep(0.5)
+            lane = pg.evaluate("() => window.__tni.following()")
+            wd = json.load(urllib.request.urlopen(URL + "world?peek=1", timeout=10))
+            at_work = {a["lane"] for a in wd["agents"] if a.get("working") and not a.get("copy")}
+            if lane is not None or not at_work:
+                on, took = (lane, sorted(at_work)), (i + 1) * 0.5
+                break
+        check(on is not None and (on[0] in on[1] or (on[0] is None and not on[1])),
+              "page: follow-who-is-working follows an agent the world says is at work", (on, took))
+        pg.click("#follow-working")
+        time.sleep(0.4)
+        check(pg.get_attribute("#follow-working", "aria-pressed") == "false" and pg.evaluate("() => window.__tni.following()") is None,
+              "page: pressed again, it lets go")
+        # (a face clicked while it tours takes the view by hand: the tour turns off and that agent is followed)
+        pg.click("#follow-working")
+        time.sleep(0.6)
+        # (a face the tour is not on: a click on the followed face lets go instead)
+        toured = pg.evaluate("() => window.__tni.following()")
+        pick = next(lane for lane, _, _ in bar() if lane != toured)
+        pg.click(f'#roster button[aria-label="Follow {pick}"]')
+        time.sleep(0.6)
+        check(pg.get_attribute("#follow-working", "aria-pressed") == "false" and pg.evaluate("() => window.__tni.following()") == pick,
+              "page: a face clicked while it tours turns the tour off and follows that face",
+              (toured, pick, pg.get_attribute("#follow-working", "aria-pressed"), pg.evaluate("() => window.__tni.following()")))
+        pg.click(f'#roster button[aria-label="Follow {pick}"]')
+        time.sleep(0.3)
+        pg.evaluate("() => window.__tni.fit()")
 
         # A FACE'S OWNER COMES (src/server/faces.ts: a character's own agent before anyone who wears it): a session named
         # for the character the unnamed one is drawn as starts work. The page then draws the newcomer as that character, and

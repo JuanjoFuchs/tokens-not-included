@@ -12,7 +12,7 @@ import type { AgentRecord, AgentState, Doing } from "../src/server/agents";
 import type { Voice } from "../src/server/reader";
 import { newWorldMemory, step, transform, withVoice, type World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const edit = (file: string, t: number): Doing => ({ tool: "Edit", target: `D:/work/shop/src/${file}`, repo: "shop", note: null, command: null, sub: null, op: "write", t });
 const bridge = (sub: string, t: number): Doing => ({ tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub, op: null, t });

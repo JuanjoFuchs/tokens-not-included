@@ -263,14 +263,14 @@ finally:
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from clone_check import process_table, stop_run
+from clone_check import process_table, start_server, stop_run
 sleep = [sys.executable, "-c", "import time; time.sleep(120)"]
 # the server: starts a shell that starts a sleeper and exits, so the sleeper is orphaned but still in the server's group
 # (the sleeper's output goes nowhere: holding the shell's captured pipe, it would keep the shell's run waiting on it)
 mid = "import subprocess, sys; p = subprocess.Popen(%r, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(p.pid, flush=True)" % (sleep,)
-server = subprocess.Popen([sys.executable, "-c",
+server = start_server([sys.executable, "-c",
     "import subprocess, sys, time; m = subprocess.run([sys.executable, '-c', %r], capture_output=True, text=True); print(m.stdout.strip(), flush=True); time.sleep(120)" % mid],
-    stdout=subprocess.PIPE, text=True, start_new_session=True)
+    stdout=subprocess.PIPE, text=True)
 orphan = int(server.stdout.readline())
 other = subprocess.Popen(sleep)
 try:
@@ -294,6 +294,53 @@ finally:
     expect(out.stderr).toBe("");
     expect(JSON.parse(out.stdout)).toEqual({ orphaned: true, server: false, orphan: false, other: true, reaped: true });
   }, 60_000);
+  // (a server that crashed mid-run and was waited on before the stop: its group, the orphan in it included, is still the
+  // run's, since the run started it in a session of its own; asking the dead server whether it leads anything can't tell)
+  it.skipIf(process.platform === "win32")("off Windows a server that died and was reaped before the stop still has its group stopped, its orphan included", () => {
+    const py = String.raw`
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from clone_check import process_table, start_server, stop_run
+sleep = [sys.executable, "-c", "import time; time.sleep(120)"]
+mid = "import subprocess, sys; p = subprocess.Popen(%r, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(p.pid, flush=True)" % (sleep,)
+# the server: leaves an orphan in its group, then crashes
+server = start_server([sys.executable, "-c",
+    "import subprocess, sys; m = subprocess.run([sys.executable, '-c', %r], capture_output=True, text=True); print(m.stdout.strip(), flush=True); sys.exit(3)" % mid],
+    stdout=subprocess.PIPE, text=True)
+orphan = int(server.stdout.readline())
+other = subprocess.Popen(sleep)
+try:
+    server.wait(timeout=20)
+    stop_run(server, Path(tempfile.gettempdir()) / "tni-clone-none")
+    deadline = time.monotonic() + 10
+    while True:
+        alive = process_table()
+        if orphan not in alive or time.monotonic() > deadline:
+            break
+        time.sleep(0.1)
+    print(json.dumps({"crashed": server.returncode, "orphan": orphan in alive, "other": other.pid in alive}))
+finally:
+    other.kill()
+`;
+    const out = spawnSync(PYTHON, ["-c", py, join(__dirname, "..", "scripts")], { encoding: "utf8", timeout: 50_000 });
+    expect(out.stderr).toBe("");
+    expect(JSON.parse(out.stdout)).toEqual({ crashed: 3, orphan: false, other: true });
+  }, 60_000);
+  // (the one danger of stopping by the dead server's pid: once reaped, that pid is free, and a new process can hold it)
+  it("a reaped server's group is stopped only while members are left and none of them took its pid", () => {
+    const py = String.raw`
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from clone_check import group_is_ours
+print(json.dumps([group_is_ours(500, False, set()), group_is_ours(500, True, {501, 502}), group_is_ours(500, True, set()),
+                  group_is_ours(500, True, {500, 501})]))
+`;
+    const out = spawnSync(PYTHON, ["-c", py, join(__dirname, "..", "scripts")], { encoding: "utf8", timeout: 30_000 });
+    expect(out.stderr).toBe("");
+    // (alive or a zombie: ours; reaped with its orphans left: ours; reaped and empty: nothing to stop; its pid taken anew: not ours)
+    expect(JSON.parse(out.stdout)).toEqual([true, true, false, false]);
+  });
   // (found: a run whose own checks passed but whose folder couldn't be removed said left true and ok true;
   // a stranger's clone that leaves itself behind is a failed run. The verdict is one helper, and the run takes it: the
   // second case drives main() itself, its clone, install, build and server stood in for, finish() saying what it left)

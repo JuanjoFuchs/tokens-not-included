@@ -7,7 +7,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { adaptLine, DEFAULT_CHANNELS, newLogState } from "../src/server/claude-code";
 import { Fold } from "../src/server/fold";
 
-const T = Date.parse("2026-11-28T17:00:00Z") / 1000;
+const T = Date.parse("2020-02-01T17:00:00Z") / 1000;
 const monitor = { id: "toolu_mon", tool: "Monitor", input: { command: "tail -f build.log | grep --line-buffered ERROR", description: "errors", timeout_ms: 1800000 }, t: T };
 const read = { id: "toolu_r", tool: "Read", input: { file_path: "D:/x/a.ts" }, t: T - 30 };
 

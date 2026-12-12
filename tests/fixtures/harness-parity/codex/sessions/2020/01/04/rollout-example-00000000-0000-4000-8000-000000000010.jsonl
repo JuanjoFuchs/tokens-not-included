@@ -1,0 +1,18 @@
+{"timestamp":"2020-01-04T06:00:00.000Z","type":"session_meta","payload":{"id":"00000000-0000-4000-8000-000000000010","cwd":"/sample"}}
+{"timestamp":"2020-01-04T06:00:01.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"turn"}}
+{"timestamp":"2020-01-04T06:00:01.000Z","type":"turn_context","payload":{"model":"sample","cwd":"/sample"}}
+{"timestamp":"2020-01-04T06:00:02.000Z","type":"response_item","payload":{"type":"custom_tool_call","name":"exec","call_id":"w1","input":"/* private wrapper */"}}
+{"timestamp":"2020-01-04T06:00:03.000Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"read","command":["sh","-c","cat input.txt"],"parsed_cmd":[{"type":"read","cmd":"cat input.txt","path":"input.txt"}],"cwd":"file:///sample","status":"completed","aggregated_output":"sample","duration":{"secs":1,"nanos":0}}}}
+{"timestamp":"2020-01-04T06:00:03.000Z","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"w1","output":"private output"}}
+{"timestamp":"2020-01-04T06:00:04.000Z","type":"response_item","payload":{"type":"custom_tool_call","name":"exec","call_id":"w2","input":"/* private wrapper */"}}
+{"timestamp":"2020-01-04T06:00:04.000Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"FileChange","id":"write","status":"completed","changes":{"/sample/output.txt":{"type":"add","content":"sample\n"}}}}}
+{"timestamp":"2020-01-04T06:00:05.000Z","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"w2","output":"private output"}}
+{"timestamp":"2020-01-04T06:00:06.000Z","type":"response_item","payload":{"type":"custom_tool_call","name":"exec","call_id":"w3","input":"/* private wrapper */"}}
+{"timestamp":"2020-01-04T06:00:07.000Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"git","command":["sh","-c","git status --short"],"parsed_cmd":[{"type":"unknown","cmd":"git status --short"}],"cwd":"file:///sample","status":"completed","aggregated_output":"sample","duration":{"secs":1,"nanos":0}}}}
+{"timestamp":"2020-01-04T06:00:07.000Z","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"w3","output":"private output"}}
+{"timestamp":"2020-01-04T06:00:08.000Z","type":"response_item","payload":{"type":"function_call","name":"spawn_agent","call_id":"launch","arguments":"{}"}}
+{"timestamp":"2020-01-04T06:00:09.000Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"SubAgentActivity","kind":"started","agent_thread_id":"00000000-0000-4000-8000-000000000011","id":"launch"}}}
+{"timestamp":"2020-01-04T06:00:10.000Z","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"launch","output":"private output"}}
+{"timestamp":"2020-01-04T06:00:13.000Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"SubAgentActivity","kind":"completed","agent_thread_id":"00000000-0000-4000-8000-000000000011","id":"done"}}}
+{"timestamp":"2020-01-04T06:00:14.000Z","type":"token_usage_record","payload":{"response_id":"response","usage":{"input_tokens":20,"output_tokens":1}}}
+{"timestamp":"2020-01-04T06:00:14.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"turn","last_agent_message":"OK"}}

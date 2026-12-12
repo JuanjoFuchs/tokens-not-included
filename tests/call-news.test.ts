@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { CALL_LATE_S, callIsNews } from "../src/server/queue";
 
-const T = 1793740000;
+const T = 1584774000;
 
 describe("callIsNews", () => {
   it("seen within CALL_LATE_S of its start: news, at the first document too", () => {
@@ -13,11 +13,11 @@ describe("callIsNews", () => {
     expect(callIsNews(T - 1, T, T - 1)).toBe(true);
   });
   it("the world's first document: anything seen later is a replay of what came before it", () => {
-    expect(callIsNews(T - 2.4, T, null)).toBe(false);
+    expect(callIsNews(T - 2.5, T, null)).toBe(false);
     expect(callIsNews(T - 3600, T, null)).toBe(false);
   });
-  it("seen late in a live stream, started after the last look: news (a recorded Read, 2.4 s late)", () => {
-    expect(callIsNews(T + 2.6, T + 5, T)).toBe(true);
+  it("seen late in a live stream, started after the last look: news (a Read, 2.5 s late)", () => {
+    expect(callIsNews(T + 2.5, T + 5, T)).toBe(true);
     expect(callIsNews(T + 30, T + 41, T + 1)).toBe(true);    // (a 40 s gap between documents: the call is still news)
   });
   it("started up to CALL_LATE_S before the last look, which missed it: news; any earlier: old work", () => {

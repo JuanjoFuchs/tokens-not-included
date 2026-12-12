@@ -1,6 +1,7 @@
 // PYTHON AND NODE ARE FLOORS OF THEIR OWN (JJ: "I like three. That was my idea. We should do three."): a run of their
-// canonical tools stands on the Python or Node floor, the tool it started its station, never folded onto `$ commands`; a
-// script in a repository stays on that repository's floor; anything else as before. Both readers carry the tool, and
+// canonical tools stands on the Python or Node floor, the tool it started its station, while two or more of its tools are
+// showing (with one, it is a station on `$ commands`, as any command is); a script in a repository stays on that
+// repository's floor; anything else as before. Both readers carry the tool, and
 // `runs` (the totals) don't move.
 import { describe, expect, it } from "vitest";
 import { gather, type AgentRecord, type Doing } from "../src/server/agents";
@@ -9,8 +10,9 @@ import { adaptLine, newLogState } from "../src/server/claude-code";
 import { newSession, parseCommand, readLine } from "../src/server/reader";
 import { normalizeStages } from "../src/server/shell";
 import { stagesOf, touchOf, transform, type World } from "../src/server/world";
+import { powerOf } from "../src/server/power";
 
-const T = 1793740000;
+const T = 1584774000;
 const doing = (d: Partial<Doing>): Doing => ({ tool: "Bash", target: null, repo: null, note: null, command: null, sub: null, op: null, t: T, ...d });
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const worldOf = (d: Doing): World => transform([{ t: T, agents: [rec({ doing: d })] }]).at(-1)!;
@@ -34,11 +36,64 @@ describe("where a Python or Node tool stands", () => {
   it("a command with no Python or Node tool: where it was", () => {
     expect(touchOf(doing({ command: "git", sub: "status" }))?.at).toMatchObject({ floor: "$ git", machine: "status" });
   });
-  it("one tool alone is still its ecosystem's own floor, named Python, never a station on $ commands", () => {
+  // (JJ: "if we notice that so far the usage of Python subcommands is just one subcommand. Of course it's on a shared
+  // floor."): an ecosystem's floor is earned as any command's is, its tools its subcommands
+  it("one tool alone is one station on $ commands, never a Python floor of one", () => {
     const w = worldOf(doing({ command: "python", sub: "-c (inline)", eco: { eco: "python", tool: "inline" } }));
+    expect(w.floors.map((f) => f.key)).not.toContain("$ python");
+    expect(w.agents[0].at).toMatchObject({ floor: "$ commands", station: "$ commands|m|python" });
+  });
+  it("two tools showing: the Python floor, named Python, each tool its station", () => {
+    const inline = doing({ command: "python", sub: "-c (inline)", eco: { eco: "python", tool: "inline" } });
+    const pytest = doing({ command: "uv", sub: "run", eco: { eco: "python", tool: "pytest" }, t: T - 2 });
+    const w = transform([{ t: T, agents: [rec({ doing: inline, recent: [pytest, inline] })] }]).at(-1)!;
     expect(w.floors.map((f) => [f.key, f.label])).toContainEqual(["$ python", "Python"]);
-    expect(w.floors.find((f) => f.key === "$ commands")).toBeUndefined();
-    expect(w.agents[0].at).toMatchObject({ floor: "$ python", station: "$ python|m|inline" });
+    expect(w.floors.find((f) => f.key === "$ python")!.stations.map((s) => s.key).sort()).toEqual(["$ python|m|inline", "$ python|m|pytest"]);
+    expect(w.agents[0].at).toMatchObject({ floor: "$ python" });
+  });
+});
+
+// THE THIRD LEVEL (JJ: "two, three levels deep"): a script's own subcommand, the plain word right after it, and only there
+describe("a script's own subcommand", () => {
+  it("is the word right after the script: python tools/notes.py search is notes.py's search, node tools/x.js build is x.js's build", () => {
+    expect(normalizeStages("python tools/notes.py search \"floors\"").ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "search" });
+    expect(normalizeStages("node tools/x.js build --fast").ecos[0]).toEqual({ eco: "node", tool: "x.js", sub: "build" });
+  });
+  it("is never a path, a flag or a flag's value, nor anything deeper", () => {
+    for (const line of ["python scripts/plant.py ../_plants/x.json", "python scripts/cloud_run.py --branch main", "python notes.py", "python notes.py Search", "python -m pytest tests"])
+      expect(normalizeStages(line).ecos[0]?.sub, line).toBeUndefined();
+    expect(normalizeStages("python tools/notes.py graph hubs").ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "graph" });
+  });
+});
+
+describe("a script's subcommands on its ecosystem's floor fold as a command's do", () => {
+  const run = (sub: string, t: number) => doing({ command: "notes.py", eco: { eco: "python", tool: "notes.py", sub }, t });
+  const floorOf = (calls: Doing[], now = T) => {
+    const w = transform([{ t: now, agents: [rec({ doing: calls.at(-1)!, recent: calls })] }]).at(-1)!;
+    return { w, stations: w.floors.find((f) => f.key === "$ python")?.stations.map((s) => s.key).sort() ?? null };
+  };
+  it("two of its subcommands showing: a station each", () => {
+    expect(floorOf([run("search", T - 2), run("status", T)]).stations).toEqual(["$ python|m|notes.py search", "$ python|m|notes.py status"]);
+  });
+  it("one showing: its one station, named for the script, its agent there", () => {
+    // (another agent at pytest, so the Python floor has two tools showing and stands)
+    const pytest = doing({ command: "uv", sub: "run", eco: { eco: "python", tool: "pytest" } }), search = run("search", T);
+    const w = transform([{ t: T, agents: [rec({ doing: search, recent: [search] }), rec({ lane: "worker-b", doing: pytest, recent: [pytest] })] }]).at(-1)!;
+    expect(w.floors.find((f) => f.key === "$ python")?.stations.map((s) => s.key).sort()).toEqual(["$ python|m|notes.py", "$ python|m|pytest"]);
+    expect(w.agents.find((a) => a.lane === "worker-a")!.at).toMatchObject({ floor: "$ python", station: "$ python|m|notes.py" });
+  });
+});
+
+// (spend is keyed by where a call works, `notes.py search`; the world may draw it folded, as `notes.py`: its power lands there)
+describe("a folded subcommand's spend lands on the script's station", () => {
+  it("two agents, one at pytest and one at notes.py search with spend: the notes.py station has the power", () => {
+    const pytest = doing({ command: "uv", sub: "run", eco: { eco: "python", tool: "pytest" } });
+    const search = doing({ command: "notes.py", eco: { eco: "python", tool: "notes.py", sub: "search" } });
+    const w = transform([{ t: T, agents: [rec({ doing: search, recent: [search] }), rec({ lane: "worker-b", doing: pytest, recent: [pytest] })] }]).at(-1)!;
+    const spend = { usd: 2, tokens: 100, calls: 1, by: new Map([["worker-a", 2]]), tokensBy: new Map([["worker-a", 100]]) };
+    const p = powerOf(w, { window: () => ({ stations: new Map([["$ python|m|notes.py search", spend]]), unplacedUsd: 0, unpriced: new Map() }) } as never, T);
+    expect(p.stations["$ python|m|notes.py"]?.usd).toBe(2);
+    expect(p.elsewhere_usd).toBe(0);
   });
 });
 

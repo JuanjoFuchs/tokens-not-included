@@ -8,7 +8,7 @@ import type { AgentRecord, AgentState, Doing } from "../src/server/agents";
 import { apply, build, newMemory, type ContractEvent } from "../src/server/builder";
 import { newWorldMemory, step } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const call = (seq: number, t: number, runs: [string, string | null][], extra: object = {}): ContractEvent =>
   ({ seq, t, agent: "s1", name: "vega", parent: null, kind: "call", tool: "Bash", op: "run", path: null, cmd: runs[0]?.[0] ?? null, sub: runs[0]?.[1] ?? null, runs, call: `c${seq}`, bg: false, ...extra });
 

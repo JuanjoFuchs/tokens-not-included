@@ -8,7 +8,7 @@ import { adaptLine, newLogState } from "../src/server/claude-code";
 import { apply, build, newMemory, type ContractEvent } from "../src/server/builder";
 import { Fold } from "../src/server/fold";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString();
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString();
 const line = (o: object) => JSON.stringify(o);
 const bgCall = (t: number) => line({ type: "assistant", timestamp: iso(t), message: { content: [{ type: "tool_use", id: "toolu_bg", name: "Bash",
   input: { command: "python scripts/judge_gate.py", run_in_background: true } }] } });

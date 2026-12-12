@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ContractEvent } from "../src/server/builder";
 import { heatSamples, heatTopOf, quantile, SAMPLE_S, scaleOf, stationSamples } from "../src/server/power-scale";
 
-const T = 1793740000;
+const T = 1584774000;
 let seq = 0;
 const files = (p: string) => (p.startsWith("D:/w/shop/") ? { repo: "shop", note: null, rel: p.slice("D:/w/shop/".length) } : { repo: null, note: null });
 const spend = (t: number, msg: string): ContractEvent => ({ seq: ++seq, t, agent: "S1", name: "vega", parent: null, kind: "spend", msg, model: "claude-opus-5-5", tokens: { input: 250_000, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 } });

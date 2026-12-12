@@ -35,6 +35,19 @@ export function makeRunRoot(base: string): () => void {
   };
 }
 
+/**
+ * Clears every GIT_* variable from this process, before any test file loads, so no git a test starts inherits them, and
+ * returns the teardown that puts them back. A commit hook sets GIT_DIR and GIT_INDEX_FILE for the tests it runs; a test's
+ * `git init` and `git commit` in a temp folder then wrote to the real repository: two commits on its branch, its index
+ * emptied, core.bare set in the main checkout. Cleared here, there is nothing for any test to remember.
+ */
+export function clearGitEnv(): () => void {
+  const kept = Object.entries(process.env).filter(([k]) => k.startsWith("GIT_"));
+  for (const [k] of kept) delete process.env[k];
+  return () => { for (const [k, v] of kept) process.env[k] = v; };
+}
+
 export default function setup() {
-  return makeRunRoot(tmpdir());
+  const putBack = clearGitEnv(), removeRoot = makeRunRoot(tmpdir());
+  return () => { removeRoot(); putBack(); };
 }

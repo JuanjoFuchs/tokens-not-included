@@ -12,7 +12,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { adaptLine, newLogState } from "../src/server/claude-code";
 import { newWorldMemory, step } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const root = mkdtempSync(join(tmpdir(), "tni-stage-target-")).replaceAll("\\", "/");
 const shop = `${root}/shop`;
 mkdirSync(`${shop}/scripts`, { recursive: true });

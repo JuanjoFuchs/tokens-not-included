@@ -37,7 +37,7 @@ describe("the transform (AC4): each agent-state fixture gives its expected world
 
 describe("the world's shape: a missing or extra field fails", () => {
   const SHAPE = { world: ["agents", "beds", "floors", "t"], floor: ["key", "label", "stations"], station: ["art", "clock", "key", "label", "lit", "shares", "touching", "workedBy", "working"],
-                  agent: ["action", "arrive", "at", "color", "context", "hold", "lane", "run", "since", "thinking", "waiting"] };
+                  agent: ["action", "arrive", "at", "color", "context", "hold", "lane", "run", "since", "thinking", "waiting", "working"] };
   const shapeOf = (w: World) => [
     Object.keys(w).sort(), ...w.floors.flatMap((f) => [Object.keys(f).sort(), ...f.stations.map((s) => Object.keys(s).sort())]), ...w.agents.map((a) => Object.keys(a).sort()),
   ];
@@ -139,13 +139,13 @@ describe("today's rules, moved (AC5, FR4)", () => {
     // (and not in the first document after the brief: the call's walk and minimum come first)
     expect(w[first].t).toBeGreaterThan(T + 6);
   });
-  // THE CHANGE'S OWN CASE (from a recorded session): an agent's Read first seen 2.4 s after it started (CALL_LATE_S
-  // is 2), at the cafe, idle; another's brief 0.8 s after the Read started; her Read ran on 6 s. Her real work must show, the meeting
+  // THE CHANGE'S OWN CASE: an agent's Read first seen 2.5 s after it started (CALL_LATE_S
+  // is 2), at the cafe, idle; another's brief 1 s after the Read started; her Read ran on 6 s. Her real work must show, the meeting
   // after it or at it, never the meeting at the cafe holding her through it
   // (and its control: the same Read first seen 1 s after it started goes through the queue as any call)
-  it.each([["over 2 s late (the card's 2.4 s)", 2.6], ["1 s late (the control)", 4]])("the card's case, a call first seen %s, then a brief: her real work shows, not a meeting at the cafe", (_, started) => {
+  it.each([["over 2 s late (2.5 s)", 2.5], ["1 s late (the control)", 4]])("the card's case, a call first seen %s, then a brief: her real work shows, not a meeting at the cafe", (_, started) => {
     const read = { ...edit("db.ts", T + started), tool: "Read", op: "read" as const };
-    const brief = { with: "worker-b", dir: "to" as const, t: T + started + 0.8 }, from = { with: "worker-a", dir: "from" as const, t: T + started + 0.8 };
+    const brief = { with: "worker-b", dir: "to" as const, t: T + started + 1 }, from = { with: "worker-a", dir: "from" as const, t: T + started + 1 };
     const docs = [docOf(T, { activity: "idle", since: T - 100 }, { lane: "worker-b", doing: edit("cart.ts", T - 1) }),
       ...[5, 6, 7, 8, 9, 10, 12, 14].map((s) => docOf(T + s, { doing: read, briefing: brief }, { lane: "worker-b", doing: edit("cart.ts", T - 1), briefing: from }))];
     const w = transform(docs);
@@ -199,6 +199,31 @@ describe("today's rules, moved (AC5, FR4)", () => {
     // (the floors are chosen before this document's places: the idle seven still stand at theirs on the one they leave)
     const w = transform([at(T, () => true), at(T + 5, (i) => i === 0), at(T + 40, (i) => i === 0), at(T + 41, (i) => i === 0)]);
     expect([w[0].floors.length, w[3].floors.length, w[3].floors.map((f) => f.key)]).toEqual([8, 6, expect.arrayContaining(["repo-0"])]);
+  });
+  // A FLOOR'S STATIONS FOLLOW ITS AGENTS (kinds.ts MIN_STATIONS, STATIONS_PER_AGENT): at least eight, three more for each
+  // agent on it, and the room an agent made is kept until the floor empties
+  const stationsOn = (w: World, key: string) => w.floors.find((f) => f.key === key)?.stations.length ?? 0;
+  const crowd = (lanes: number, files: number) => Array.from({ length: files }, (_, k) => docOf(T + 2 * k,
+    ...Array.from({ length: lanes }, (_, i) => ({ lane: `worker-${i}`, doing: edit(`f${i}-${k}.ts`, T + 2 * k - 1) }))));
+  it("shows a floor with one agent on it at its minimum of eight stations, however many files it touched", () => {
+    expect(stationsOn(transform(crowd(1, 12)).at(-1)!, "shop")).toBe(8);
+  });
+  it("gives a floor three stations for each agent on it, past the minimum", () => {
+    expect(stationsOn(transform(crowd(5, 4)).at(-1)!, "shop")).toBe(15);
+  });
+  it("counts a running sub-agent's copy on a floor as one of its agents (the owner: \"Or even sub-agents\")", () => {
+    const docs = Array.from({ length: 5 }, (_, k) => docOf(T + 2 * k, { doing: edit(`p${k}.ts`, T + 2 * k - 1),
+      subs: [1, 2, 3].map((i) => ({ id: `s${i}`, started: T - 5, doing: edit(`s${i}-${k}.ts`, T + 2 * k - 1), recent: [edit(`s${i}-${k}.ts`, T + 2 * k - 1)] })) }));
+    // (one agent and its three copies: four on the floor, twelve stations, where the agent alone would get the minimum)
+    expect(stationsOn(transform(docs).at(-1)!, "shop")).toBe(12);
+  });
+  it("keeps a crowded floor's room while anyone is still on it, and drops to the minimum once it empties, its dropped stations not lingering past that", () => {
+    const busy = crowd(5, 4), t = T + 8;
+    const one = (at: number, last: Partial<AgentRecord>) => docOf(at, last, ...[1, 2, 3, 4].map((i) => ({ lane: `worker-${i}`, activity: "idle" as const, since: t })));
+    const working = { lane: "worker-0", doing: edit("f0-4.ts", t + 1) };
+    const w = transform([...busy, one(t + 2, working), one(t + 45, working), one(t + 50, { lane: "worker-0", activity: "idle", since: t + 46 }), one(t + 90, { lane: "worker-0", activity: "idle", since: t + 46 })]);
+    // (the four idle ones in the cafe by t+45, the last still working: the five's room held)
+    expect(w.slice(-3).map((x) => stationsOn(x, "shop"))).toEqual([15, 15, 8]);
   });
   it("gives the six busiest commands their floors, and the one in use, and no more", () => {
     const docs: AgentState[] = [];
@@ -267,9 +292,21 @@ describe("today's rules, moved (AC5, FR4)", () => {
     expect(run([T, { activity: "waiting", doing: edit("cart.ts", T - 1) }])[0].agents[0]).toMatchObject({ waiting: true, at: { pose: "vwrite" } });
   });
   it("is thinking after 8 s of working with nothing touched, not while a job runs", () => {
-    expect(run([T, { doing: edit("cart.ts", T - 9) }])[0].agents[0].thinking).toBe(true);
-    expect(run([T, { doing: edit("cart.ts", T - 8) }])[0].agents[0].thinking).toBe(false);
-    expect(run([T, { doing: edit("cart.ts", T - 9), jobs: [{ tool: "Bash", command: "npm", sub: "test", t: T - 30 }] }])[0].agents[0].thinking).toBe(false);
+    const read = (file: string, t: number) => ({ ...edit(file, t), tool: "Read", op: "read" as const });
+    expect(run([T, { doing: read("cart.ts", T - 9) }])[0].agents[0].thinking).toBe(true);
+    expect(run([T, { doing: read("cart.ts", T - 8) }])[0].agents[0].thinking).toBe(false);
+    expect(run([T, { doing: read("cart.ts", T - 9), jobs: [{ tool: "Bash", command: "npm", sub: "test", t: T - 30 }] }])[0].agents[0].thinking).toBe(false);
+  });
+  // AT A FILE IT LAST EDITED OR WROTE, IT WORKS ON THROUGH 30 QUIET SECONDS (JJ: "while you were editing the file, I saw you
+  // had your thinking pose"): the model writing its next edit's text logs nothing until the call is whole, so an editing run
+  // read as thinking in the gaps between its edits. A read, a run or any other place still turns thinking after 8 s
+  it("at a file it last edited, is still working 29 s after with nothing touched, and thinking past 30 s", () => {
+    expect(run([T, { doing: edit("cart.ts", T - 9) }])[0].agents[0].thinking).toBe(false);
+    expect(run([T, { doing: edit("cart.ts", T - 29) }])[0].agents[0].thinking).toBe(false);
+    expect(run([T, { doing: edit("cart.ts", T - 31) }])[0].agents[0].thinking).toBe(true);
+    // (a voice call after the edit doesn't take it from the file, and its 30 s run from the newest call)
+    const say = { tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "say", op: null, t: T - 12 };
+    expect(run([T, { doing: say, recent: [edit("cart.ts", T - 14)] }])[0].agents[0].thinking).toBe(false);
   });
   // The gatherer drops an Agent call's `open` at CALL_MAX_S (600 s), and leads here delegate for longer, so a
   // lead whose sub-agent ran past 10 min was drawn thinking. Delegating is the gatherer's word that its sub-agents work
@@ -399,9 +436,10 @@ describe("the same sequence, the same world (AC6, FR3)", () => {
     for (const name of NAMES) expect(worldsOf(name)).toEqual(worldsOf(name));
   });
   // a transform reading the clock would differ between these two runs, and from the fixtures, whose times are a year off it
-  it("never reads the clock: the same worlds with the clock set years apart", () => {
+  it("never reads the clock: the same worlds with the clock set months apart", () => {
     const at = (iso: string) => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(iso)); const w = NAMES.map(worldsOf); vi.useRealTimers(); return w; };
-    const early = at("2020-01-01T00:00:00Z"), late = at("2031-06-01T12:00:00Z");
+    // (two Saturdays of the fixtures' 2020 weekend clock, nine months apart)
+    const early = at("2020-03-21T07:00:00Z"), late = at("2020-12-26T09:00:00Z");
     expect(early).toEqual(late);
     expect(early).toEqual(NAMES.map((n) => load<World[]>("world", n)));
   });
@@ -411,6 +449,15 @@ describe("the same sequence, the same world (AC6, FR3)", () => {
 // the page gave the engine its private roster; the transform was given none, so an agent the gatherer doesn't list was
 // nowhere. Its roster: worker-a to worker-d. worker-c and worker-d are in no document; worker-b's pane closes in the second;
 // 4f1c2e9a, an unnamed old session that is down, is not on it
+describe("an agent at work now, as its record says (the agent bar's status)", () => {
+  it("is working while its record works or delegates, not while idle or waiting on the user, and a sub-agent's copy never is", () => {
+    for (const [activity, working] of [["working", true], ["delegating", true], ["waiting", false], ["idle", false]] as const)
+      expect(run([T, { activity }]).at(-1)!.agents[0].working, activity).toBe(working);
+    const [w] = worldsOf("lead-delegating");
+    expect(w.agents.map((a) => [a.lane, a.working])).toEqual([["worker-a", true], ["worker-a/a0000000000000001", false]]);
+  });
+});
+
 describe("every roster agent is in the world; one that isn't up sleeps in its own bed", () => {
   const [first, second] = worldsOf("roster-sleepers");
   const at = (w: World, lane: string) => w.agents.find((a) => a.lane === lane)?.at;
@@ -432,17 +479,17 @@ describe("every roster agent is in the world; one that isn't up sleeps in its ow
 
 // JJ: "I just saw you [the lead] run uncontrollably from the command-bridge floor through the commands floor
 // multiple times ... If we promote something to its own floor, we should remove the station from the generic command floor,
-// right?" Live, TNI had restarted, so command-bridge had two subcommands (a station on `$ commands`) until `status` made
-// three and gave it a floor; its old station lingered, and a brief begun there held the lead to it
+// right?" Live, TNI had restarted, so command-bridge had one subcommand showing (a station on `$ commands`) until a
+// second gave it a floor; its old station lingered, and a brief begun there held the lead to it
 describe("a command promoted to its own floor leaves the shared floor", () => {
   const worlds = transform(load<AgentState[]>("agents", "command-bridge-promoted"));
-  const PROMOTED = 3;   // the document whose `status` is command-bridge's third subcommand
+  const PROMOTED = 1;   // the document whose `say` is command-bridge's second subcommand
   const shared = (w: World) => w.floors.find((f) => f.key === "$ commands")?.stations.map((s) => s.label) ?? [];
   const magnus = (w: World) => w.agents.find((a) => a.lane === "magnus")!;
 
-  it("is a station on `$ commands` while it has two subcommands", () => {
-    expect(shared(worlds[1])).toContain("command-bridge");
-    expect(worlds[1].floors.map((f) => f.key)).not.toContain("$ command-bridge");
+  it("is a station on `$ commands` while it has one subcommand showing", () => {
+    expect(shared(worlds[0])).toContain("command-bridge");
+    expect(worlds[0].floors.map((f) => f.key)).not.toContain("$ command-bridge");
   });
   it("from the document that gives it a floor, is never also a station on `$ commands`", () => {
     for (const w of worlds.slice(PROMOTED)) {
@@ -485,7 +532,7 @@ describe("Station.working", () => {
   const at = { floor: "shop", station: "shop|o|src/cart.ts", pose: "vwrite" };
   const agent = (place: WorldAgent["at"], x: Partial<WorldAgent> = {}): WorldAgent => ({
     lane: "worker-a", color: "#fff", at: place, since: 0, arrive: 0, action: null, hold: false, waiting: false,
-    thinking: false, context: null, run: null, ...x });
+    thinking: false, context: null, working: false, run: null, ...x });
   it("is on for one standing at it at work, off while it thinks, waits for JJ, holds its radio, is in an action or is still on the way", () => {
     expect([...workingAt([agent(at)], 10, new Set())]).toEqual([[at.station, ["worker-a"]]]);
     for (const x of [{ thinking: true }, { waiting: true }, { hold: true }, { action: { kind: "talk" as const } }, { arrive: 11 }]) {

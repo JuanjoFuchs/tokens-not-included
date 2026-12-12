@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { BIN_S, binsOf, charted, GitFacts, gitLog, parseLog, REFRESH_S, scaleOf, SPAN_S } from "../src/server/gitchart";
 import { Reader } from "../src/server/reader";
 
-const NOW = 1793740200;   // (a multiple of 300)
+const NOW = 1584774000;   // (a multiple of 300)
 const LOG = [
   `@@aaaaaaa1\t${NOW - 100}`, "", "10\t2\tsrc/a.ts", "-\t-\tweb/art/x.webp", "3\t0\tREADME.md",
   `@@bbbbbbb2\t${NOW - 200}`, "", "1\t1\tsrc/b.ts",

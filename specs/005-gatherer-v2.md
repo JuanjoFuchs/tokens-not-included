@@ -127,7 +127,7 @@ One JSON object per line:
 
 - **TC1**: The gatherer stays the single writer of `~/.agent-state/agents.json` (spec 002 TC4) and of `entities.json` beside it; the stream lives in `~/.agent-state/events/`, one file per day.
 - **TC4**: Separate workstreams meet only at the contract (JJ): the gatherer, TNI, Command Bridge and the art are built by separate sub-agents, each given the contract's schema and not the others' code.
-- **TC2**: Command Bridge moves in three stages (expand, migrate, contract; Spec Writing Rules 11). It stays working at every stage.
+- **TC2**: Command Bridge moves in three stages (expand, migrate, contract). It stays working at every stage.
 - **TC3**: The agent-state document only grows fields in this spec; no existing field changes meaning, so TNI's transform and Command Bridge's `/fleet/state` keep working untouched until they choose to read the new ones.
 
 ## Implementation Tasks
@@ -321,7 +321,7 @@ G1-G3 are additive to schema 1, as `commit` was. **Consumers ignore event kinds 
 - **NFR4**: A log line reaches TNI's `/world` within 2 s at p95, measured end to end over 50 lines (today's path measured up to 2.43 s, spec 004).
 - **NFR5**: The builder's step stays under 50 ms for a nineteen-agent fleet (spec 002 NFR1's budget).
 
-### Sub-stages (Spec Writing Rules 11)
+### Sub-stages
 
 1. **4a, expand.** The gatherer adds G1-G3 (FR15). TNI adds the follower and the builder (FR12-FR14) beside `readAgentState`; nothing live reads the builder yet, only tests and a comparison route. *blocked_by: the schema additions (G1-G3) landed in `schema/gatherer.schema.json`, after `spec-005-rebuild` merges.*
 2. **4b, migrate, one batch at a time, each verified before the next:**

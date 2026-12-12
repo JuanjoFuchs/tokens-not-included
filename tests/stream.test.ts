@@ -34,15 +34,15 @@ describe("/events tells each follower when the stream last read the logs", () =>
     const stream = new Stream(mkdtempSync(join(tmpdir(), "tni-read-")));
     const a = client();
     await serveEvents(stream, a.req as never, a.res as never);
-    stream.markRead(1793740000.5);
-    expect(a.out).toEqual([": read 1793740000.5\n\n"]);
+    stream.markRead(1604437600.5);
+    expect(a.out).toEqual([": read 1604437600.5\n\n"]);
     const b = client();
     await serveEvents(stream, b.req as never, b.res as never);
-    expect(b.out).toEqual([": read 1793740000.5\n\n"]);
+    expect(b.out).toEqual([": read 1604437600.5\n\n"]);
   });
   it("is never an event: nothing is kept, and the seq doesn't move", () => {
     const stream = new Stream(mkdtempSync(join(tmpdir(), "tni-read-")));
-    stream.markRead(1793740000.5);
+    stream.markRead(1604437600.5);
     expect(stream.lastSeq).toBe(0);
     expect(stream.read(0)).toEqual([]);
   });
@@ -51,16 +51,16 @@ describe("/events tells each follower when the stream last read the logs", () =>
 describe("the stream's kept days (AC4, NFR3)", () => {
   it("a cursor older than the oldest kept day gets that day's first seq; a kept one gets every event after it", () => {
     const dir = mkdtempSync(join(tmpdir(), "days-"));
-    let now = new Date("2026-11-01T12:00:00");
+    let now = new Date("2020-11-01T12:00:00");
     const s = new Stream(dir, () => now);
     const ev = (seq: number): GenericEvent => ({ seq, t: seq, harness: "claude-code", schema: 1, agent: "a", name: null, parent: null, kind: "compact" });
     s.append([ev(1), ev(2), ev(3)]);
-    now = new Date("2026-11-07T12:00:00");
+    now = new Date("2020-11-07T12:00:00");
     s.append([ev(4)]);
     expect(s.read(0)).toHaveLength(4);                                // day 7 of 7: the first day is still kept
-    now = new Date("2026-11-09T12:00:00");
+    now = new Date("2020-11-09T12:00:00");
     s.append([ev(5)]);
-    expect(existsSync(join(dir, "2026-11-01.jsonl"))).toBe(false);    // all of it past 7 x 24 h, deleted
+    expect(existsSync(join(dir, "2020-11-01.jsonl"))).toBe(false);    // all of it past 7 x 24 h, deleted
     expect(s.read(0)).toEqual({ error: "cursor is older than the oldest kept event", oldest: 4 });
     expect(s.read(2)).toEqual({ error: "cursor is older than the oldest kept event", oldest: 4 });
     expect((s.read(3) as GenericEvent[]).map((e) => e.seq)).toEqual([4, 5]);
@@ -71,12 +71,12 @@ describe("the stream's kept days (AC4, NFR3)", () => {
   // from the stream a station last touched in that gap would drop a day early
   it("a day file with an event from under 7 x 24 h ago is kept, however the days fall", () => {
     const dir = mkdtempSync(join(tmpdir(), "days-"));
-    let now = new Date("2026-11-01T18:00:00");
+    let now = new Date("2020-11-01T18:00:00");
     const s = new Stream(dir, () => now);
     s.append([{ seq: 1, t: 1, harness: "claude-code", schema: 1, agent: "a", name: null, parent: null, kind: "compact" }]);
-    now = new Date("2026-11-08T12:00:00");                            // 6 days 18 hours later: still in the window
+    now = new Date("2020-11-08T12:00:00");                            // 6 days 18 hours later: still in the window
     s.append([{ seq: 2, t: 2, harness: "claude-code", schema: 1, agent: "a", name: null, parent: null, kind: "compact" }]);
-    expect(existsSync(join(dir, "2026-11-01.jsonl"))).toBe(true);
+    expect(existsSync(join(dir, "2020-11-01.jsonl"))).toBe(true);
     expect(s.oldest()).toBe(1);
   });
 });
@@ -89,17 +89,17 @@ describe("a stream opened on kept days reads them the same, a day at a time", ()
   it("each day's first and last seq from the file's ends, lines longer than one read included; a follower skips a line still being written", () => {
     const dir = mkdtempSync(join(tmpdir(), "edges-"));
     // (100 KB lines at both ends of the first day: longer than one 64 KB read from either end)
-    writeFileSync(join(dir, "2026-11-01.jsonl"), [ev(1, 100_000), ev(2), ev(3, 100_000)].map(line).join(""));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [ev(4), ev(5)].map(line).join("") + '{"seq": 6, "t"');
-    const now = () => new Date("2026-11-02T12:00:00");
+    writeFileSync(join(dir, "2020-11-01.jsonl"), [ev(1, 100_000), ev(2), ev(3, 100_000)].map(line).join(""));
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [ev(4), ev(5)].map(line).join("") + '{"seq": 6, "t"');
+    const now = () => new Date("2020-11-02T12:00:00");
     const follower = new Stream(dir, now, true);
     expect([follower.oldest(), follower.lastSeq]).toEqual([1, 5]);
     expect((follower.read(0) as GenericEvent[]).map((e) => e.seq)).toEqual([1, 2, 3, 4, 5]);
     // (the writer repairs the cut line first, as before)
     const writer = new Stream(dir, now);
     expect([writer.oldest(), writer.lastSeq]).toEqual([1, 5]);
-    writeFileSync(join(dir, "2026-11-03.jsonl"), '{"seq": 7');
-    expect(new Stream(dir, () => new Date("2026-11-03T12:00:00"), true).lastSeq).toBe(5);
+    writeFileSync(join(dir, "2020-11-03.jsonl"), '{"seq": 7');
+    expect(new Stream(dir, () => new Date("2020-11-03T12:00:00"), true).lastSeq).toBe(5);
   });
   // (a piece at a time, `eachLine`: a replay read a whole day file, 118 MB on a busy day, as one string before parsing)
   it("a day file read a piece at a time gives every complete line once and in order, at any piece size, never the line still being written", () => {
@@ -136,39 +136,39 @@ describe("a stream opened on kept days reads them the same, a day at a time", ()
   });
   it("the writer cuts a half-written last line, reading only the file's end; a file ending in a newline is left as it is", () => {
     const dir = mkdtempSync(join(tmpdir(), "repair-"));
-    const now = () => new Date("2026-11-02T12:00:00");
+    const now = () => new Date("2020-11-02T12:00:00");
     // (a cut line longer than one 64 KB read back from the end)
     const whole = [ev(1), ev(2, 100_000)].map(line).join("");
-    writeFileSync(join(dir, "2026-11-01.jsonl"), whole + '{"seq": 3, "t": ' + "9".repeat(70_000));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [ev(4)].map(line).join(""));
+    writeFileSync(join(dir, "2020-11-01.jsonl"), whole + '{"seq": 3, "t": ' + "9".repeat(70_000));
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [ev(4)].map(line).join(""));
     // (a day file of only a cut line is cut to nothing)
-    writeFileSync(join(dir, "2026-10-31.jsonl"), '{"seq": 0');
+    writeFileSync(join(dir, "2020-10-31.jsonl"), '{"seq": 0');
     new Stream(dir, now);
-    expect(readFileSync(join(dir, "2026-11-01.jsonl"), "utf8")).toBe(whole);
-    expect(readFileSync(join(dir, "2026-11-02.jsonl"), "utf8")).toBe([ev(4)].map(line).join(""));
-    expect(readFileSync(join(dir, "2026-10-31.jsonl"), "utf8")).toBe("");
+    expect(readFileSync(join(dir, "2020-11-01.jsonl"), "utf8")).toBe(whole);
+    expect(readFileSync(join(dir, "2020-11-02.jsonl"), "utf8")).toBe([ev(4)].map(line).join(""));
+    expect(readFileSync(join(dir, "2020-10-31.jsonl"), "utf8")).toBe("");
   });
   it("a writer opened on sound day files never opens them for writing: read-only files start it as well", () => {
     const dir = mkdtempSync(join(tmpdir(), "sound-"));
-    const day = join(dir, "2026-11-01.jsonl"), body = [ev(1), ev(2)].map(line).join("");
+    const day = join(dir, "2020-11-01.jsonl"), body = [ev(1), ev(2)].map(line).join("");
     writeFileSync(day, body);
     chmodSync(day, 0o444);
     try {
-      const s = new Stream(dir, () => new Date("2026-11-01T12:00:00"));
+      const s = new Stream(dir, () => new Date("2020-11-01T12:00:00"));
       expect([s.oldest(), s.lastSeq, readFileSync(day, "utf8")]).toEqual([1, 2, body]);
     } finally { chmodSync(day, 0o644); }
   });
   it("each gives every kept event after a cursor in seq order, one at a time, or the oldest kept to a cursor too old", () => {
     const dir = mkdtempSync(join(tmpdir(), "each-"));
-    let now = new Date("2026-11-01T12:00:00");
+    let now = new Date("2020-11-01T12:00:00");
     const s = new Stream(dir, () => now);
     s.append([ev(1), ev(2)]);
-    now = new Date("2026-11-02T12:00:00");
+    now = new Date("2020-11-02T12:00:00");
     s.append([ev(3), ev(4)]);
     const got: number[] = [];
     expect(s.each(1, (e) => got.push(e.seq))).toBeNull();
     expect(got).toEqual([2, 3, 4]);
-    now = new Date("2026-11-09T12:00:00");
+    now = new Date("2020-11-09T12:00:00");
     s.append([ev(5)]);
     expect(s.each(0, () => { throw new Error("nothing is given to a cursor too old"); })).toEqual({ error: "cursor is older than the oldest kept event", oldest: 3 });
   });
@@ -183,10 +183,10 @@ describe("a stream opened on kept days reads them the same, a day at a time", ()
   });
   it("/events replays every kept event after its cursor, each once with its seq as its id, then the live ones", async () => {
     const dir = mkdtempSync(join(tmpdir(), "replay-"));
-    let now = new Date("2026-11-01T12:00:00");
+    let now = new Date("2020-11-01T12:00:00");
     const s = new Stream(dir, () => now);
     s.append([ev(1), ev(2)]);
-    now = new Date("2026-11-02T12:00:00");
+    now = new Date("2020-11-02T12:00:00");
     s.append([ev(3)]);
     const out: string[] = [];
     const res = { writeHead: () => res, flushHeaders: () => undefined, write: (x: string) => { out.push(x); return true; }, on: () => res, end: (x: string) => out.push(`end ${x}`) };
@@ -207,10 +207,10 @@ describe("a replay to a follower, a piece at a time", () => {
   // (a kept week big enough to be several replay pieces: 1 MB each, about 2,000 events of 600 bytes)
   const week = () => {
     const dir = mkdtempSync(join(tmpdir(), "yield-"));
-    let now = new Date("2026-11-01T12:00:00");
+    let now = new Date("2020-11-01T12:00:00");
     const s = new Stream(dir, () => now);
     for (let i = 0; i < 6000; i += 500) s.append(Array.from({ length: 500 }, (_, k) => ev(i + k + 1, 500)));
-    now = new Date("2026-11-02T12:00:00");
+    now = new Date("2020-11-02T12:00:00");
     return s;
   };
   const client = (writeOk: () => boolean = () => true) => {
@@ -285,7 +285,7 @@ describe("a replay to a follower, a piece at a time", () => {
   // earlier line decoded and dropped, 2.4 s with the gatherer answering nothing, and no write to give the loop back on)
   it("a recent cursor on a busy day decodes only the lines after it, and the few the seek lands on", async () => {
     const dir = mkdtempSync(join(tmpdir(), "seek-"));
-    const s = new Stream(dir, () => new Date("2026-11-01T12:00:00"));
+    const s = new Stream(dir, () => new Date("2020-11-01T12:00:00"));
     for (let i = 0; i < 20000; i += 1000) s.append(Array.from({ length: 1000 }, (_, k) => ev(i + k + 1)));
     const c = client();
     c.req.url = "/events?since=19990";
@@ -324,39 +324,39 @@ describe("the cursor for a time", () => {
   // read, it would be taken for the first event at that time)
   const kept = () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-"));
-    writeFileSync(join(dir, "2026-11-01.jsonl"), line(evt(1, at("2026-11-01T10:00:00"))) + line(evt(2, at("2026-11-02T07:30:00"))));
+    writeFileSync(join(dir, "2020-11-01.jsonl"), line(evt(1, at("2020-11-01T10:00:00"))) + line(evt(2, at("2020-11-02T07:30:00"))));
     // (seq 4 a log read late: dated the day before, written this day; seq 6 after the first event past the time asked, a later one a
     // read past that event would take instead)
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [evt(3, at("2026-11-02T07:00:00")), evt(4, at("2026-11-01T23:00:00")), evt(5, at("2026-11-02T09:00:00")),
-      evt(6, at("2026-11-02T10:00:00"))].map(line).join(""));
-    return new Stream(dir, () => new Date("2026-11-02T12:00:00"), true);
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [evt(3, at("2020-11-02T07:00:00")), evt(4, at("2020-11-01T23:00:00")), evt(5, at("2020-11-02T09:00:00")),
+      evt(6, at("2020-11-02T10:00:00"))].map(line).join(""));
+    return new Stream(dir, () => new Date("2020-11-02T12:00:00"), true);
   };
   it("is the seq before the first event, in seq order, dated at or after it; an earlier-dated one after that is more history, never less", async () => {
     const s = kept();
     // (the day file written the day before is never read: its decoy would make it 1)
-    expect(await s.seqBefore(at("2026-11-02T06:00:00"))).toBe(2);
+    expect(await s.seqBefore(at("2020-11-02T06:00:00"))).toBe(2);
     // (and the read stops at the first one: read on, it would be 5)
-    expect(await s.seqBefore(at("2026-11-02T08:00:00"))).toBe(4);
+    expect(await s.seqBefore(at("2020-11-02T08:00:00"))).toBe(4);
   });
   it("passes by a line that doesn't read (a write cut short) and one that is no event", async () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-bad-"));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), line(evt(1, at("2026-11-02T05:00:00"))) + "{\"seq\": 2, \"t\"\n" + "{\"seq\": 3}\n" + line(evt(4, at("2026-11-02T07:00:00"))));
-    expect(await new Stream(dir, () => new Date("2026-11-02T12:00:00"), true).seqBefore(at("2026-11-02T06:00:00"))).toBe(3);
+    writeFileSync(join(dir, "2020-11-02.jsonl"), line(evt(1, at("2020-11-02T05:00:00"))) + "{\"seq\": 2, \"t\"\n" + "{\"seq\": 3}\n" + line(evt(4, at("2020-11-02T07:00:00"))));
+    expect(await new Stream(dir, () => new Date("2020-11-02T12:00:00"), true).seqBefore(at("2020-11-02T06:00:00"))).toBe(3);
   });
   it("with nothing dated at or after it, the last seq: only what comes next", async () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-none-"));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [evt(1, at("2026-11-02T07:00:00")), evt(2, at("2026-11-02T09:00:00"))].map(line).join(""));
-    expect(await new Stream(dir, () => new Date("2026-11-02T12:00:00"), true).seqBefore(at("2026-11-02T11:00:00"))).toBe(2);
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [evt(1, at("2020-11-02T07:00:00")), evt(2, at("2020-11-02T09:00:00"))].map(line).join(""));
+    expect(await new Stream(dir, () => new Date("2020-11-02T12:00:00"), true).seqBefore(at("2020-11-02T11:00:00"))).toBe(2);
   });
   // IT GIVES THE LOOP BACK BETWEEN PIECES (a since_t 6 h back on a 171 MB day held the gatherer's loop up to 1.3 s, read in
   // one go, at every server's first follow): the loop is let in after each piece read, never only once the cursor is found
   it("gives the event loop back after each piece it reads, before it finds the cursor", async () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-turns-"));
     // (200 events before the time asked, the one after it last: every piece of the file is read to find it)
-    writeFileSync(join(dir, "2026-11-02.jsonl"), Array.from({ length: 200 }, (_, i) => line(evt(i + 1, at("2026-11-02T01:00:00") + i))).join("")
-      + line(evt(201, at("2026-11-02T09:00:00"))));
-    const s = new Stream(dir, () => new Date("2026-11-02T12:00:00"), true);
-    const piece = 1024, size = statSync(join(dir, "2026-11-02.jsonl")).size;
+    writeFileSync(join(dir, "2020-11-02.jsonl"), Array.from({ length: 200 }, (_, i) => line(evt(i + 1, at("2020-11-02T01:00:00") + i))).join("")
+      + line(evt(201, at("2020-11-02T09:00:00"))));
+    const s = new Stream(dir, () => new Date("2020-11-02T12:00:00"), true);
+    const piece = 1024, size = statSync(join(dir, "2020-11-02.jsonl")).size;
     // (each turn ends only on the loop's next pass; a read that went on before its turn ended would find one still open:
     // counted by the turns, not by a timer, so a fast machine that reads the file in 5 ms can't pass it or fail it)
     let turns = 0, ended = 0, early = 0;
@@ -365,7 +365,7 @@ describe("the cursor for a time", () => {
       turns++;
       return new Promise<void>((ok) => setImmediate(() => { ended++; ok(); }));
     };
-    const got = await s.seqBefore(at("2026-11-02T08:00:00"), turn, piece);
+    const got = await s.seqBefore(at("2020-11-02T08:00:00"), turn, piece);
     expect(got).toBe(200);
     // (one turn a piece but the last, where the cursor is found)
     expect(turns).toBeGreaterThanOrEqual(Math.floor(size / piece) - 1);
@@ -374,22 +374,22 @@ describe("the cursor for a time", () => {
   });
   it("/events?since_t= answers at once and holds appends made while the cursor is looked for", async () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-held-"));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [evt(1, at("2026-11-02T07:00:00")), evt(2, at("2026-11-02T09:00:00"))].map(line).join(""));
-    const s = new Stream(dir, () => new Date("2026-11-02T12:00:00"), true);
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [evt(1, at("2020-11-02T07:00:00")), evt(2, at("2020-11-02T09:00:00"))].map(line).join(""));
+    const s = new Stream(dir, () => new Date("2020-11-02T12:00:00"), true);
     const out: string[] = [], heads: number[] = [];
     const res = { writeHead: (n: number) => { heads.push(n); return res; }, flushHeaders: () => undefined, write: (x: string) => { out.push(x); return true; }, on: () => res, end: (x?: string) => out.push(`end ${x}`) };
-    const req = { url: `/events?since_t=${at("2026-11-02T08:00:00")}`, headers: {}, on: () => req };
+    const req = { url: `/events?since_t=${at("2020-11-02T08:00:00")}`, headers: {}, on: () => req };
     const done = serveEvents(s, req as never, res as never);
     // (the headers out before the cursor is found; an append meanwhile, given once, after the replay)
     expect(heads).toEqual([200]);
-    s.follow([evt(3, at("2026-11-02T11:00:00"))]);
+    s.follow([evt(3, at("2020-11-02T11:00:00"))]);
     await done;
     expect([...out.join("").matchAll(/^id: (\d+)$/gm)].map((m) => Number(m[1]))).toEqual([2, 3]);
   });
   it("/events?since_t= replays from that cursor; a since_t that isn't a time is refused", async () => {
     const dir = mkdtempSync(join(tmpdir(), "since-t-serve-"));
-    writeFileSync(join(dir, "2026-11-02.jsonl"), [evt(1, at("2026-11-02T07:00:00")), evt(2, at("2026-11-02T09:00:00")), evt(3, at("2026-11-02T10:00:00"))].map(line).join(""));
-    const s = new Stream(dir, () => new Date("2026-11-02T12:00:00"), true);
+    writeFileSync(join(dir, "2020-11-02.jsonl"), [evt(1, at("2020-11-02T07:00:00")), evt(2, at("2020-11-02T09:00:00")), evt(3, at("2020-11-02T10:00:00"))].map(line).join(""));
+    const s = new Stream(dir, () => new Date("2020-11-02T12:00:00"), true);
     const serve = async (url: string) => {
       const out: string[] = [], heads: number[] = [];
       const res = { writeHead: (n: number) => { heads.push(n); return res; }, flushHeaders: () => undefined, write: (x: string) => { out.push(x); return true; }, on: () => res, end: (x?: string) => out.push(`end ${x}`) };
@@ -397,7 +397,7 @@ describe("the cursor for a time", () => {
       await serveEvents(s, req as never, res as never);
       return { heads, ids: [...out.join("").matchAll(/^id: (\d+)$/gm)].map((m) => Number(m[1])) };
     };
-    expect(await serve(`/events?since_t=${at("2026-11-02T08:00:00")}`)).toEqual({ heads: [200], ids: [2, 3] });
+    expect(await serve(`/events?since_t=${at("2020-11-02T08:00:00")}`)).toEqual({ heads: [200], ids: [2, 3] });
     expect(await serve("/events?since_t=soon")).toEqual({ heads: [400], ids: [] });
   });
 });

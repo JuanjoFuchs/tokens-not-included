@@ -6,7 +6,7 @@ import { adaptLine, newLogState } from "../src/server/claude-code";
 import { newSession, readLine } from "../src/server/reader";
 
 const ID = "c0ffee11-0000-4000-8000-000000000001";
-const NOW = 1_795_468_000;
+const NOW = 1_584_774_000;
 const iso = (t: number) => new Date(t * 1000).toISOString();
 const say = (t: number) => JSON.stringify({ type: "assistant", timestamp: iso(t), cwd: "D:\\work\\shopping-list",
   message: { id: `m${t}`, content: [{ type: "text", text: "hi" }] } });

@@ -21,13 +21,13 @@ describe("a demo server", () => {
     expect(isDemo({ npm_config_demo: "" }, [])).toBe(false);
   });
   it("answers a bare /world with an empty building: no agents, no floors, no beds", () => {
-    const a = demoAnswer("/world", new URLSearchParams(), 1795200000);
+    const a = demoAnswer("/world", new URLSearchParams(), 1584774000);
     expect(a?.status).toBe(200);
-    expect(JSON.parse(a!.body)).toEqual({ t: 1795200000, floors: [], agents: [], beds: 0 });
+    expect(JSON.parse(a!.body)).toEqual({ t: 1584774000, floors: [], agents: [], beds: 0 });
   });
   // (without `beds` the page refused it on every poll and drew nothing)
   it("a world the page takes", () => {
-    expect(() => parseWorld(JSON.parse(demoAnswer("/world", new URLSearchParams(), 1795200000)!.body))).not.toThrow();
+    expect(() => parseWorld(JSON.parse(demoAnswer("/world", new URLSearchParams(), 1584774000)!.body))).not.toThrow();
   });
   it("refuses every other live answer, the socket card's last hour (/power) and the heat card's (/heat) included", () => {
     // (/text among them: what a live agent writes or reads is nothing a demo, a recording's server, may answer)

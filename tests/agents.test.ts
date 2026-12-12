@@ -9,7 +9,7 @@ import { bridgeFrom, gather, heldSource, parseBridge, readAgentState, type Agent
 import { DIALOG } from "../src/server/dialog";
 import { newSession, readLine, Reader, type Session } from "../src/server/reader";
 
-const NOW = 1793740000;
+const NOW = 1584784000;
 const iso = (t: number) => new Date(t * 1000).toISOString();
 const use = (id: string, name: string, input: object, t: number) =>
   JSON.stringify({ type: "assistant", timestamp: iso(t), message: { content: [{ type: "tool_use", id, name, input }] } });
@@ -54,20 +54,20 @@ describe("the agent-state document (AC1)", () => {
 
   it("is the shape under Usage Examples, from the logs, herdr and Command Bridge", () => {
     expect(doc).toEqual({
-      t: 1793740000.0,
+      t: 1584784000.0,
       agents: [
-        { lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: 1793739990.0,
+        { lane: "worker-a", up: true, lead: null, leads: false, activity: "working", since: 1584783990.0,
           // (the Edit has no result in its log yet: open; the brief's came at NOW - 19)
-          doing: { tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1793739995.0, open: true },
-          recent: [{ tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1793739995.0, open: true },
-            { tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "brief", op: null, t: 1793739980.0, open: false }],
-          voice: null, briefing: { with: "worker-b", dir: "to", t: 1793739980.0, said: 1793739980.0 }, jobs: [], context: null,
+          doing: { tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1584783995.0, open: true },
+          recent: [{ tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1584783995.0, open: true },
+            { tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "brief", op: null, t: 1584783980.0, open: false }],
+          voice: null, briefing: { with: "worker-b", dir: "to", t: 1584783980.0, said: 1584783980.0 }, jobs: [], context: null,
           // (no sub-agent in it: its own session is the lane's word, and it has no copies)
-          own: { activity: "working", since: 1793739990.0 }, subs: [] },
-        { lane: "worker-b", up: true, lead: null, leads: true, activity: "idle", since: 1793739900.0, doing: null, recent: [],
-          voice: "listening", briefing: { with: "worker-a", dir: "from", t: 1793739980.0 }, jobs: [], context: null, own: { activity: "idle", since: 1793739900.0 }, subs: [] },
-        { lane: "worker-c", up: false, lead: "worker-b", leads: false, activity: "idle", since: 1793730000.0, doing: null, recent: [], voice: null, briefing: null, jobs: [], context: null,
-          own: { activity: "idle", since: 1793730000.0 }, subs: [] },
+          own: { activity: "working", since: 1584783990.0 }, subs: [] },
+        { lane: "worker-b", up: true, lead: null, leads: true, activity: "idle", since: 1584783900.0, doing: null, recent: [],
+          voice: "listening", briefing: { with: "worker-a", dir: "from", t: 1584783980.0 }, jobs: [], context: null, own: { activity: "idle", since: 1584783900.0 }, subs: [] },
+        { lane: "worker-c", up: false, lead: "worker-b", leads: false, activity: "idle", since: 1584774000.0, doing: null, recent: [], voice: null, briefing: null, jobs: [], context: null,
+          own: { activity: "idle", since: 1584774000.0 }, subs: [] },
       ],
     });
   });
@@ -543,16 +543,16 @@ describe("an agent being torn down goes to bed, no hand up", () => {
   // (a made-up stretch, its clock read from the file's own NOW: `hh:mm:ss` after it)
   const T = (hms: string) => NOW + hms.split(":").reduce((s, p) => s * 60 + Number(p), 0);
   const turn = [
-    use("toolu_B1", "Bash", { command: "command-bridge watch --lane lyra --background", run_in_background: true }, T("00:28:24")),
-    result("toolu_B1", T("00:28:26"), "Command running in background with ID: bw1. Output is being written to: C:/tmp/tasks/bw1.output"),
-    JSON.stringify({ type: "assistant", timestamp: iso(T("00:28:33")), message: { content: [{ type: "text", text: "Listening again." }] } }),
-    JSON.stringify({ type: "system", subtype: "turn_duration", durationMs: 90000, timestamp: iso(T("00:28:33.548")), isMeta: false }),
+    use("toolu_B1", "Bash", { command: "command-bridge watch --lane lyra --background", run_in_background: true }, T("00:28:20")),
+    result("toolu_B1", T("00:28:25"), "Command running in background with ID: bw1. Output is being written to: C:/tmp/tasks/bw1.output"),
+    JSON.stringify({ type: "assistant", timestamp: iso(T("00:28:30")), message: { content: [{ type: "text", text: "Listening again." }] } }),
+    JSON.stringify({ type: "system", subtype: "turn_duration", durationMs: 90000, timestamp: iso(T("00:28:30.500")), isMeta: false }),
   ];
   const exiting = [
     JSON.stringify({ type: "cost-state", sessionId: "s2" }),
     JSON.stringify({ type: "last-prompt", lastPrompt: "…", leafUuid: "x" }),
     JSON.stringify({ type: "cost-state", sessionId: "s2" }),
-    JSON.stringify({ type: "queue-operation", operation: "enqueue", timestamp: iso(T("00:37:01.412")), sessionId: "s2",
+    JSON.stringify({ type: "queue-operation", operation: "enqueue", timestamp: iso(T("00:37:00.500")), sessionId: "s2",
       content: "<task-notification>\n<task-id>bw1</task-id>\n<tool-use-id>toolu_B1</tool-use-id>\n<status>killed</status>\n<summary>Background command \"Listen in the background\" was stopped</summary>\n</task-notification>" }),
   ];
   const BR = parseBridge({ lanes: ["lyra"] });

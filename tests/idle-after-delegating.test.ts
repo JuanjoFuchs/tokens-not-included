@@ -11,7 +11,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { Fold } from "../src/server/fold";
 import { newSession, readLine } from "../src/server/reader";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString(), j = (o: object) => JSON.stringify(o);
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString(), j = (o: object) => JSON.stringify(o);
 const use = (t: number, id: string, name: string, input: object, side = false) => j({ type: "assistant", timestamp: iso(t), ...(side ? { isSidechain: true } : {}), message: { content: [{ type: "tool_use", id, name, input }] } });
 const res = (t: number, id: string, content: string, side = false) => j({ type: "user", timestamp: iso(t), ...(side ? { isSidechain: true } : {}), message: { content: [{ type: "tool_result", tool_use_id: id, content }] } });
 // (a turn's closing text, as the harness writes it: `stop_reason: end_turn`)

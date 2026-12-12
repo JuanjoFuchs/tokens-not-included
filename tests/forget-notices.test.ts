@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { Draft } from "../src/server/contract";
 import { adaptLine, forgetIdle, newLogState, type LogState } from "../src/server/claude-code";
 
-const T = 1793740000;
+const T = 1584774000;
 const iso = (t: number) => new Date(t * 1000).toISOString();
 const AG = "a0000000000000001", L = "toolu_launch1", J = "toolu_job1";
 const launch = (t: number) => JSON.stringify({ type: "assistant", timestamp: iso(t), cwd: "D:/w/shop",

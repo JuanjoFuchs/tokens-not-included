@@ -16,9 +16,10 @@ import { DEFAULT_CHANNELS } from "../../src/server/claude-code";
 import type { EntitiesDoc, GenericEvent } from "../../src/server/contract";
 import { rulesHash } from "../../src/server/rules";
 import { check } from "../schema-check";
+import { AGENTS } from "../made-agents";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SRC = join(REPO, "tests", "fixtures", "agent-logs", "projects", "p1"), LEAD = "67fa7153-ca67-4183-9858-23596d3cd348";
+const SRC = join(REPO, "tests", "fixtures", "agent-logs", "projects", "p1"), LEAD = AGENTS.lead;
 // (a home under the ignored .vitest/, not %TEMP%, where each open of a just-appended file costs 20 to 35 ms)
 mkdirSync(join(REPO, ".vitest", "tmp"), { recursive: true });
 const root = mkdtempSync(join(REPO, ".vitest", "tmp", "gatherer-")), dist = join(root, "dist"), cfg = join(root, "cfg"), proj = join(cfg, "projects", "p1");
@@ -67,27 +68,39 @@ const entitiesFile = () => readFileSync(join(state, "entities.json"), "utf8");
  * IT WAITS WHILE THE GATHERER MOVES (the commit hook's flakes): a fixed 15 s failed "never caught up"
  * under a commit hook's load, in a run where nothing was wrong. Now it fails only when neither the stream nor the entities
  * document has moved for STALL_MS: a slow gatherer is slower, a stuck one is still caught. */
+// AND /entities SERVES THAT SAME SNAPSHOT: the gatherer writes entities.json first and hands the snapshot to its serving
+// thread after, so a test that read the file's seq and asked /entities at once could get the snapshot before it (a 304
+// asked for the older tag came back 200 once the newer one landed, on a slow machine)
 const STALL_MS = 15_000;
 async function settled(): Promise<number> {
-  let moved = Date.now(), was = "", last = 0, doc = -1, missing: string[] = [];
+  let moved = Date.now(), was = "", last = 0, doc = -1, served = -1, missing: string[] = [];
   for (; Date.now() - moved < STALL_MS; await sleep(40)) {
     const evs = kept(), seen = new Set(evs.map((e) => e.call));
     last = evs.at(-1)?.seq ?? 0;
     try { doc = JSON.parse(entitiesFile()).seq; } catch { /* mid-rename */ }
     if (`${last}|${doc}` !== was) { was = `${last}|${doc}`; moved = Date.now(); }
     missing = [...owed].filter((id) => !seen.has(id));
-    if (missing.length) continue;
-    if (doc === last) return last;
+    if (missing.length || doc !== last) continue;
+    served = await servedSeq();
+    if (served === last) return last;
   }
-  throw new Error(stallReport({ stallMs: STALL_MS, last, doc, missing, alive: proc.exitCode === null, stderr: errs.join("") }));
+  throw new Error(stallReport({ stallMs: STALL_MS, last, doc, served, missing, alive: proc.exitCode === null, stderr: errs.join("") }));
+}
+/** The seq of the snapshot /entities serves now; -1 for an answer that isn't a ready snapshot. */
+async function servedSeq(): Promise<number> {
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/entities`);
+    const seq = (await r.json() as EntitiesDoc).seq;
+    return r.status === 200 && typeof seq === "number" ? seq : -1;
+  } catch { return -1; }
 }
 /** WHY IT STOPPED, SAID AT ONCE (AC4b went red at 15 097 ms under a hook's load, 9 of 9 alone, and
  *  the message said only "stopped", so whether the gatherer was starved, stuck on a call it never ended, or gone couldn't be
  *  read): the stream's and the document's last seq, the calls written and never seen (how many, the first few), whether the
  *  process still runs, and the tail of its stderr. */
-function stallReport(s: { stallMs: number; last: number; doc: number; missing: readonly string[]; alive: boolean; stderr: string }): string {
+function stallReport(s: { stallMs: number; last: number; doc: number; served: number; missing: readonly string[]; alive: boolean; stderr: string }): string {
   const tail = s.stderr.trim().split("\n").slice(-5).join(" | ");
-  return `the gatherer stopped: no event or entities document for ${s.stallMs / 1000} s; stream at seq ${s.last}, entities document at ${s.doc}; `
+  return `the gatherer stopped: no event or entities document for ${s.stallMs / 1000} s; stream at seq ${s.last}, entities document at ${s.doc}, /entities serving ${s.served}; `
     + `${s.missing.length} call(s) written and never on the stream${s.missing.length ? ` (${s.missing.slice(0, 3).join(", ")}${s.missing.length > 3 ? ", ..." : ""})` : ""}; `
     + `process ${s.alive ? "still running" : "gone"}${tail ? `; stderr: ${tail}` : "; no stderr"}`;
 }
@@ -144,7 +157,7 @@ beforeAll(async () => {
   for (const n of readdirSync(join(SRC, LEAD, "subagents")).filter((n) => n.endsWith(".meta.json"))) copyFileSync(join(SRC, LEAD, "subagents", n), join(proj, LEAD, "subagents", n));
   // a stream already kept: a day file 8 days old (gone at start: past 7) and yesterday's, seq 3 and 4
   mkdirSync(events, { recursive: true });
-  const old = (seq: number) => JSON.stringify({ seq, t: 1793000000 + seq, harness: "claude-code", schema: 1, agent: "s-old", name: null, parent: null, kind: "compact" }) + "\n";
+  const old = (seq: number) => JSON.stringify({ seq, t: 1584774000 + seq, harness: "claude-code", schema: 1, agent: "s-old", name: null, parent: null, kind: "compact" }) + "\n";
   writeFileSync(join(events, `${daysAgo(8)}.jsonl`), old(1) + old(2));
   writeFileSync(join(events, `${daysAgo(1)}.jsonl`), old(3) + old(4));
   // and the last run's entities document, its totals made by other rules

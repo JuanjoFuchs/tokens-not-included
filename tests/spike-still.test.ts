@@ -20,7 +20,7 @@ describe("the held heat card's still, planned", () => {
     expect(p.spike_tokens).toBe(99_500);
   });
   it("the spike is all inside one five minutes, settled over a minute before the page asks, after an hour to be usual against", () => {
-    const p = plan(), s = (iso: string) => Date.parse(iso) / 1000, now = s("2030-01-01T12:00:00.000Z");
+    const p = plan(), s = (iso: string) => Date.parse(iso) / 1000, now = s("2020-03-21T12:00:00.000Z");
     expect(now - s(p.spike_from)).toBeLessThanOrEqual(180);
     expect(now - s(p.spike_to)).toBeGreaterThanOrEqual(100);
     expect(now - s(p.first)).toBe(3300);

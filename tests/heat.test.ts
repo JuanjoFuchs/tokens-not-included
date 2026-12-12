@@ -11,7 +11,7 @@ import { heated, heatOf, heatSeriesOf, HEAT_WINDOW_S } from "../src/server/heat"
 import { lastHour, POWER_WINDOW_S, seriesOf } from "../src/server/power";
 import type { World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const files = (p: string) => (p.startsWith("D:/w/shop/") ? { repo: "shop", note: null, rel: p.slice("D:/w/shop/".length) } : { repo: null, note: null });
 let seq = 0;
 const tok = (input: number) => ({ input, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 });

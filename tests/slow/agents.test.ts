@@ -256,7 +256,12 @@ describe("tni-agents and TNI's /agents", () => {
     // (a notice the watch dropped is a diagnostic, read at the next scan since the AC4b card: no error; so is the
     // line saying what the first document waited for, written at every start; and a slow scan's parts, a diagnostic)
     expect(gatherer.err().split("\n").filter((l) => l && !/changed with no notice from the watch|the first document's wait is over|a scan took/.test(l))).toEqual([]);
-    expect(JSON.parse(readFileSync(file, "utf8")).t).toBeGreaterThan(t0);                     // and the gatherer kept writing
+    // and the gatherer kept writing. ITS NEXT WRITE IS WAITED FOR, NOT HOPED FOR: it writes once a second (agents-main.ts
+    // TICK_MS) and nothing from outside makes it sooner, and a fast machine had all the reads above done in under a second
+    // (927 ms, the whole test), so no write fell among them and this failed with nothing wrong. Seconds here are a backstop
+    const written = () => JSON.parse(readFileSync(file, "utf8")).t as number;
+    for (const end = Date.now() + 15_000; written() <= t0 && Date.now() < end;) await sleep(20);
+    expect(written()).toBeGreaterThan(t0);
   }, 120_000);
 
   // (the gatherer keeps running, so the contract stays the source: no log moves, and each second's document differs only in

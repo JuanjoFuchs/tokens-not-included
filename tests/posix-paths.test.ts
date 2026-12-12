@@ -7,7 +7,7 @@ import { newSession, readLine } from "../src/server/reader";
 import { lookedPaths } from "../src/server/shell";
 
 const ID = "c0ffee22-0000-4000-8000-000000000002";
-const NOW = 1_795_468_000;
+const NOW = 1_584_774_000;
 const iso = (t: number) => new Date(t * 1000).toISOString();
 const record = (cwd: string, content: object[]) => JSON.stringify({ type: "assistant", timestamp: iso(NOW - 10), cwd,
   message: { id: "m1", content } });

@@ -9,7 +9,7 @@ import { withFeed } from "../src/server/counts";
 import { ran, Runs, RUNS_WINDOW_S, runsOf } from "../src/server/runs";
 import type { World } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const files = (p: string) => (p.startsWith("D:/w/shop/") ? { repo: "shop", note: null, rel: p.slice("D:/w/shop/".length) } : { repo: null, note: null });
 let seq = 0;
 const base = (t: number, agent = "S1") => ({ seq: ++seq, t, agent, name: agent === "S1" ? "vega" : null, parent: agent === "S1" ? null : "S1" });

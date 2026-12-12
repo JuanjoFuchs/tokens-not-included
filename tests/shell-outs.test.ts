@@ -1,4 +1,4 @@
-// NO SHELL-OUT ASSUMES WINDOWS WITHOUT ITS POSIX BRANCH (spec 006 FR6(e)). TNI runs from a clone on Windows, macOS and
+// NO SHELL-OUT ASSUMES WINDOWS WITHOUT ITS POSIX BRANCH (spec 006 FR6(e)). TNI runs from a clone on Windows and
 // Linux, so a shipped file that starts a process and names something only Windows has (a `.cmd` launcher, SystemRoot,
 // taskkill, tasklist, wmic, ComSpec, cmd.exe, powershell) must test the platform in the same definition and take
 // another way elsewhere. Read from the files themselves, so a new shell-out is held to it by what it does.

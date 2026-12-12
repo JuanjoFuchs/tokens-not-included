@@ -1,5 +1,5 @@
 // A FILE DOCUMENT'S CONTRACT WAITS FOR THE STREAM'S READ (AC11 chunk 1: an agent's `say`, read from the log by
-// the file at its 712.473 document, reached the stream's follower only after the contract of that time was built, so the
+// the file at one document, reached the stream's follower only after the contract of that time was built, so the
 // pair differed by latency alone). The contract for a file document at `t` is built only once the stream has read the logs
 // at or after `t`: then everything the file had read is in the stream (the follower's hold keeps what came after `t` out).
 // A gatherer that sends no reads (an older one) falls back to the hold alone, as before.
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverage, pairTarget, READ_MAX_S } from "../src/server/follow";
 
-const T = 1584774000.473;
+const T = 1584774000.5;
 
 describe("the stream's read and a file document's time", () => {
   it("a read at or after the document's time covers it", () => {

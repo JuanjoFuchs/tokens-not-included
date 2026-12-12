@@ -11,9 +11,17 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": ["worker-b"], "clock": {"since":1584781200,"jobs":[]}, "working": true,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 1
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
             }
           }
         ]
@@ -27,10 +35,13 @@
             "art": "station:doctor",
             "label": "command-bridge",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -38,7 +49,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -47,11 +57,12 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -64,7 +75,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -81,26 +94,50 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": ["worker-b"], "clock": {"since":1584781200,"jobs":[]}, "working": true,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 2
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781200,
+              "jobs": []
             }
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "magnus": 2
-            }
+              "magnus": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "magnus": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -108,7 +145,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -117,11 +153,12 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -134,7 +171,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -151,26 +190,45 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": [], "clock": null, "working": false,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 3
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
       {
-        "key": "$ commands",
-        "label": "$ commands",
+        "key": "$ command-bridge",
+        "label": "$ command-bridge",
         "stations": [
           {
-            "key": "$ commands|m|command-bridge",
-            "art": "station:doctor",
-            "label": "command-bridge",
+            "key": "$ command-bridge|m|say",
+            "art": "machine:bridge",
+            "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
-              "magnus": 2
-            }
+              "magnus": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
+          },
+          {
+            "key": "$ command-bridge|m|watch",
+            "art": "machine:bridge",
+            "label": "watch",
+            "lit": true,
+            "touching": null,
+            "shares": {
+              "magnus": 1
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -178,7 +236,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -193,11 +250,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -216,7 +274,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -233,10 +293,13 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": [], "clock": null, "working": false,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 4
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -249,30 +312,39 @@
             "art": "station:status",
             "label": "status",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|say",
             "art": "machine:bridge",
             "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|watch",
             "art": "machine:bridge",
             "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -280,7 +352,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -295,11 +366,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -318,7 +390,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -335,10 +409,13 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": [], "clock": null, "working": false,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 5
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -351,30 +428,39 @@
             "art": "machine:bridge",
             "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|status",
             "art": "station:status",
             "label": "status",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|say",
             "art": "machine:bridge",
             "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -382,7 +468,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -397,11 +482,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -420,7 +506,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -437,9 +525,17 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": ["worker-b"], "clock": {"since":1584781215,"jobs":[]}, "working": true,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 6
+            },
+            "working": true,
+            "workedBy": [
+              "worker-b"
+            ],
+            "clock": {
+              "since": 1584781215,
+              "jobs": []
             }
           }
         ]
@@ -453,30 +549,39 @@
             "art": "machine:bridge",
             "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|watch",
             "art": "machine:bridge",
             "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|status",
             "art": "station:status",
             "label": "status",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -484,7 +589,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -493,11 +597,12 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -510,7 +615,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -527,10 +634,13 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": [], "clock": null, "working": false,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 7
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -543,30 +653,39 @@
             "art": "machine:bridge",
             "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|watch",
             "art": "machine:bridge",
             "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|status",
             "art": "station:status",
             "label": "status",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -574,7 +693,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -589,11 +707,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -612,7 +731,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2
@@ -629,10 +750,13 @@
             "art": "machine:script",
             "label": "cart.ts",
             "lit": true,
-            "touching": "cart.ts", "workedBy": [], "clock": null, "working": false,
+            "touching": "cart.ts",
             "shares": {
               "worker-b": 8
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       },
@@ -645,30 +769,39 @@
             "art": "machine:bridge",
             "label": "watch",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 3
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|say",
             "art": "machine:bridge",
             "label": "say",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 2
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           },
           {
             "key": "$ command-bridge|m|status",
             "art": "station:status",
             "label": "status",
             "lit": true,
-            "touching": null, "workedBy": [], "clock": null, "working": false,
+            "touching": null,
             "shares": {
               "magnus": 1
-            }
+            },
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -676,7 +809,6 @@
     "agents": [
       {
         "lane": "magnus",
-        "run": null,
         "color": "#e05f5f",
         "at": "cafe",
         "since": 1584781191,
@@ -691,11 +823,12 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": false,
+        "run": null
       },
       {
         "lane": "worker-b",
-        "run": null,
         "color": "#4f8fe0",
         "at": {
           "floor": "shop",
@@ -714,7 +847,9 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null,
+        "working": true,
+        "run": null
       }
     ],
     "beds": 2

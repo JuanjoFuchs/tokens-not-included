@@ -4,7 +4,7 @@
 
 export const SCHEMA = 1;
 
-export type Kind = "call" | "result" | "agent_start" | "agent_end" | "compact" | "state" | "message" | "usage" | "terminals" | "name" | "spend";
+export type Kind = "call" | "result" | "agent_start" | "agent_end" | "compact" | "state" | "message" | "usage" | "terminals" | "name" | "spend" | "held";
 export type Op = "read" | "edit" | "write" | "run" | "search" | "fetch" | "launch" | null;
 export type State = "working" | "waiting_person" | "waiting_agent" | "idle" | "ended";
 export type Channel = "spawn" | "return" | "note" | "mail" | "speech" | "prompt" | "reply";
@@ -34,6 +34,8 @@ export type Outcome = "ok" | "error" | "interrupted" | "abandoned";
  *   never text; the price is the reader's judgement. Additive in schema 1 (the overlays' attribution, JJ).
  * - `name`: the agent's name, when its log names it or names it anew (its `name` field, no other): a session that names
  *   itself and then does nothing of its own for a while is known by its name at once (AC11 chunk 1). Additive.
+ * - `held`: the files that entered the agent's context (`enter`, each replacing one of its path) and left it (`leave`), when
+ *   its entity's `held` changes; `known` false, both empty: what it holds can't be told any more. Additive.
  * Consumers ignore kinds and fields they don't know (schema 1 grows additively).
  */
 export interface GenericEvent {
@@ -80,7 +82,7 @@ export interface GenericEvent {
    * some or all of its duration was a wait on them, not a run (./permission.ts splitWait). Absent when a rule or the
    * mode allowed it. Additive in schema 1. */
   permission?: "person";
-  used?: number; model?: string | null;
+  window?: number; used?: number; model?: string | null;
   /** On a `spend`, and on a `call`: the assistant message's id (the call's: the message it was made in). */
   msg?: string;
   /** call: it reads a background job's output, the job this call id launched; it is placed where that call was. */
@@ -92,6 +94,8 @@ export interface GenericEvent {
   type?: string | null; desc?: string | null;
   state?: State;
   from?: string; to?: Party[]; channel?: Channel;
+  /** On a `held`. `past`, when what was let go changed: the whole list, replacing the last one said. */
+  known?: boolean; enter?: HeldFile[]; leave?: string[]; past?: PastFile[];
 }
 /** An assistant message's tokens (a `spend`'s): counts only. */
 export interface SpendTokens { input: number; output: number; cache_read: number; cache_write_5m: number; cache_write_1h: number }
@@ -102,7 +106,7 @@ export type Party = string | Address;
  * gatherer resolves it and never writes it to the stream. */
 export interface Address { kind: "address"; value: string; name?: string }
 /** An event as an adapter makes it, before the stream numbers it. */
-export type Draft = Omit<GenericEvent, "seq" | "harness" | "schema" | "rules">;
+export type Draft = Omit<GenericEvent, "seq" | "harness" | "schema" | "rules"> & { harness?: string };
 
 /** Per file, fleet.py's record: reads, edits and writes, characters written and read, the newest touch and what it was. */
 export interface FileTotal { read: number; edit: number; write: number; t: number; chars: number; last_op: "read" | "edit" | "write" | null }
@@ -127,13 +131,24 @@ export interface Entity {
   /** Its own calls running now, oldest first: begun, their end not yet in its log (a background job's included). */
   open_calls: OpenCallInfo[];
   /** The tokens its model last saw, from its newest `usage` or a newer compaction's `post`; null when none. */
-  context: { used: number; model: string | null; t: number } | null;
+  context: { window?: number; used: number; model: string | null; t: number } | null;
+  /** The files in its context now (held.ts): its own, not its sub-agents'; none once it has ended; null when that can't be
+   * told (another harness, a compaction that doesn't say what it kept), which is not "none". */
+  held: HeldFile[] | null;
+  /** The files its compactions let go and nothing brought back, each with how many context windows ago it was last held;
+   * absent until said, null when what it holds can't be told. */
+  past?: PastFile[] | null;
 }
+/** A file in an agent's context: its path, since when (the oldest record still holding it), and whether only in part. */
+export interface HeldFile { path: string; since: number; part: boolean }
+/** A file a compaction let go: its path, how many context windows ago it was last held (1: the one before this one, up to
+ * held.ts's PAST_WINDOWS), and whether only a part of it was. */
+export interface PastFile { path: string; ago: number; part: boolean }
 export interface CommitDir { n: number; t: number }
 /** The snapshot with no totals (`GET /entities?totals=0`): every agent's own record without `files`, `commands`, `commits`,
  * `last_commit` and `commit_dirs`, answered from a start's first step, while the totals are still being rebuilt. */
 export type EntityNoTotals = Omit<Entity, "files" | "commands" | "commits" | "last_commit" | "commit_dirs">;
-export interface EntitiesNoTotalsDoc { schema: number; t: number; seq: number; oldest: number | null; totals: false; terminals: string[] | null; agents: EntityNoTotals[] }
+export interface EntitiesNoTotalsDoc { schema: number; t: number; seq: number; oldest: number | null; totals: false; terminals: string[] | null; held_rev: string; agents: EntityNoTotals[] }
 /** A call still running: its id, tool, first program and subcommand, when it began, whether in the background, and what
  * it waits on if it only waits. */
 export interface OpenCallInfo { call: string; tool: string; cmd: string | null; sub: string | null; t: number; bg: boolean; waits?: Waits }
@@ -141,7 +156,8 @@ export interface OpenCallInfo { call: string; tool: string; cmd: string | null; 
 /** `window_s`: every entity's `files` and `commands` count calls from the last this many seconds before `t` (the stream
  * itself keeps 7 days, apart from it). */
 /** `terminals`: the names on the terminal panes holding a running agent now, null when none could be read. */
-export interface EntitiesDoc { schema: number; t: number; seq: number; oldest: number | null; window_s: number; terminals: string[] | null; agents: Entity[] }
+/** `held_rev`: a mark of every entity's `held` together, the same while none changes: a reader of those alone stops there. */
+export interface EntitiesDoc { schema: number; t: number; seq: number; oldest: number | null; window_s: number; terminals: string[] | null; held_rev: string; agents: Entity[] }
 /** In the snapshot's place while a start rebuilds the totals (`entities.json`, and `/entities` with a 503): no totals at
  * all, so a reader never takes partial or old ones for current. `progress`: the share of the window's logs read, 0 to 1;
  * `since`: when the rebuild began (epoch s). */

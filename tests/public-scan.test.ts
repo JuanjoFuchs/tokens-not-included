@@ -32,7 +32,22 @@ describe("every category, read by the scan", () => {
     "turns.jsonl": JSON.stringify({ lane: "a", text: "hi" }) + "\n", [`${sid}.txt`]: "x\n",
     // (what a line says about people is read in every text: a data file, a string, a note)
     "said.json": JSON.stringify({ note: PROSE.dated }) + "\n", "said.ts": `const s = ${JSON.stringify(PROSE.dated)};\n`,
-    "said.txt": `${PROSE.who}\n`, "lanes.json": JSON.stringify({ name: "vela", lane: "orion" }) + "\n" };
+    "said.txt": `${PROSE.who}\n`, "lanes.json": JSON.stringify({ name: "vela", lane: "orion" }) + "\n",
+    // (apt's setup log: a package version ends in four dotted numbers glued to the distribution's name, no address)
+    "apt.txt": "libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).\n"
+      + "fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).\n",
+    // (an address after punctuation, or glued to a word, is still one)
+    "addr.txt": `host=${PLANT.ip} (${PLANT.ip}) :${PLANT.ip}\n`, "glued.txt": `server_${PLANT.ip}\n`, "glued2.txt": `x${PLANT.ip}\n`,
+    // (a distribution's name not in a version's tail is any other word)
+    "ubuntu.txt": `ubuntu${PLANT.ip}\n`,
+    // (the exemption is for a tail right before the address: an address later on a line that holds a version is still one)
+    "after.txt": `pkg (1.2-0ubuntu0.24.04.5) from ${PLANT.ip}\n`,
+    // (a home network's addresses are addresses too; and a bare dotted quad, no distribution's name before it, can't be told
+    // from one, so it is one; written in parts, so this file holds none)
+    "lan.txt": `${["192", "168", "1", "20"].join(".")}\n${["10", "0", "0", "5"].join(".")}\n`,
+    "bare.txt": `version ${["24", "4", "0", "5"].join(".")}\n`,
+    // (a sentence's full stop after an address leaves it an address)
+    "sentence.txt": `My laptop is ${["192", "168", "1", "169"].join(".")}.\n` };
   const prose = { ...Object.fromEntries(Object.entries({ ...PLANT, ...PROSE }).map(([k, v]) => [k, `A change\n\n${v}\n`])),
     clean: "A change\n\nWhat it does, and why.\n",
     // (a `#` line is read too: a pull request's heading, or a message `git commit -m` kept whole)
@@ -56,7 +71,12 @@ describe("every category, read by the scan", () => {
   it("a dated quote of the owner in a .json or a TS string, and an agent named as the one who acted in a note, are hits", () => {
     expect([got.files["said.json"], got.files["said.ts"], got.files["said.txt"]]).toEqual([[[1, "dated"]], [[1, "dated"]], [[1, "who"]]]);
   });
-  it("a lane's name in a file's data is no hit", () => {
+  it("a package version in apt's log is no address; an address after punctuation, or glued to a word, is", () => {
+    expect([got.files["apt.txt"], got.files["addr.txt"]]).toEqual([[], [[1, "ip"]]]);
+    expect([got.files["glued.txt"], got.files["glued2.txt"], got.files["ubuntu.txt"]]).toEqual([[[1, "ip"]], [[1, "ip"]], [[1, "ip"]]]);
+    expect(got.files["after.txt"]).toEqual([[1, "ip"]]);
+    expect([got.files["lan.txt"], got.files["bare.txt"], got.files["sentence.txt"]]).toEqual([[[1, "ip"], [2, "ip"]], [[1, "ip"]], [[1, "ip"]]]);
+  });  it("a lane's name in a file's data is no hit", () => {
     expect(got.files["lanes.json"]).toEqual([]);
   });
   // (the team's names are private, kept in the release folder the public copy leaves out: the case reads one from there,

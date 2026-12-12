@@ -10,7 +10,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { normalizeStages } from "../src/server/shell";
 import { newWorldMemory, step } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const base = (seq: number, t: number) => ({ seq, t, agent: "s1", name: "vega", parent: null });
 const shell = (seq: number, t: number, runs: [string, string | null][], extra: Partial<ContractEvent> = {}): ContractEvent =>
   ({ ...base(seq, t), kind: "call", tool: "PowerShell", op: "run", path: null, cmd: runs[0]?.[0] ?? null, sub: runs[0]?.[1] ?? null, runs, call: `c${seq}`, bg: false, ...extra });

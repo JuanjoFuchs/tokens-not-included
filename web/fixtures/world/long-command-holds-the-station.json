@@ -2,26 +2,26 @@
   { "t": 1584781200,
     "floors": [ { "key": "$ commands", "label": "$ commands", "stations": [
       { "key": "$ commands|m|npm", "art": "machine:script", "label": "npm", "lit": true, "touching": null, "workedBy": ["worker-a"], "clock": {"since":1584781199.5,"jobs":[]}, "working": true, "shares": { "worker-a": 1 } } ] } ],
-    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null } ],
+    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": true } ],
     "beds": 2 },
   { "t": 1584781205,
     "floors": [ { "key": "$ commands", "label": "$ commands", "stations": [
       { "key": "$ commands|m|npm", "art": "machine:script", "label": "npm", "lit": true, "touching": null, "workedBy": ["worker-a"], "clock": {"since":1584781199.5,"jobs":[]}, "working": true, "shares": { "worker-a": 1 } } ] } ],
-    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null } ],
+    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": true } ],
     "beds": 2 },
   { "t": 1584781210,
     "floors": [ { "key": "$ commands", "label": "$ commands", "stations": [
       { "key": "$ commands|m|npm", "art": "machine:script", "label": "npm", "lit": true, "touching": null, "workedBy": ["worker-a"], "clock": {"since":1584781199.5,"jobs":[]}, "working": true, "shares": { "worker-a": 1 } } ] } ],
-    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null } ],
+    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": true } ],
     "beds": 2 },
   { "t": 1584781220,
     "floors": [ { "key": "$ commands", "label": "$ commands", "stations": [
       { "key": "$ commands|m|npm", "art": "machine:script", "label": "npm", "lit": true, "touching": null, "workedBy": ["worker-a"], "clock": {"since":1584781199.5,"jobs":[]}, "working": true, "shares": { "worker-a": 1 } } ] } ],
-    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null } ],
+    "agents": [ { "lane": "worker-a", "run": { "since": 1584781199.5, "job": false }, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": true } ],
     "beds": 2 },
   { "t": 1584781230,
     "floors": [ { "key": "$ commands", "label": "$ commands", "stations": [
       { "key": "$ commands|m|npm", "art": "machine:script", "label": "npm", "lit": true, "touching": null, "workedBy": [], "clock": {"since":1584781200,"held":30,"jobs":[]}, "working": false, "shares": { "worker-a": 1 } } ] } ],
-    "agents": [ { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null } ],
+    "agents": [ { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "floor": "$ commands", "station": "$ commands|m|npm", "pose": "hammer" }, "since": 1584781199, "arrive": 1584781199, "action": null, "hold": false, "waiting": false, "thinking": true, "context": null, "working": true } ],
     "beds": 2 }
 ]

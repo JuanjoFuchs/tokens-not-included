@@ -11,7 +11,7 @@ import { transform, type World, type WorldAgent } from "../src/server/world";
 import type { Cast } from "../src/server/faces";
 import { characterOf } from "../src/web/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "vega", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const edit = (file: string, t: number): Doing => ({ tool: "Edit", target: `D:/work/shop/src/${file}`, repo: "shop", note: null, command: null, sub: null, op: "write", t });
 const sub = (id: string, doing: Doing | null, started = T - 5) => ({ id, started, doing, recent: doing ? [doing] : [] });
@@ -81,10 +81,27 @@ describe("a sub-agent is a copy at its own call's station", () => {
     const w = run([T, delegating([sub("a1", edit("cart.ts", T - 1))])], [T + 70, delegating([{ id: "a1", started: T - 5, doing: null, recent: [] }])]);
     expect(copiesOf(w[1]).map((c) => c.at)).toEqual([at("cart.ts", "stand")]);
   });
-  // a sub-agent that has made no call with a place yet has nowhere to stand: it isn't drawn until it has one (never the cafe)
-  it("is not drawn before its first call with a place", () => {
+  // SUB-AGENTS LIVE AS LONG AS THEIR LOGS (the owner's rule 7): a sub-agent's log begins with its own prompt, and its first
+  // call comes seconds later. Before that call it stands at its parent's station, the place the work was handed over from
+  it("before its first call with a place, stands at its parent's station", () => {
+    const grep: Doing = { tool: "Grep", target: null, repo: null, note: null, command: null, sub: null, op: null, t: T - 1 };
+    // (the parent's newest call is Command Bridge's, its loop and never a place of work: its station is its edit's)
+    const status: Doing = { tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "status", op: null, t: T - 2 };
+    const parent = { doing: status, recent: [status, edit("cart.ts", T - 3)], own: { activity: "working" as const, since: T - 20 } };
+    // (its log begun, no call yet; then a call with no place: both stand it at the parent's station)
+    for (const first of [null, grep]) expect(copiesOf(run([T, { ...parent, subs: [sub("a1", first)] }])[0]).map((c) => c.at)).toEqual([at("cart.ts", expect.any(String))]);
+    // (once its own call has a place, it is there; and with no call of the moment after that, it stays where it last really
+    // was, never back at the parent's station)
+    const w = run([T, { ...parent, subs: [sub("a1", null)] }], [T + 3, { ...parent, subs: [sub("a1", edit("pay.ts", T + 2))] }],
+      [T + 70, { ...parent, subs: [sub("a1", null)] }]);
+    expect(copiesOf(w[1]).map((c) => c.at)).toEqual([at("pay.ts")]);
+    expect(copiesOf(w[2]).map((c) => c.at)).toEqual([at("pay.ts", "stand")]);
+  });
+  // a sub-agent with no call of its own and a parent with no station of its own has nowhere to stand: it isn't drawn (never the cafe)
+  it("is not drawn while neither it nor its parent has a station", () => {
     const grep: Doing = { tool: "Grep", target: null, repo: null, note: null, command: null, sub: null, op: null, t: T - 1 };
     expect(copiesOf(run([T, delegating([sub("a1", grep)])])[0])).toEqual([]);
+    expect(copiesOf(run([T, delegating([sub("a1", null)])])[0])).toEqual([]);
   });
 });
 

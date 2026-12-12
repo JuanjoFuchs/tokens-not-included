@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { cleanPixels, fringeWorker, WARM_ID, WARM_PNG, WORKER_SOURCE } from "../src/web/fringe";
+import { CLEAN_WORKERS, cleanPixels, fringeWorker, WARM_ID, WARM_PNG, WORKER_SOURCE } from "../src/web/fringe";
 
 const REPO = join(__dirname, "..");
 const differing = (a: Uint8ClampedArray, b: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
@@ -60,7 +60,7 @@ describe("the worker's message", () => {
   it("action sheets one at a time; a still sheet goes into the worker at once, beside the one already there", async () => {
     const posted: number[] = [];
     const fake = { onmessage: null as null | ((e: { data: { id: number; w?: number; h?: number; data?: ArrayBuffer } }) => void), postMessage: (m: { id: number }) => { posted.push(m.id); } };
-    const w = fringeWorker(() => fake, async () => ({}) as HTMLCanvasElement)!;
+    const w = fringeWorker(() => fake, async () => ({}) as HTMLCanvasElement, 1)!;
     const blob = {} as Blob, done: string[] = [];
     const acts = [0, 1, 2].map((n) => w.clean(blob, false).then(() => { done.push(`acts${n}`); }));
     // (the first action sheet is in the worker; the other two wait)
@@ -82,7 +82,7 @@ describe("the worker's message", () => {
     const posted: { id: number; blob: Blob }[] = [];
     let made = 0;
     const fake = { onmessage: null as null | ((e: { data: { id: number; w?: number; h?: number; data?: ArrayBuffer } }) => void), postMessage: (m: { id: number; blob: Blob }) => { posted.push(m); } };
-    const w = fringeWorker(() => { made++; return fake; }, async () => ({}) as HTMLCanvasElement)!;
+    const w = fringeWorker(() => { made++; return fake; }, async () => ({}) as HTMLCanvasElement, 1)!;
     w.warm(); w.warm();
     expect(made).toBe(1);
     expect(posted.map((p) => p.id)).toEqual([WARM_ID]);
@@ -95,6 +95,65 @@ describe("the worker's message", () => {
     fake.onmessage!({ data: { id: 0, w: 1, h: 1, data: new ArrayBuffer(4) } });
     expect(await done).toBe("acts");
     expect(made).toBe(1);
+  });
+  // (a world of fourteen working agents waited 0.78 s from mounting to its floors against 0.30 s for five: one worker
+  // cleaned every awake agent's still one after another)
+  it("several workers: the stills go in side by side, each to the worker with the fewest sheets, and action sheets still one at a time", async () => {
+    const fakes = [0, 1, 2].map(() => {
+      const f = { posted: [] as number[], onmessage: null as null | ((e: { data: { id: number; w?: number; h?: number; data?: ArrayBuffer } }) => void),
+        postMessage: (m: { id: number }) => { f.posted.push(m.id); } };
+      return f;
+    });
+    let made = 0;
+    const w = fringeWorker(() => fakes[made++], async () => ({}) as HTMLCanvasElement, 3)!;
+    const blob = {} as Blob;
+    const stills = [0, 1, 2, 3].map(() => w.clean(blob, false, true));
+    // (three stills, one in each worker at once; the fourth to the first of the freest)
+    expect(fakes.map((f) => f.posted)).toEqual([[0, 3], [1], [2]]);
+    const acts = [0, 1].map(() => w.clean(blob, false));
+    // (one action sheet in, to the freest worker; the other waits)
+    expect(fakes.map((f) => f.posted)).toEqual([[0, 3], [1, 4], [2]]);
+    const answer = async (f: (typeof fakes)[number], id: number) => { f.onmessage!({ data: { id, w: 1, h: 1, data: new ArrayBuffer(4) } }); await new Promise((ok) => setTimeout(ok, 0)); };
+    // (its answer lets the next action sheet in, to the first of the freest: workers 1 and 2 hold one each)
+    await answer(fakes[1], 4);
+    expect(fakes.map((f) => f.posted)).toEqual([[0, 3], [1, 4, 5], [2]]);
+    await answer(fakes[0], 0); await answer(fakes[0], 3); await answer(fakes[1], 1); await answer(fakes[2], 2); await answer(fakes[1], 5);
+    await Promise.all([...stills, ...acts]);
+    expect(made).toBe(3);
+  });
+  // (a worker that fails never answers: its sheets would wait for ever, a still holding the floors back STILLS_WAIT_MS)
+  it("a worker that fails hands its sheets to one still alive, takes no more, and with none left alive a sheet fails", async () => {
+    type Fake = { posted: number[]; onerror?: ((e: unknown) => void) | null; onmessage: null | ((e: { data: { id: number; w?: number; h?: number; data?: ArrayBuffer } }) => void); postMessage(m: { id: number }): void };
+    const fakes: Fake[] = [0, 1].map(() => { const f: Fake = { posted: [], onmessage: null, postMessage: (m) => { f.posted.push(m.id); } }; return f; });
+    let made = 0;
+    const w = fringeWorker(() => fakes[made++], async () => ({}) as HTMLCanvasElement, 2)!;
+    const blob = {} as Blob, done: string[] = [];
+    const s0 = w.clean(blob, false, true).then(() => done.push("s0"), () => done.push("s0 failed"));
+    const a0 = w.clean(blob, false).then(() => done.push("a0"), () => done.push("a0 failed"));
+    expect(fakes.map((f) => f.posted)).toEqual([[0], [1]]);
+    // (worker 0 fails with still 0 in it: the still goes to worker 1, beside action sheet 1)
+    fakes[0].onerror!(new Error("gone"));
+    expect(fakes.map((f) => f.posted)).toEqual([[0], [1, 0]]);
+    // (a later still goes to worker 1 too, never to the failed one)
+    const s2 = w.clean(blob, false, true).then(() => done.push("s2"), () => done.push("s2 failed"));
+    expect(fakes.map((f) => f.posted)).toEqual([[0], [1, 0, 2]]);
+    // (worker 1 fails too: what it held fails, and so does whatever comes after)
+    fakes[1].onerror!(new Error("gone"));
+    const a3 = w.clean(blob, false).then(() => done.push("a3"), () => done.push("a3 failed"));
+    await Promise.all([s0, a0, s2, a3]);
+    expect(done.sort()).toEqual(["a0 failed", "a3 failed", "s0 failed", "s2 failed"]);
+  });
+  it("the page makes its workers at the pool's own count, three", () => {
+    const src = readFileSync(join(REPO, "src", "web", "colony.ts"), "utf8");
+    expect(src).toContain("const fringe = fringeWorker();");
+    expect(CLEAN_WORKERS).toBe(3);
+  });
+  it("warmed: each worker sent its one 1x1 image, once", () => {
+    const posted: number[][] = [[], [], []];
+    let made = 0;
+    const w = fringeWorker(() => { const i = made++; return { onmessage: null, postMessage: (m: { id: number }) => { posted[i].push(m.id); } }; }, async () => ({}) as HTMLCanvasElement, 3)!;
+    w.warm(); w.warm();
+    expect([made, posted]).toEqual([3, [[WARM_ID], [WARM_ID], [WARM_ID]]]);
   });
   it("the page warms it as it mounts, only where some art is still to be cleaned", () => {
     const src = readFileSync(join(REPO, "src", "web", "colony.ts"), "utf8").replaceAll("\r\n", "\n");

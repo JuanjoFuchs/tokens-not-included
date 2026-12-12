@@ -104,7 +104,7 @@ describe("no end burst (JJ), at the pace half as fast again", () => {
 // no time: the page's own run. The walk under way goes on to where it was going, by the time it was given, and the next
 // moves are timed as ever
 describe("a server restart mid-walk", () => {
-  const c: Case = { ...MEETINGS, from: Date.parse("2020-03-01T09:03:59Z") / 1000, restart: Date.parse("2020-03-01T09:09:35Z") / 1000 };
+  const c: Case = { ...MEETINGS, from: MEETINGS.from + 60, restart: MEETINGS.from + 335 };
   const frames = replay(c, 0, 4, c.to, 0.5).frames, R = c.restart!;
   it("gives no walk a time at the restart's first world, and the page takes it so", () => {
     // (each document answered half a second late)
@@ -132,7 +132,7 @@ describe("a server restart mid-walk", () => {
 
 describe("no walk sets off long after its own arrive", () => {
   const key = (a: World["agents"][number]) => JSON.stringify(a.at);
-  const cases: [string, Case, number?][] = [["meetings", { ...MEETINGS, from: Date.parse("2020-03-01T09:03:59Z") / 1000 }], ["long", { ...LONG_COMMANDS, from: Date.parse("2020-03-01T07:21:29Z") / 1000, to: Date.parse("2020-03-01T07:33:29Z") / 1000 }],
+  const cases: [string, Case, number?][] = [["meetings", { ...MEETINGS, from: MEETINGS.from + 60 }], ["long", { ...LONG_COMMANDS, from: LONG_COMMANDS.from + 570, to: LONG_COMMANDS.from + 1290 }],
     ["noon", NOON], ["teardown", TEARDOWN]];
   for (const [name, c] of cases) it(name, () => {
     const was = new Map<string, string>(), past: string[] = [];
@@ -155,8 +155,13 @@ describe("no walk sets off long after its own arrive", () => {
       if (before !== undefined && before !== k && t < d && a.arrive < d) early.push(`${at(t)} ${a.lane}: due ${(a.arrive - t).toFixed(2)}, its walk under way ${(d - t).toFixed(2)}`);
       // ...nor pulled sooner on the way, but by the user's radio's hurry (the next document forgot the walk home: due +0.67 s
       // after +4.08 s)
-      // (a clip that comes up on the way holds the radio and hurries the rest: the teardown's second clip, worker-a)
-      const radio = a.action?.kind === "talk" || a.action?.kind === "listen" || a.hold;
+      // (a clip that comes up on the way hurries the rest of it: the teardown's second clip, worker-a. Only while the case has
+      // someone speak, since a lead in its watch loop holds its radio whether or not anyone does; and only shown as it is, its
+      // radio in hand, but on its way to a station's work, where its own call's pose comes first)
+      const in_ = (s?: [number, number][]) => !!s?.some(([x, y]) => t >= x && t < y);
+      const spoken = in_(c.clips[a.lane]) || (c.dictation?.lane === a.lane && in_(c.dictation.spans));
+      const toWork = typeof a.at === "object" && "pose" in a.at && a.at.pose !== "listen" && a.at.pose !== "stand";
+      const radio = spoken && (a.action?.kind === "talk" || a.action?.kind === "listen" || a.hold || toWork);
       if (before === k && t < d && a.arrive < d - 0.01 && !radio) early.push(`${at(t)} ${a.lane}: due ${(a.arrive - t).toFixed(2)}, sooner than the ${(d - t).toFixed(2)} it had`);
       was.set(a.lane, k);
       if (a.arrive > d || before !== k) due.set(a.lane, a.arrive);

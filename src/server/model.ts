@@ -78,10 +78,12 @@ export const newMemory = (): Memory => ({ meets: new Map(), last: new Map(), run
 /** This /state's floors, plus what it dropped within LINGER_S: a floor's appearing is a new layout, so it can't flicker. */
 function steadyFloors(s: State, mem: Memory): Floor[] {
   const note = (seen: Map<string, { th: Thing; t: number }>, things: Thing[]) => { for (const th of things) seen.set(th.id, { th, t: s.now }); };
-  const merged = (seen: Map<string, { th: Thing; t: number }>, things: Thing[]) => {
+  // (a dropped station lingers only into room under its floor's cap: past it, a busy floor's churn kept every station it
+  // dropped beside the ones that replaced it, and the floor ran several stations over its cap)
+  const merged = (seen: Map<string, { th: Thing; t: number }>, things: Thing[], cap = Infinity) => {
     for (const [id, x] of seen) if (s.now - x.t > LINGER_S) seen.delete(id);
     const ids = new Set(things.map((t) => t.id));
-    return [...things, ...[...seen.values()].filter((x) => !ids.has(x.th.id)).map((x) => x.th)];
+    return [...things, ...[...seen.values()].filter((x) => !ids.has(x.th.id)).map((x) => x.th).slice(0, Math.max(0, cap - things.length))];
   };
   for (const f of s.floors) {
     const rec = mem.floors.get(f.repo) ?? { floor: f, t: s.now, objects: new Map(), machines: new Map() };
@@ -90,7 +92,7 @@ function steadyFloors(s: State, mem: Memory): Floor[] {
     note(rec.objects, f.objects); note(rec.machines, f.machines);
   }
   for (const [repo, rec] of mem.floors) if (s.now - rec.t > LINGER_S) mem.floors.delete(repo);
-  return [...mem.floors.values()].map((r) => ({ ...r.floor, objects: merged(r.objects, r.floor.objects), machines: merged(r.machines, r.floor.machines) }));
+  return [...mem.floors.values()].map((r) => ({ ...r.floor, objects: merged(r.objects, r.floor.objects, r.floor.cap), machines: merged(r.machines, r.floor.machines, r.floor.cap) }));
 }
 
 /** THE RADIO RULE, one copy: the transform runs it on each document's voice, and the server again on Command Bridge's voice

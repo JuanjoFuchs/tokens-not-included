@@ -17,7 +17,7 @@ export type At = { room: "floor"; floor: string; thing: string; pose: string } |
 /** `arriveAt`: when it is there, on the page's clock (seconds): a move walked or climbed to meet it; absent, its own run. */
 /** `copy`: a sub-agent's copy of `of`'s character, drawn at `scale`, its `tool` in a plate over it and no name, the plate
  * shown without a hover when `pinned`, a click on it following `follow`. */
-export interface ModelWorker { lane: string; color: string; look: string; at: At; waiting: boolean; thinking: boolean; context?: number | null; arriveAt?: number; radio?: "talk" | "listen" | "hold"; meet?: { with: string; side: number; t0: number; talks: boolean }; beside?: string; face?: string;
+export interface ModelWorker { lane: string; color: string; look: string; at: At; waiting: boolean; thinking: boolean; context?: number | null; working?: boolean; arriveAt?: number; radio?: "talk" | "listen" | "hold"; meet?: { with: string; side: number; t0: number; talks: boolean }; beside?: string; face?: string;
   copy?: { of: string; scale: number; tool: string | null; pinned: boolean; follow: string } }
 /** `power`: overlay 8's spend per drawn station; `git`: overlay 9's chart per repo floor (world.ts), each passed through
  * as the world gave it. */

@@ -22,6 +22,8 @@ Usage: python scripts/cold_boot.py [--checkout <dir>] [--runs 5] [--port 8788] [
        --live: the page on / reading the live world, which its own gatherer folds from session logs written for the same
        cast (`live_logs`), as the colony tab does; without it the staged scene, which asks its whole cast's sheets at the
        floors, so its art and first agent are not the live page's
+       --cast N: with --live, a cast of N working agents, not 5: the cast's own agents first, then more of the named cast,
+       each at one of the cast's own calls in turn, so a world of twenty or so drawn agents can be timed
        --idle: the live page with no session at all, once its floors are in and it has settled: the whole browser's memory
        (USS) and CPU, and the workers the page runs (`idle_runs`), to weigh what a page that draws nobody pays
        --phone: each run on a phone-like link and CPU (Lighthouse mobile: 150 ms RTT, 1.6 Mbit/s down, 750 kbit/s up,
@@ -30,6 +32,8 @@ Usage: python scripts/cold_boot.py [--checkout <dir>] [--runs 5] [--port 8788] [
        --cpu-only: the phone's 4x CPU on an unthrottled link
        --trace <file> [--trace-tail <s>]: the first run's Chromium trace, kept <s> past the last agent; read it with
        scripts/trace_readbacks.py (on readback-fix) for what read pixels back from the GPU
+       --tail <s>: every run waits that long past its last agent before it is read
+       --help: this text, and nothing run; any flag not named here is refused with it, nothing run either
        (the checkout must be built: npm run build there first; the script refuses a stale build)
 Prints one JSON line per run and a last line with the medians."""
 import json
@@ -44,6 +48,47 @@ import time
 import urllib.request
 
 from browser_low import launch_browser
+
+
+# (every flag the run reads: a flag it doesn't know, --help included, or a value it can't read, is answered with the usage
+# and boots nothing, since a run starts a server, a gatherer and a browser, the heaviest kind of job on a shared machine;
+# checked before any flag is read below, since those reads run as the script loads)
+WHOLE = {"--runs", "--port", "--agents-port", "--stills", "--cast"}
+SECONDS = {"--trace-tail", "--tail"}
+VALUE_FLAGS = {"--checkout", "--label", "--stills-dir", "--trace"} | WHOLE | SECONDS
+SWITCHES = {"--phone", "--live", "--idle", "--cpu-only"}
+
+
+def flag_error(argv):
+    """What is wrong with the command line, or None: an unknown flag or a stray word, a flag with no value after it, or a
+    number flag whose value is not a number."""
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in VALUE_FLAGS:
+            if i + 1 >= len(argv) or argv[i + 1] in VALUE_FLAGS or argv[i + 1] in SWITCHES:
+                return f"{a} needs a value"
+            v = argv[i + 1]
+            try:
+                int(v) if a in WHOLE else float(v) if a in SECONDS else None
+            except ValueError:
+                return f"{a} needs a {'whole number' if a in WHOLE else 'number'}, not {v}"
+            i += 2
+        elif a in SWITCHES:
+            i += 1
+        else:
+            return f"unknown argument {a}"
+    return None
+
+
+if __name__ == "__main__":
+    if any(a in ("--help", "-h") for a in sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
+    _bad = flag_error(sys.argv[1:])
+    if _bad:
+        print(f"refused: {_bad}\n\n{__doc__}", file=sys.stderr)
+        sys.exit(2)
 
 
 def arg(name, default):
@@ -111,8 +156,27 @@ SCENE, LANES = "cold-boot-cast", 5
 # same cast (`live_logs`): what the colony tab does. A staged scene asks its whole cast's sheets at the floors (colony.ts
 # castReady), the live page each agent's still first, so the staged numbers do not measure the tab)
 LIVE = "--live" in sys.argv
+# (--cast N: the live cast widened to N working agents, `widen`; the probe's "all drawn" waits for all N)
+CAST_N = int(arg("--cast", 0))
+if CAST_N:
+    if not LIVE or CAST_N < 1:
+        print("refused: --cast N needs --live and N of 1 or more; nothing run", file=sys.stderr)
+        sys.exit(2)
+    LANES = CAST_N
 # (--idle: the live page with no session at all, measured once settled: `idle_runs`)
 IDLE, IDLE_SETTLE_S = "--idle" in sys.argv, 3
+
+
+def widen(doc, n, names):
+    """THE CAST AT ANOTHER SIZE: the cast document's first `n` agents, and past its own, more of the named cast (`names`,
+    those the document doesn't use, in order), each at one of the document's own calls in turn. Each added agent is a
+    character with art of its own, so the page fetches a still for each, as on the owner's world. Pure."""
+    own = doc["agents"]
+    spare = [m for m in names if m not in {a["lane"] for a in own}]
+    if n > len(own) + len(spare):
+        raise ValueError(f"--cast {n}: the cast has {len(own) + len(spare)} characters")
+    extra = [{**own[i % len(own)], "lane": spare[i]} for i in range(max(0, n - len(own)))]
+    return {**doc, "agents": (own + extra)[:n]}
 
 
 def live_logs(doc, root, now):
@@ -264,7 +328,8 @@ def main():
     (tmp / "cfg" / "projects").mkdir(parents=True)
     if LIVE:
         cast = json.loads((CHECKOUT / "web" / "fixtures" / "agents" / f"{SCENE}.json").read_text(encoding="utf-8"))
-        logs, repos = live_logs(cast[0], tmp, time.time())
+        first = widen(cast[0], CAST_N, sorted(p.name[5:-5] for p in (CHECKOUT / "web" / "cast").glob("char-*.webp"))) if CAST_N else cast[0]
+        logs, repos = live_logs(first, tmp, time.time())
         for r in repos:
             (tmp / r).mkdir()
             subprocess.run(["git", "init", "-q", str(tmp / r)], check=True)

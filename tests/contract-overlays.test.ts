@@ -12,7 +12,7 @@ import { heatOf } from "../src/server/heat";
 import { powerOf } from "../src/server/power";
 import { transform } from "../src/server/world";
 
-const T = 1793740000, ID = "00000000-0000-4000-8000-00000000000a";
+const T = 1584774000, ID = "00000000-0000-4000-8000-00000000000a";
 const tok = (input: number) => ({ input, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 });
 // (the events never name vega: its name is the snapshot's alone, entities.json, so a feed without the snapshot spends as
 // "other" and the agent never glows)

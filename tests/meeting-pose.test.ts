@@ -4,8 +4,7 @@
 // clip of the briefer's own sent it back first (FR4). The page drew both in their run cells and never in the meeting.
 //
 // The input is tests/fixtures/meeting-logs: the lead's (worker-a), the briefed agent's (worker-b) and the coordinator's
-// (worker-c) session logs, a nine-minute window, cut and scrubbed by the private fixture scrubber, with Command Bridge's own
-// timings of the lead's clips and of the user's words to it (main.timing.jsonl), replayed a document a second through `gather` and
+// (worker-c) session logs, made up (made-replays.ts) with the lead's clips and the user's words to it (replays.ts), replayed a document a second through `gather` and
 // `step`, the whole roster (23, the rest asleep) given. What each test expects is read off those timings, never the transform.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,10 +15,7 @@ import { MEET_MIN_S, newQueue, tick, type Call, type Source } from "../src/serve
 import { moveS, newWorldMemory, step, type Spot, type World } from "../src/server/world";
 import { MEETINGS, replay as served } from "./replays";
 
-const DIR = join(__dirname, "fixtures", "meeting-logs", "projects");
-const LOGS = [join(DIR, "lead", "67fa7153-ca67-4183-9858-23596d3cd348.jsonl"), join(DIR, "briefed", "e5d643db-d80e-4cc8-9925-f5133e312528.jsonl"),
-  join(DIR, "coordinator", "a2c5fad5-794c-46e8-836c-a0336fe7b814.jsonl")];
-const at = (iso: string) => Date.parse(iso) / 1000;
+const LOGS = MEETINGS.logs.map((l) => l.file), M0 = MEETINGS.from;
 /** A log's records with the time each was written by: its own timestamp, or the last one before it. */
 function timed(file: string) {
   let t = -Infinity;
@@ -64,7 +60,7 @@ describe("the lead's briefs to a working agent", () => {
   // (each brief from its clip's end to the user's next words: the second clip and the third words, the third clip and the fifth)
   for (const [what, start, words] of [["the first brief", CLIPS[1][1], HIS[2][0]], ["the second brief", CLIPS[2][1], HIS[4][0]]] as const) {
     for (const p of [0, 0.3, 0.6, 0.9]) it(`${what}: a meeting from the clip's end until together 4.8 s past the walker's arrival, or the user's next words, phase ${p}`, () => {
-      const out = replay(at("2020-03-01T09:02:29Z"), at("2020-03-01T09:09:29Z"), p);
+      const out = replay(M0 - 30, M0 + 390, p);
       const first = out.find(({ t, w }) => t >= start && meeting(w));
       expect(first, "the meeting resumes after the clip").toBeDefined();
       const arrive = first!.w.agents.find((a) => a.lane === "worker-a")!.arrive;
@@ -83,7 +79,7 @@ describe("the lead's briefs to a working agent", () => {
 // says (once the walker, given an arrival 199 s gone, was still walking 7.75 s on)
 describe("the meeting walks the world serves are timed (MEETINGS)", () => {
   for (const p of [0, 0.5]) it(`no walker sets off with its arrival already past, phase ${p}`, () => {
-    const { frames } = served({ ...MEETINGS, from: at("2020-03-01T09:03:59Z") }, p, 4, at("2020-03-01T09:10:29Z"), 0.5);
+    const { frames } = served({ ...MEETINGS, from: M0 + 60 }, p, 4, M0 + 450, 0.5);
     const stale: string[] = [];
     let was: string | null = null;
     for (const { t, w } of frames) {
@@ -97,7 +93,7 @@ describe("the meeting walks the world serves are timed (MEETINGS)", () => {
   // the page chooses the walker's spot only once its host has arrived, so the walker can't set off before then: a walk timed
   // from the document was over before the page began it (the second brief, current as the briefed one moved)
   for (const p of [0, 0.5]) it(`no walker is due at its host before the host is there, phase ${p}`, () => {
-    const { frames } = served({ ...MEETINGS, from: at("2020-03-01T09:03:59Z") }, p, 4, at("2020-03-01T09:10:29Z"), 0.5);
+    const { frames } = served({ ...MEETINGS, from: M0 + 60 }, p, 4, M0 + 450, 0.5);
     const early: string[] = [];
     let was: string | null = null;
     for (const { t, w } of frames) {

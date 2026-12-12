@@ -1,3 +1,5 @@
+import { nextNewline } from "./log-line.js";
+export { nextNewline } from "./log-line.js";
 // The generic layer (spec 005 stage 1): every session log and sub-agent transcript, read from where it was last read,
 // through the harness's adapter into the event stream and the entities document. `step` is the whole cycle; the process
 // around it (agents-main.ts) only calls it once a second and serves what it gives.
@@ -9,9 +11,11 @@ import type { FsCache } from "./fscache.js";
 import { rulesHash } from "./rules.js";
 import { SCHEMA } from "./contract.js";
 import { DIALOG } from "./dialog.js";
+import { heldFiles, heldIn, holdLine, pastFiles, type HeldState } from "./held.js";
 import { BG_MAX_S, Fold } from "./fold.js";
 import { ACTIVE_S } from "./kinds.js";
 import { writeAgentState } from "./agents.js";
+import { codexLine, primeRollout, rolloutState, rolloutLogs } from "./codex.js";
 import { Stream } from "./stream.js";
 import type { ContractEvent } from "./builder.js";
 import type { FileFacts } from "./agents.js";
@@ -71,6 +75,7 @@ function carryJobs(old: LogState, st: LogState, since: number, now: number): voi
 export interface GathererOptions {
   /** Claude Code config folders, each with `projects/`. */
   configDirs: string[];
+  codexDirs?: string[];
   /** Where the stream (`events/`), the cursor and `entities.json` live. */
   stateDir: string;
   /** Names the day file an append goes to; tests move it. */
@@ -97,18 +102,6 @@ export interface GathererOptions {
   names?: readonly { id: string; name: string | null; parent: string | null }[];
 }
 
-/** Just past the next newline at or after `from`, however far (a log's record can run to megabytes); `size` if none. */
-const PROBE = Buffer.alloc(1 << 16);             // one buffer for every look-ahead: a 1 MB one per probe cost seconds at a start
-export function nextNewline(fd: number, from: number, size: number): number {
-  for (let at = from; at < size; at += PROBE.length) {
-    const n = readSync(fd, PROBE, 0, Math.min(PROBE.length, size - at), at);
-    const nl = PROBE.subarray(0, n).indexOf(10);
-    if (nl >= 0) return at + nl + 1;
-    if (n <= 0) break;
-  }
-  return size;
-}
-
 /** A record's own time, from the line starting at `start` or, untimestamped, the next few that have one; null when none.
  * `cost` counts the bytes it read. */
 function timeAt(fd: number, start: number, size: number, cost: { bytes: number }): number | null {
@@ -117,7 +110,10 @@ function timeAt(fd: number, start: number, size: number, cost: { bytes: number }
     readSync(fd, b, 0, b.length, at);
     cost.bytes += 2 * b.length;
     // the record's own time is a top-level key; a line too big to parse cheaply is skipped for the next one
-    const m = b.length < 4 << 20 ? /"timestamp":\s*"([^"]+)"/.exec(b.toString("utf8", Math.max(0, b.length - 4096))) : null;
+    const stamp = /"timestamp":\s*"([^"]+)"/;
+    const m = /^\s*\{\s*"timestamp"/.test(b.toString("utf8", 0, 64))
+      ? stamp.exec(b.toString("utf8", 0, 128))
+      : b.length < 4 << 20 ? stamp.exec(b.toString("utf8", Math.max(0, b.length - 4096))) : null;
     const t = m ? Date.parse(m[1]) / 1000 : NaN;
     if (Number.isFinite(t)) return t;
     at = end;
@@ -154,6 +150,8 @@ export function windowStart(path: string, size: number, since: number, cost = { 
  * (`life`), so a second source's end of the same life is still one end, and a later exit is a new one. */
 function sameAs(d: Draft, life?: number): string | null {
   switch (d.kind) {
+    case "spend": return d.harness === "codex" ? `spend|${d.agent}|${d.msg}` : null;
+    case "usage": return d.harness === "codex" ? `usage|${d.agent}|${d.t}|${d.used}|${d.model}` : null;
     case "call": return `c|${d.agent}|${d.call ?? d.t}`;
     case "result": return `r|${d.agent}|${d.call ?? d.t}|${d.job ?? ""}`;
     case "agent_start": return `s|${d.agent}|${d.t}`;
@@ -212,6 +210,9 @@ export class Gatherer {
   private lagging = new Map<string, { root: string; lastT: number | null }>();
   private waiting: Draft[] = [];
   private until = new Map<string, number>();
+  /** What each log has put in its agent's context (held.ts), by path: in memory, worked out from the log's first line when
+   * it is first read after a start. */
+  private holding = new Map<string, HeldState>();
 
   constructor(private o: GathererOptions) {
     mkdirSync(o.stateDir, { recursive: true });
@@ -329,9 +330,11 @@ export class Gatherer {
       this.fold.apply(d);
       out.push(d);
     }
+    // (what entered or left an agent's context since the last step, pushed to whoever follows the stream)
+    for (const d of this.fold.heldChanges(now)) { this.fold.apply(d); out.push(d); }
     out.push(...this.fold.advance(now, this.until));
     if (!out.length && !Object.keys(this.delta.logs).length) return [];
-    const evs: GenericEvent[] = out.map((d) => ({ seq: ++this.cursor.seq, harness: HARNESS, schema: SCHEMA, rules: this.rules, ...d }) as GenericEvent)
+    const evs: GenericEvent[] = out.map((d) => ({ seq: ++this.cursor.seq, harness: d.harness || this.fold.entity(d.agent)?.harness || HARNESS, schema: SCHEMA, rules: this.rules, ...d }) as GenericEvent)
       .map(({ seq, t, harness, schema, rules, agent, name, parent, kind, ...rest }) => ({ seq, t, harness, schema, rules, agent, name, parent, kind, ...rest }))
       // (a `terminals` event is about no one agent: no agent, name or parent keys at all, not ones left undefined, which a
       // structured copy to the serving thread keeps)
@@ -440,6 +443,7 @@ export class Gatherer {
   }
 
   /** Every log's new lines, through the adapter. */
+  private codexLabels = new Map<string, string>();
   private scan(now: number): Draft[] {
     const out: Draft[] = [];
     this.o.fsCache?.begin();
@@ -469,6 +473,24 @@ export class Gatherer {
           if (age < ACTIVE_S || grew || live || (this.held && st.mtimeMs / 1000 >= this.since)) this.scanSubAgents(log, id, out);
         }
       }
+    }
+    for (const { path, id, label } of rolloutLogs(this.o.codexDirs ?? [], this.list, this.codexLabels)) {
+      let file;
+      try { file = this.stat(path); } catch { continue; }
+      if (now - file.mtimeMs / 1000 > WINDOW_S && !this.cursor.logs[path]) continue;
+      const known = this.cursor.logs[path];
+      if (known && label && known.st.name !== label) {
+        known.st.name = label;
+        known.st.madeUpName = false;
+        this.delta.logs[path] = known;
+        this.emit({ t: now, agent: id, harness: "codex", parent: null, kind: "name", name: label }, out);
+      }
+      this.read(path, file.size, file.mtimeMs / 1000, () => {
+        const st = newLogState(id);
+        st.codex = rolloutState(path);
+        st.name = label;
+        return st;
+      }, path, out);
     }
     this.closeAtEnds(out);
     this.closeGone(out);
@@ -501,7 +523,7 @@ export class Gatherer {
     for (const d of out) if (d.kind === "agent_start" && !d.parent) startOf.set(d.agent, Math.max(startOf.get(d.agent) ?? -Infinity, d.t));
     for (const [path, known] of mains) {
       const st = known.st;
-      if (st.down || st.lastT === null || this.cursor.ended[st.agent]) continue;
+      if (st.codex || st.down || st.lastT === null || this.cursor.ended[st.agent]) continue;
       let size: number;
       try { size = this.stat(path).size; } catch { continue; }
       if (known.offset < size) continue;
@@ -636,16 +658,27 @@ export class Gatherer {
       const cost = { bytes: 0 }, offset = !inWindow ? size : windowStart(path, size, this.since, cost);
       this.budget -= cost.bytes;
       const st = fresh();
+      if (st.codex && inWindow && offset > 0) primeRollout(st, path, size);
       if (known && inWindow) carryJobs(known.st, st, this.since, this.now);
       known = this.cursor.logs[path] = { offset, st, root, ...(inWindow ? { read: true as const } : {}) };
       this.delta.logs[path] = known;
     }
-    if (size < known.offset) known.offset = 0;                    // rewritten: read again
-    if (size <= known.offset) return false;
+    if (size < known.offset) { known.offset = 0; this.holding.delete(path); }   // rewritten: read again
+    if (size <= known.offset) {
+      // (an agent quiet since before this start, its terminal still open: what it holds is read once, while there is budget)
+      if (!this.holding.has(path) && !known.st.codex && this.budget > 0 && this.open(known.st)) {
+        const h = this.follow(path, known);
+        if (h) this.fold.setHeld(known.st.agent, heldFiles(h), pastFiles(h));
+      }
+      return false;
+    }
     // A STEP READS AT MOST ITS BUDGET (TC3): a start's catch-up spreads over steps, each short, never one long block of the
     // event loop the agent-state tick shares; a line longer than the budget is still read whole
     if (this.budget <= 0) { this.behind = true; this.lag(path, root, known.st.lastT); return false; }
-    const want = Math.min(size - known.offset, this.budget);
+    // (what its agent holds is followed from the log's first line, however late the log is met)
+    const holds = known.st.codex ? undefined : this.holding.get(path) ?? this.follow(path, known);
+    // (at least a line, though following it took what was left)
+    const want = Math.min(size - known.offset, Math.max(1, this.budget));
     const fd = openSync(path, "r");
     let chunk = Buffer.alloc(want);
     try {
@@ -665,6 +698,11 @@ export class Gatherer {
     if (end) this.delta.logs[path] = known;
     for (const line of chunk.subarray(0, end).toString("utf8").split("\n")) {
       if (!line) continue;
+      if (known.st.codex) {
+        for (const d of codexLine(known.st, line, this.table)) this.emit(d, out);
+        continue;
+      }
+      if (holds) holdLine(holds, line);
       for (const d of adaptLine(known.st, line, this.table)) {
         this.emit(d, out);
         if (known.st.sub && d.kind === "result" && d.job === "started") this.release(path, known, out);
@@ -673,8 +711,25 @@ export class Gatherer {
       if (other) this.route(path, other, line, out);
       for (const s of stoppedForOther(known.st, line)) this.routeStop(path, known.root, s, out);
     }
+    // (said once the log is read level: a start's catch-up passes through what it held hours ago)
+    if (end && holds && !short) this.fold.setHeld(known.st.agent, heldFiles(holds), pastFiles(holds));
     if (short) this.lag(path, root, known.st.lastT);
     return end > 0;
+  }
+
+  /** What a log held up to where it is read, worked out from its first line, and followed from here on; undefined when it
+   * can't be opened now, asked again at its next look. Charged to the step's budget, so a start's logs take a step each. */
+  private follow(path: string, known: LogEntry): HeldState | undefined {
+    this.budget -= known.offset;
+    const h = heldIn(path, known.offset);
+    if (!h) return undefined;
+    this.holding.set(path, h);
+    return h;
+  }
+
+  /** Whether a main session is the one in an open terminal: the newest of its name, as the stream last said. */
+  private open(st: LogState): boolean {
+    return !st.sub && st.name !== null && !!this.fold.terminals?.includes(st.name) && this.fold.idByName(st.name) === st.agent;
   }
 
   /** A log left with more to read this step: its tree's events past its last read record wait (`holdBack`). */

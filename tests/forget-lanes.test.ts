@@ -7,7 +7,7 @@ import type { AgentRecord } from "../src/server/agents";
 import { ACTIVE_S, RETAIN_S } from "../src/server/kinds";
 import { forgetLanes, newWorldMemory, step, type World, type WorldMemory } from "../src/server/world";
 
-const T = 1793740000;
+const T = 1584774000;
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "stayer", up: true, lead: null, leads: false, activity: "working", since: T - 20, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const edit = (file: string, t: number) => ({ tool: "Edit", target: `D:/work/shop/src/${file}`, repo: "shop", note: null, command: null, sub: null, op: "write", t });
 const bridge = (sub: string, t: number) => ({ tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub, op: null, t });
@@ -110,7 +110,7 @@ describe("a lane gone from the documents (forgetLanes)", () => {
   it("the walk itself: it finds a lane that is the key, part of a key, or in a value however deep; a longer name is another lane", () => {
     const mem = newWorldMemory();
     expect(holding(mem, "goer", null)).toEqual([]);
-    mem.counted.set("goer|1793740000|Edit", T);
+    mem.counted.set("goer|1584774000|Edit", T);
     mem.walkedTo.set("stayer", "goer");
     mem.own.set("stayer", { at: { floor: "shop", object: "by-goer.ts", op: "write", file: "notes for goer" } as never, t: T });
     mem.places.set("goer2", { key: "\"cafe\"", t: T });

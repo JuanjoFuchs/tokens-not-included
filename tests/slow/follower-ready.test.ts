@@ -12,7 +12,7 @@ import { build } from "../../src/server/builder";
 import { Follower } from "../../src/server/follow";
 
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const T = 1793740000;
+const T = 1584774000;
 const base = { harness: "claude-code", schema: 1, agent: "s1", name: "castor", parent: null };
 const call = (seq: number, t: number, c: string) => ({ ...base, seq, t, kind: "call", tool: "Read", op: "read", path: "D:\\x\\a.ts", cmd: null, sub: null, runs: [], chars: 1, call: c, bg: false });
 const EVENTS = [{ ...base, seq: 1, t: T - 100, kind: "agent_start", type: null, desc: null },

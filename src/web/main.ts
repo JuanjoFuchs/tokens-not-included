@@ -3,7 +3,7 @@ import { castOf, clock, lapseAt, prerollAt } from "./clock";
 import { mount } from "./colony";
 import { startFrames } from "./frames";
 import { hintFor, isLive } from "./hint";
-import { barPlace, NO_INSETS, parseInsets, type Insets } from "./insets";
+import { barPlace, followPlace, NO_INSETS, parseInsets, type Insets } from "./insets";
 import { Latest, Stopped } from "./latest";
 import { mark } from "./marks";
 import { mountRoster } from "./roster";
@@ -48,6 +48,9 @@ function placeBar() {
   if (!bar) return;
   const r = barPlace(innerWidth, glass);
   Object.assign(bar.style, { left: `${r.left}px`, bottom: `${r.bottom}px`, maxWidth: `${r.maxWidth}px` });
+  const follow = document.getElementById("follow");
+  const f = followPlace(glass);
+  if (follow) Object.assign(follow.style, { top: `${f.top}px`, left: `${f.left}px` });
   view?.setBar(bar.getBoundingClientRect().height);
 }
 addEventListener("resize", placeBar);

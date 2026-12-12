@@ -6,8 +6,7 @@ import { posix, win32 } from "node:path";
 import { bridgeFrom, heldSource, type Bridge } from "./agents.js";
 import type { Fleet, Voice } from "./reader.js";
 
-// /fleet/state is git + file IO over there: 6 s measured under load, 13% of reads over 1 s, and a 47 s stretch with most
-// reads failing. A slow read isn't Command Bridge gone: its last word holds for FLEET_HOLD_MS, past IDLE_GRACE_S in
+// /fleet/state is git + file IO over there: under load a read can take seconds, or fail for a while. A slow read isn't Command Bridge gone: its last word holds for FLEET_HOLD_MS, past IDLE_GRACE_S in
 // model.ts, or every lane the reader's own rule calls otherwise flips together and walks to the coffee
 export const RETRY_MS = 15_000;
 const FIND_GIVE_UP_MS = 180_000, FLEET_TTL_MS = 5000, FLEET_HOLD_MS = 60_000, FLEET_TIMEOUT_MS = 5000;

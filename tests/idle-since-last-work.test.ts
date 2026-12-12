@@ -7,7 +7,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import { gather } from "../src/server/agents";
 import { newSession, readLine } from "../src/server/reader";
 
-const T = 1793740000;
+const T = 1584774000;
 type E = Omit<ContractEvent, "seq" | "harness" | "schema">;
 const ev = (e: Record<string, unknown> & { t: number; kind: string }): E => ({ agent: "s1", name: "magnus", parent: null, ...e }) as E;
 

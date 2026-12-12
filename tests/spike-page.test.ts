@@ -11,7 +11,7 @@ import { SPIKE_BACK_S, SPIKE_MIN_PER_MIN, SPIKE_TIMES as SERVER_TIMES, spikeAsk,
 import type { World } from "../src/server/world";
 import { HEAT_MIN_PER_MIN, HeatHold, SPIKE_CARD, SPIKE_LIST, SPIKE_TIMES, SPIKE_TURNS_SHOWN, sparkBucket, spikeMarks, spikeName, spikePhone, spikeRows, spikeTokens, spikeUrl, type PageSpike } from "../src/web/heat";
 
-const NOW = 1793743600;
+const NOW = 1584774000;
 const COLONY = readFileSync(join(__dirname, "..", "src", "web", "colony.ts"), "utf8");
 
 describe("which buckets of the sparkline are marked spikes", () => {

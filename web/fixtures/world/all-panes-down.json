@@ -3,9 +3,9 @@
     "t": 1584781200,
     "floors": [],
     "agents": [
-      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "bed": 0 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
-      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "bed": 1 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null },
-      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "bed": 2 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null }
+      { "lane": "worker-a", "run": null, "color": "#e05f5f", "at": { "bed": 0 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": false },
+      { "lane": "worker-b", "run": null, "color": "#4f8fe0", "at": { "bed": 1 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": false },
+      { "lane": "worker-c", "run": null, "color": "#e0a13c", "at": { "bed": 2 }, "since": 1584776200, "arrive": 1584776200, "action": null, "hold": false, "waiting": false, "thinking": false, "context": null, "working": false }
     ],
     "beds": 3
   }

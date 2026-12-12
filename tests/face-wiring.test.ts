@@ -58,11 +58,12 @@ function artsFrom(src: string, fn: string): string[] {
 
 describe("colony.ts asks for an agent's art by its character", () => {
   const src = read("colony.ts");
-  const found = sites(src, ["wantArt", "hdStrip", "hdNames.has"], ["moveCells", "meta.act_have || {}"]);
+  // (its action list through layout's actsHave, the character its first argument)
+  const found = sites(src, ["wantArt", "hdStrip", "hdNames.has", "actsHave"], ["moveCells"]);
   const count = (what: string) => found.filter((s) => s.what === what).length;
 
   it("finds the places it asks: its sheets, its run's cell, its action list and its HD strips", () => {
-    expect([count("wantArt") >= 5, count("sheet key") >= 3, count("hdStrip"), count("hdNames.has"), count("moveCells"), count("meta.act_have || {}")])
+    expect([count("wantArt") >= 5, count("sheet key") >= 3, count("hdStrip"), count("hdNames.has"), count("moveCells"), count("actsHave")])
       .toEqual([true, true, 1, 1, 1, 1]);
   });
   it("each by the character, never by the agent's name", () => {
@@ -74,6 +75,16 @@ describe("colony.ts asks for an agent's art by its character", () => {
   it("a sheet that lands late goes to whoever is drawn as that character, and a changed face is a body made again", () => {
     expect(src).toMatch(/for \(const o of workers\.values\(\)\) \{\s*if \(o\.art !== lane \|\| !o\.own\) continue;/);
     expect(src).toMatch(/if \(o && o\.art !== art\) \{ dropWorker\(w\.lane, o\); o = undefined; \}/);
+  });
+});
+
+// WHICH ATLAS A FIGURE WAS DRAWN FROM IS READABLE (JJ: "climbing the stairs while hammering"): the page's debug state
+// names, per figure, the pose it meant and the sheet its cell came from, so a wrong pose is read from the page, not inferred
+describe("colony.ts says which atlas and pose each figure was drawn from", () => {
+  it("drawnDebug carries the meant pose, whether it is on a path, and the atlas: move, acts, still, talk or hd", () => {
+    const src = read("colony.ts");
+    expect(src).toContain("pose: o.drawn ?? null, onPath: !!(o.path && o.path.length),");
+    expect(src).toMatch(/atlas: u\.map\.value === o\.move \? "move" : u\.map\.value === o\.acts \? "acts" : u\.map\.value === o\.still \? "still"\s*: u\.map\.value === talks\[o\.look\] \? "talk" : "hd"/);
   });
 });
 

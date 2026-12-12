@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { GenericEvent } from "../../src/server/contract";
 import { Gatherer } from "../../src/server/gatherer";
+import { AGENTS } from "../made-agents";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRATCH = join(REPO, ".vitest", "tmp");
@@ -17,8 +18,8 @@ mkdirSync(SCRATCH, { recursive: true });
 const homes: string[] = [];
 afterAll(() => { for (const h of homes) rmSync(h, { recursive: true, force: true, maxRetries: 5 }); });
 const SRC = join(REPO, "tests", "fixtures", "agent-logs", "projects", "p1");
-const LEAD = "67fa7153-ca67-4183-9858-23596d3cd348";
-const DAY = new Date("2026-11-04T12:00:00");
+const LEAD = AGENTS.lead;
+const DAY = new Date("2020-03-21T07:00:00");
 
 /** Every record of the lead's log and its sub-agents' transcripts, in the order their times say they were written. */
 function records(): { file: string; line: string; t: number }[] {
@@ -47,7 +48,7 @@ function home() {
 }
 
 const gatherer = (cfg: string, state: string) => new Gatherer({ configDirs: [cfg], stateDir: state, since: 0, clock: () => DAY });
-const dayFile = (state: string) => join(state, "events", "2026-11-04.jsonl");
+const dayFile = (state: string) => join(state, "events", "2020-03-21.jsonl");
 const kept = (state: string): GenericEvent[] => readFileSync(dayFile(state), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 
 /** Every tool call and tool result in the fixture's files, read directly: what the stream must hold, once each. */

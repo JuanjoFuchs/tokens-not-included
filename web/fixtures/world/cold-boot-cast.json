@@ -81,7 +81,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "rigel",
@@ -98,7 +98,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "magnus",
@@ -115,7 +115,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "lyra",
@@ -132,7 +132,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "worker-x",
@@ -149,7 +149,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       }
     ],
     "beds": 5
@@ -236,7 +236,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "rigel",
@@ -253,7 +253,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "magnus",
@@ -270,7 +270,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "lyra",
@@ -287,7 +287,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "worker-x",
@@ -304,7 +304,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       }
     ],
     "beds": 5
@@ -391,7 +391,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "rigel",
@@ -408,7 +408,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "magnus",
@@ -425,7 +425,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "lyra",
@@ -442,7 +442,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       },
       {
         "lane": "worker-x",
@@ -459,7 +459,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": true
       }
     ],
     "beds": 5

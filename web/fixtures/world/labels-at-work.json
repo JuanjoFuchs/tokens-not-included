@@ -61,7 +61,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -78,7 +78,7 @@
         "hold": false,
         "waiting": false,
         "thinking": true,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -95,7 +95,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       }
     ],
@@ -171,7 +171,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -188,7 +188,7 @@
         "hold": false,
         "waiting": false,
         "thinking": true,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -205,7 +205,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       }
     ],
@@ -286,7 +286,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -303,7 +303,7 @@
         "hold": false,
         "waiting": false,
         "thinking": true,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -320,7 +320,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       }
     ],

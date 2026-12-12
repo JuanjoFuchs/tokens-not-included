@@ -294,10 +294,14 @@ def hovered_and_selected(pg, world):
     out += [f"hover nobody: {p}" for p in look(set())]
     # (the one nearest half full: measured again at the follow's closer zoom, where a fill's error is the most pixels)
     lane = min(world["agents"], key=lambda a: abs((a["context"] if a["context"] is not None else 9) - 0.5))["lane"]
-    pg.click(f'#roster button[aria-label="Follow {lane}"]')
+    # (a sleeper's face is behind the bar's counter: open it first, as a hand would)
+    face = f':is(#roster, #sleepers) button[aria-label="Follow {lane}"]'
+    if pg.locator(f'#sleepers button[aria-label="Follow {lane}"]').count() and pg.locator("#sleepers").is_hidden():
+        pg.click("#roster-sleepers")
+    pg.click(face)
     pg.wait_for_timeout(1500)
     out += [f"select {lane}: {p}" for p in look({lane})]
-    pg.click(f'#roster button[aria-label="Follow {lane}"]')
+    pg.click(face)
     pg.wait_for_timeout(800)
     out += [f"let {lane} go: {p}" for p in look(set())]
     return out

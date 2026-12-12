@@ -33,6 +33,12 @@ export function panelPlace(ins: Insets): { top: number; right: number } {
   return { top: ins.top + PANEL_GAP, right: ins.right + PANEL_GAP };
 }
 
+/** Where the follow-who-is-working panel stands, CSS px from the frame's top and left: the icon panel's mirror, PANEL_GAP
+ *  inside the top and left glass, so it sits in the band the fit already keeps clear for the icon panel. */
+export function followPlace(ins: Insets): { top: number; left: number } {
+  return { top: ins.top + PANEL_GAP, left: ins.left + PANEL_GAP };
+}
+
 /** The clear rectangle a `w` x `h` frame leaves for the floors: inside the glass, above the avatar bar (`barH` px tall,
  *  BAR_GAP over the glass and BAR_GAP under the floors), and below the icon panel (`panelH` px tall, PANEL_GAP under the
  *  glass, its badges BADGE_OUT under it, and BAR_GAP over the floors). Never under 1 px a side. */

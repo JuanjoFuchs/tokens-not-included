@@ -44,7 +44,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": true
    },
    {
     "lane": "worker-b",
@@ -60,7 +60,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": true
    },
    {
     "lane": "worker-c",
@@ -74,7 +74,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": false
    },
    {
     "lane": "worker-d",
@@ -88,7 +88,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": false
    }
   ],
   "beds": 4
@@ -138,7 +138,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": true
    },
    {
     "lane": "worker-b",
@@ -152,7 +152,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": false
    },
    {
     "lane": "worker-c",
@@ -166,7 +166,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": false
    },
    {
     "lane": "worker-d",
@@ -180,7 +180,7 @@
     "action": null,
     "hold": false,
     "waiting": false,
-    "thinking": false, "context": null
+    "thinking": false, "context": null, "working": false
    }
   ],
   "beds": 4

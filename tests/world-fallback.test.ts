@@ -6,12 +6,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fallbackOf } from "../src/server/follow";
 
-const behind = { ready: false, seq: 2, target: 3, since: 1793740000 };
+const behind = { ready: false, seq: 2, target: 3, since: 1584774000 };
 
 describe("a world served from the file reader says why", () => {
   it("contract the setting, served from the file while not caught up: the reason, N of M and since", () => {
-    expect(fallbackOf("contract", "file", behind)).toEqual({ reason: `gatherer not caught up: 2 of 3, since ${new Date(1793740000 * 1000).toISOString()}`,
-      seq: 2, target: 3, since: 1793740000 });
+    expect(fallbackOf("contract", "file", behind)).toEqual({ reason: `gatherer not caught up: 2 of 3, since ${new Date(1584774000 * 1000).toISOString()}`,
+      seq: 2, target: 3, since: 1584774000 });
   });
   it("with no snapshot naming a seq: catching up", () => {
     expect(fallbackOf("contract", "file", { ...behind, target: null })?.reason).toBe("catching up on the gatherer's stream");

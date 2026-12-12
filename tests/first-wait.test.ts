@@ -11,7 +11,7 @@ import { bridgeFrom, heldSource, type Bridge } from "../src/server/agents";
 import { firstWait } from "../src/server/first-wait";
 import { statusReader, type Found } from "../src/server/voice";
 
-const T = 1793740000, URL_ = "http://127.0.0.1:8765/?token=a";
+const T = 1584774000, URL_ = "http://127.0.0.1:8765/?token=a";
 const STATUS = { lane: "vega", lanes: ["vega"], liaisons: {}, lane_states: { vega: "speaking" } };
 interface Gate<V = void> { p: Promise<V>; open: (v: V) => void }
 const gate = <V = void>(): Gate<V> => { let open!: (v: V) => void; const p = new Promise<V>((ok) => { open = ok; }); return { p, open }; };

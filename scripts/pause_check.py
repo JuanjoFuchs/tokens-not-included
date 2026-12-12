@@ -3,7 +3,7 @@ checking /build, recording frames and drawing when the parent posts `{tni: "paus
 stream again at once. A pause from another origin, or posted to a page with no parent, changes nothing; nor does a hidden
 tab's coming back.
 
-Its own stub server on 8784 (the built web/ folder, a fake /world/stream pushing a world every 250 ms, /build and /frames,
+Its own stub server on 8794 (the built web/ folder, a fake /world/stream pushing a world every 250 ms, /build and /frames,
 each request and each world pushed counted) and a headless browser; never the open page on 8790. Needs `npm run build`
 first.
 
@@ -21,8 +21,17 @@ from browser_low import launch_browser
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 WEB = REPO / "web"
-PORT = 8784
+PORT = 8794   # (in the test servers' range, 8788-8799, and held by name in tests/ports.ts)
 WINDOW_S = 6
+# RUNNING MEANS IT DRAWS, NOT HOW FAST. The page's loop asks for a frame as soon as the last is drawn, and every run of this
+# script draws on the CPU with its browser held below normal (browser_low), so the frames in a window are only how much of
+# the machine was left over: a floor of ten a second failed a build on a busy machine and passed it on the next run. A
+# paused page asks for no frame at all, so the floor is the smallest count that is plainly a loop still going.
+RENDER_ALIVE = WINDOW_S * 2
+# The slow-machine case hands each frame on this late, which holds the page under ten frames a second on any machine.
+SLOW_FRAME_MS = 150
+# STILL ON THE WALL CLOCK, and so still able to fail on a busy machine: the two "opened at once" checks below want the
+# stream asked for within 0.15 s of the word to resume.
 results = []
 
 
@@ -113,7 +122,9 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 # work (in the frame: the recorder calls the view's snapshot() every second, the loop asks requestAnimationFrame each frame)
 COUNTERS = """() => { const v = window.__tni; if (!window.__n) { window.__n = { snap: 0, raf: 0 };
   const s = v.snapshot.bind(v); v.snapshot = () => { window.__n.snap++; return s(); };
-  const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => { window.__n.raf++; return r(cb); }; }
+  const r = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (cb) => { window.__n.raf++; const ms = window.__slowMs || 0;
+    return ms ? setTimeout(() => r(cb), ms) : r(cb); }; }
   return { ...window.__n }; }"""
 
 
@@ -140,7 +151,7 @@ def quiet(m):
 
 def running(m):
     # (at least one world a second: the stub pushes one every 250 ms; paused is 0)
-    return m["world"] >= WINDOW_S and m["build"] >= 1 and m["recorder"] >= WINDOW_S - 2 and m["render"] >= WINDOW_S * 10
+    return m["world"] >= WINDOW_S and m["build"] >= 1 and m["recorder"] >= WINDOW_S - 2 and m["render"] >= RENDER_ALIVE
 
 
 try:
@@ -172,6 +183,16 @@ try:
         again = measure(fr)
         print("  resumed:", again)
         check(running(again), "framed: resumed, all of it runs again", again)
+
+        # a slow machine: every frame handed on late, so it draws under ten a second, and that is still running
+        fr.evaluate("(ms) => { window.__slowMs = ms; }", SLOW_FRAME_MS)
+        time.sleep(0.6)     # the frames already asked for at full speed land
+        slow = measure(fr)
+        fr.evaluate("() => { window.__slowMs = 0; }")
+        print("  slow machine:", slow)
+        # (the case counts only if it really was slow: no more frames than the delay allows, one over for the window's edge)
+        check(0 < slow["render"] <= WINDOW_S * 1000 // SLOW_FRAME_MS + 1, "framed: the slow-machine case drew slowly", slow)
+        check(running(slow), "framed: drawing slowly is still running", slow)
 
         # not the parent's origin: ignored
         fr = ready(pg, f"http://localhost:{PORT}/parent-foreign.html")

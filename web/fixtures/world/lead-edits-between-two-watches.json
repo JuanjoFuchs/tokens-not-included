@@ -31,7 +31,7 @@
         "hold": true,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -88,7 +88,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -145,7 +145,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -202,7 +202,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -259,7 +259,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -316,7 +316,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2
@@ -373,7 +373,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null
+        "context": null, "working": false
       }
     ],
     "beds": 2

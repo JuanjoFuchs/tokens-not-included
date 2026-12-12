@@ -149,3 +149,90 @@ describe("the watch's cache", () => {
     expect(cache.blind).toBe(true);
   });
 });
+
+// ONE ROOT NO WATCH COVERS LEAVES THE OTHERS WATCHED (a Codex home that can't be watched would make every scan look at
+// every log). A folder that isn't there stands in for the
+// share: its watch can't be set either.
+describe("a root no watch covers", () => {
+  async function two() {
+    const h = await home(), missing = join(SCRATCH, "share-" + Math.random().toString(36).slice(2), "sessions");
+    let now = Math.floor(Date.now() / 1000);
+    const cache = new FsCache([h.projects, missing], () => now);
+    caches.push(cache);
+    for (let seen = -1; seen !== cache.notices; await sleep(300)) seen = cache.notices;
+    cache.begin();
+    return { ...h, cache, missing, later: (s: number) => { now += s; } };
+  }
+
+  it("is the only one unwatched: the cache is not blind, and a watched root's unchanged file isn't looked at again", async () => {
+    const t = await two(), a = join(t.proj, "a.jsonl");
+    expect(t.cache.blind).toBe(false);
+    expect(t.cache.unwatched).toEqual([t.missing]);
+    const first = t.cache.stat(a);
+    t.later(1);
+    t.cache.begin();
+    expect(t.cache.stat(a)).toBe(first);                      // the same stat object: no look at the disk
+  }, 90_000);
+
+  it("its folders are listed again at every scan, so a new log there is seen at the next scan, with no notice", async () => {
+    const t = await two(), dir = join(t.missing, "2020", "03", "21");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "a.jsonl"), "x\n");
+    expect(t.cache.list(dir)).toEqual(["a.jsonl"]);
+    writeFileSync(join(dir, "b.jsonl"), "x\n");
+    t.later(1);
+    t.cache.begin();
+    expect(t.cache.list(dir).sort()).toEqual(["a.jsonl", "b.jsonl"]);
+    // (a watched root's folder, unchanged and with no notice, keeps its last list)
+    const listed = t.cache.list(t.proj);
+    t.later(1);
+    t.cache.begin();
+    expect(t.cache.list(t.proj)).toBe(listed);
+  }, 90_000);
+
+  it("is asked for a watch again at each sweep, and once there to watch, leaves the unwatched set", async () => {
+    const t = await two();
+    t.later(1);
+    t.cache.begin();
+    expect(t.cache.unwatched).toEqual([t.missing]);            // (between sweeps: not asked)
+    mkdirSync(t.missing, { recursive: true });                 // the share comes back
+    t.later(SWEEP_S);
+    t.cache.begin();                                           // a sweep: asked again, and watched
+    expect(t.cache.unwatched).toEqual([]);
+    expect(t.cache.blind).toBe(false);
+  }, 90_000);
+
+  it("a watch that fails is closed and let go, so a root watched again holds one watcher, never one more a cycle", async () => {
+    const t = await two();
+    mkdirSync(t.missing, { recursive: true });
+    t.later(SWEEP_S);
+    t.cache.begin();                                           // both roots watched
+    expect(t.cache.watching).toBe(2);
+    for (let cycle = 0; cycle < 3; cycle++) {
+      const w = (t.cache as any).byRoot.get(t.missing);
+      w.emit("error", new Error("the share went away"));       // the watch fails
+      expect(t.cache.unwatched).toEqual([t.missing]);
+      expect(t.cache.watching).toBe(1);                         // (its watcher let go)
+      t.later(SWEEP_S);
+      t.cache.begin();                                         // watched again at the sweep
+      expect(t.cache.unwatched).toEqual([]);
+      expect(t.cache.watching).toBe(2);
+    }
+  }, 90_000);
+
+  it("its files: a recent one looked at again at every scan, an idle one at the sweep", async () => {
+    const t = await two(), dir = join(t.missing, "d");
+    mkdirSync(dir, { recursive: true });
+    const live = join(dir, "live.jsonl"), idle = join(dir, "idle.jsonl"), now = Math.floor(Date.now() / 1000);
+    writeFileSync(live, "x\n"); writeFileSync(idle, "x\n"); utimesSync(idle, now - 3600, now - 3600);
+    t.cache.stat(live); const idleSeen = t.cache.stat(idle);
+    appendFileSync(live, "more\n"); appendFileSync(idle, "more\n"); utimesSync(idle, now - 3600, now - 3600);
+    t.later(1);
+    t.cache.begin();
+    expect(t.cache.stat(live).size).toBe(7);                  // recent: looked at again
+    expect(t.cache.stat(idle)).toBe(idleSeen);                // idle: the last look stands until the sweep
+    t.later(SWEEP_S);
+    t.cache.begin();
+    expect(t.cache.stat(idle).size).toBe(7);
+  }, 90_000);
+});

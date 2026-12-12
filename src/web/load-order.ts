@@ -14,6 +14,14 @@ export function bunkArt(made: boolean, bare: boolean): BunkArt {
   return !made ? "none" : bare ? "both" : "made";
 }
 
+/** THE STILLS THE FLOORS WAIT FOR: the first world's agents that are not asleep. The world carries every agent of the
+ *  fleet, the ones down asleep in the bunks below the floors the first view opens on; their stills, cleaned one after
+ *  another with the rest, held the building back about 2 s on a cold open with a few agents on screen and most asleep. A
+ *  sleeper's still is asked for once the floors are up. */
+export function gateWorkers<W extends { at: { room: string } }>(workers: readonly W[]): W[] {
+  return workers.filter((w) => w.at.room !== "sleep");
+}
+
 /** How long the floor sheets wait for the stills at most: a still that never answers holds the building back no longer. */
 export const STILLS_WAIT_MS = 6000;
 

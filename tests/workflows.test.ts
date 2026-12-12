@@ -28,15 +28,27 @@ describe("the release proof in the public workflows", () => {
       expect(proof).toContain("-r requirements-browser.txt");
       expect(proof).toContain("python -m playwright install --with-deps chromium");
     });
-    // (macOS is not supported in 0.1.0, contributions welcome: no job of either workflow runs on it, so the publish never
+    // (macOS is not supported yet, contributions welcome: no job of either workflow runs on it, so the publish never
     // waits on a macOS runner)
     it(`${f}: no job runs on macOS`, () => {
       expect(read(f)).not.toMatch(/macos-/i);   // (a runner label: macos-latest, macos-14 ...; the comments may name it)
     });
   }
-  it("the README says which systems 0.1.0 supports", () => {
+  it("the README says which systems this version supports", () => {
+    const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
     expect(readFileSync(join(ROOT, "README.md"), "utf8")).toContain(
-      "Tokens Not Included 0.1.0 runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.");
+      `Tokens Not Included ${version} runs on Windows and Linux. macOS is not supported yet; a contribution that adds it is welcome.`);
+  });
+  // (read off the test job's own list of systems, so a system added to CI, or dropped from it, turns this red until the
+  // document says so)
+  it("CONTRIBUTING says CI runs on the systems ci.yml's test job lists, and no other", () => {
+    const NAMES: Record<string, string> = { windows: "Windows", ubuntu: "Linux", macos: "macOS" };
+    const list = /os: \[([^\]]+)\]/.exec(job(read("ci.yml"), "test"));
+    expect(list, "the test job's list of systems").not.toBeNull();
+    const runs = list![1].split(",").map((l) => NAMES[l.trim().split("-")[0]] ?? l.trim()).sort();
+    const said = /CI runs the same scan[^.]*\./.exec(readFileSync(join(ROOT, "CONTRIBUTING.md"), "utf8"));
+    expect(said, "CONTRIBUTING's sentence on what CI runs").not.toBeNull();
+    expect((said![0].match(/Windows|Linux|macOS/g) ?? []).sort()).toEqual(runs);
   });
   it("release.yml publishes only after the proof as well as the suite", () => {
     expect(job(read("release.yml"), "publish")).toMatch(/needs: \[test, proof\]/);

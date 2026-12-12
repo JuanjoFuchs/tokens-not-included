@@ -33,11 +33,14 @@ export const drawnStations = (world: Pick<World, "floors">): Map<string, string>
   new Map(world.floors.flatMap((f) => f.stations.map((s) => [s.key, f.key] as const)));
 
 /** Where the world draws an attribution station: as itself, a command's on `$ commands`, or a scratch file with no box of its
- * own on the scratch floor's pile (world.ts SCRATCH_PILE_KEY: the pile is every scratch file nobody stands at); null where
- * nothing draws it. */
+ * own on the scratch floor's pile (world.ts SCRATCH_PILE_KEY: the pile is every scratch file nobody stands at), a script's
+ * subcommand folded into the script's one station (world.ts `step`: `notes.py search` is drawn as `notes.py` while it is the only
+ * one showing); null where nothing draws it. */
 export function drawnKey(key: string, drawn: { has(k: string): boolean }): string | null {
   if (drawn.has(key)) return key;
   if (key.startsWith(`${SCRATCH_FLOOR}|o|`)) return drawn.has(SCRATCH_PILE_KEY) ? SCRATCH_PILE_KEY : null;
+  const sub = key.indexOf(" ", key.indexOf("|m|"));
+  if (key.includes("|m|") && sub > 0 && drawn.has(key.slice(0, sub))) return key.slice(0, sub);
   const m = /^\$ (.+)\|m\|/.exec(key);
   const shared = m ? `${SHARED_FLOOR}|m|${m[1]}` : null;
   return shared && drawn.has(shared) ? shared : null;

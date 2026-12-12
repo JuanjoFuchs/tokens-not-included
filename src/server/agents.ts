@@ -175,7 +175,11 @@ function actOf(s: Session, now: number): Act {
  *  whose log a lane's text is read from (text.ts), so the two never name different sessions. */
 export function newestByName(sessions: Iterable<Session>): Map<string, Session> {
   const best = new Map<string, Session>();
-  for (const s of sessions) { const k = s.name ?? s.id, b = best.get(k); if (!b || s.last > b.last) best.set(k, s); }
+  for (const s of sessions) {
+    if (s.parent) continue;
+    const k = s.name ?? s.id, b = best.get(k);
+    if (!b || s.last > b.last) best.set(k, s);
+  }
   return best;
 }
 
@@ -264,7 +268,7 @@ export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }:
     // A CLIP WAITING TO PLAY IS NOT WORK (spec 002 FR2a): it's its own fact, and talking or listening wins over it
     const talk = bridge?.speakers.includes(lane) ? "speaking" as const : bridge?.live === lane && bridge.heSpeaks ? "listening" as const : null;
     const voice = talk ?? ((bridge?.held[lane] ?? 0) > 0 ? "held" as const : null);
-    const c = s?.context, context = c ? { used: c.used, window: windowOf(c.model, c.used, c.autoAt) } : null;
+    const c = s?.context, context = c ? { used: c.used, window: c.window ?? windowOf(c.model, c.used, c.autoAt) } : null;
     return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs, context,
              own: { activity: ownWord, since: ownSince }, subs: subRecs };
   });

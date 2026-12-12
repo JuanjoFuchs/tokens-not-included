@@ -9,7 +9,7 @@ import type { ChannelTable } from "./claude-code.js";
 
 /** The code that classifies a log line: the adapter, the command splitter, and the reader (its `listens()` decides a call's
  * `waits`). A change here can change what an event says. */
-export const CLASSIFIER_SOURCES = ["claude-code.ts", "shell.ts", "reader.ts"];
+export const CLASSIFIER_SOURCES = ["claude-code.ts", "codex.ts", "shell.ts", "reader.ts"];
 
 /** The classifier's code, hashed: each source file with its line endings normalised (a checkout's CRLF is no rule change). */
 export function classifierHash(dir: string): string {

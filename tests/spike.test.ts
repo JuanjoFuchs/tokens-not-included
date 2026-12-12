@@ -12,7 +12,7 @@ import type { World } from "../src/server/world";
 
 // (PLANTED: a folder above the repository, where the owner keeps it on disk. A call's whole path travels in the stream;
 // a station is named by the file's place inside its repository, and the folders above it are no answer's to tell)
-const NOW = 1793743600, PLANTED = "XYZZYPLANTEDWORD", ROOT = `D:/${PLANTED}/shop/`;
+const NOW = 1584774000, PLANTED = "XYZZYPLANTEDWORD", ROOT = `D:/${PLANTED}/shop/`;
 const files = (p: string) => (p.startsWith(ROOT) ? { repo: "shop", note: null, rel: p.slice(ROOT.length) } : { repo: null, note: null });
 let seq = 0;
 const who = (agent: string) => ({ agent, name: agent === "S1" ? "vega" : agent === "S2" ? "rigel" : null, parent: agent === "S1a" ? "S1" : null });

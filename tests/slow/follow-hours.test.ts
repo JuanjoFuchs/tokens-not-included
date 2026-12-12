@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Follower } from "../../src/server/follow";
 
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const NOW = 1795000000, HOURS = 6 * 3600;
+const NOW = 1584774000, HOURS = 6 * 3600;
 const SNAP = { schema: 1, t: NOW, seq: 0, oldest: 1, totals: false, terminals: null, agents: [] };
 
 let stub: Server | null = null, f: Follower | null = null;

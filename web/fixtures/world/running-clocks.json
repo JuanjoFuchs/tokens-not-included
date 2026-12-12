@@ -176,7 +176,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": {
           "since": 1584781170,
           "job": false
@@ -196,7 +196,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": {
           "since": 1584781000,
           "job": false
@@ -216,7 +216,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": {
           "since": 1584780800,
           "job": false
@@ -236,7 +236,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -253,7 +253,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       },
       {
@@ -270,7 +270,7 @@
         "hold": false,
         "waiting": false,
         "thinking": false,
-        "context": null,
+        "context": null, "working": true,
         "run": null
       }
     ],

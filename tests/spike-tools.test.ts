@@ -6,7 +6,7 @@ import type { ContractEvent } from "../src/server/builder";
 import { spikeIn, wakings } from "../scripts/spike_from_log";
 import { eventsOf, fedTo } from "../scripts/trail_size";
 
-const T = 1793740000;
+const T = 1584774000;
 let seq = 0;
 const spend = (t: number, tokens: number, file: string, agent = "S1", name = "vega"): ContractEvent[] => {
   const msg = `m${++seq}`;

@@ -2,21 +2,21 @@
 // it. I just saw you holding the radio. So I guess background actions have less priority over actual actions"): each of its
 // calls plays at least its minimum, in order, a meeting among them, and then yields to the next. Its watch is the fallback.
 //
-// The input is tests/fixtures/min-play-logs: the lead's (worker-a) and the coordinator's (worker-b) own session logs, three
-// windows of 11, 3 and 20 minutes, cut and scrubbed by the private fixture scrubber (every text `x`s or
-// `q`, every name in a path a stand-in), replayed a document a second through `gather` and `step`, as the gatherer and the
+// The input is tests/fixtures/min-play-logs, made up (tests/made-play.ts): the lead's (worker-a) and the coordinator's
+// (worker-b) session logs, three stretches, replayed a document a second through `gather` and `step`, as the gatherer and the
 // server run them. What each test expects is read off the logs themselves (`fileCalls`), never off the transform.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gather, parseBridge, type AgentState } from "../src/server/agents";
 import { newSession, readLine, type Session, type Voice } from "../src/server/reader";
+import { PLAY, PLAYED } from "./made-play";
+import { WHO } from "./made-replays";
 import { newWorldMemory, SHOW_MIN_S, step, withVoice, type World, type WorldAgent, type WorldMemory } from "../src/server/world";
 
 const DIR = join(__dirname, "fixtures", "min-play-logs", "projects");
-const LEAD = join(DIR, "lead", "67fa7153-ca67-4183-9858-23596d3cd348.jsonl");
-const COORD = join(DIR, "coordinator", "a2c5fad5-794c-46e8-836c-a0336fe7b814.jsonl");
-const at = (iso: string) => Date.parse(iso) / 1000;
+const LEAD = join(DIR, "lead", `${WHO.lead}.jsonl`);
+const COORD = join(DIR, "coordinator", `${WHO.second}.jsonl`);
 const MIN_PLAY = 3;
 
 /** A log's records with the time each was written by: its own timestamp, or the last one before it. */
@@ -75,7 +75,7 @@ const drawnAt = (a: WorldAgent, c: { station: string; pose: string }) => typeof 
 const PHASES = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 
 describe("the lead's Write between its brief to the coordinator and its watch", () => {
-  const WRITE = at("2020-02-29T12:28:02.749Z");
+  const WRITE = PLAY + PLAYED.wrote, FROM = PLAY + Math.floor(PLAYED.briefed) - 10, TO = PLAY + Math.ceil(PLAYED.wrote) + 25;
   const write = fileCalls(WRITE, WRITE)[0];
   it("is the Write the logs say (a file call)", () => expect(write).toMatchObject({ tool: "Write", pose: "vwrite" }));
 
@@ -90,7 +90,7 @@ describe("the lead's Write between its brief to the coordinator and its watch", 
   };
   it("whatever second the documents fall on, it plays 3 s from its arrival at the first document that sees it, not holding the radio, the meeting before it", () => {
     for (const p of PHASES) {
-      const { out } = replay(at("2020-02-29T12:27:49Z"), at("2020-02-29T12:28:15Z"), p);
+      const { out } = replay(FROM, TO, p);
       const { first, shown } = span(out);
       expect(out.map(({ w }) => drawnAt(lead(w), write)), `phase ${p}`).toEqual(shown);
       expect(shown.filter(Boolean).length, `phase ${p}`).toBeGreaterThanOrEqual(MIN_PLAY);
@@ -103,13 +103,15 @@ describe("the lead's Write between its brief to the coordinator and its watch", 
   });
   it("then it is back in its watch loop, holding its radio, and no meeting comes back", () => {
     for (const p of PHASES) {
-      const { out } = replay(at("2020-02-29T12:27:49Z"), at("2020-02-29T12:28:15Z"), p);
+      const { out } = replay(FROM, TO, p);
       const { first, shown } = span(out);
       for (const { w } of out.filter((_, i) => i > first && !shown[i])) expect(lead(w), `phase ${p}`).toMatchObject({ at: { station: write.station, pose: "stand" }, action: null, hold: true });
     }
   });
   it("the live fold keeps it at the Write while it plays; a clip come up while it walks there waits", () => {
-    const { mem, out } = replay(at("2020-02-29T12:27:49Z"), at("2020-02-29T12:28:04.6Z"), 0.6);
+    // (up to the first document that shows it at its Write)
+    const whole = replay(FROM, TO, 0.6).out;
+    const { mem, out } = replay(FROM, whole[span(whole).first].t, 0.6);
     const w = out[out.length - 1].w;
     expect(drawnAt(lead(w), write)).toBe(true);
     const fold = (v: Partial<Voice>) => lead(withVoice(w, mem, { live: null, heSpeaks: false, speakers: [], leads: ["worker-a"], ...v }));
@@ -122,31 +124,32 @@ describe("the lead's Write between its brief to the coordinator and its watch", 
 // The first fix's case: its watch put in the background, a say in the background, then a Grep, a Read, and 14 s
 // later five Edits of one page over 6 s, then a say and a watch in the foreground
 describe("the lead with its watch in the background reads and edits a page", () => {
-  const calls = fileCalls(at("2020-02-29T11:45:59Z"), at("2020-02-29T11:46:39Z"));
+  const calls = fileCalls(PLAY + PLAYED.page, PLAY + PLAYED.paged);
   const read = calls.find((c) => c.tool === "Read")!, edit = calls.find((c) => c.tool === "Edit")!;
-  const { out } = replay(at("2020-02-29T11:46:07Z"), at("2020-02-29T11:46:46Z"), 0);
-  // (each moment as seconds into the case's minute, whose first second is MINUTE)
-  const MINUTE = at("2020-02-29T11:45:59Z");
+  // (each moment as whole seconds into the stretch, whose first second is MINUTE: the read, the first edit, the last)
+  const MINUTE = PLAY + Math.floor(PLAYED.page), into = (s: number) => Math.ceil(s + PLAY - MINUTE);
+  const READ = into(PLAYED.read), EDIT = into(PLAYED.edits[0]), LAST = into(PLAYED.edits[4]), OVER = into(PLAYED.over);
+  const { out } = replay(MINUTE + 8, MINUTE + 110, 0);
   const leadAt = (s: number) => lead(out.find(({ t }) => t === MINUTE + s)!.w);
   it("is a Read and five Edits of one page, by the logs", () => {
     expect(calls.map((c) => c.tool)).toEqual(["Read", "Edit", "Edit", "Edit", "Edit", "Edit"]);
     expect(new Set(calls.map((c) => c.station)).size).toBe(1);
   });
   it("stands at the page it reads and edits, in its pose, not holding its radio", () => {
-    for (const s of [18, 24, 30]) expect(drawnAt(leadAt(s), read), `${s}`).toBe(true);
-    for (const s of [32, 35, 38, 42]) expect(drawnAt(leadAt(s), edit), `${s}`).toBe(true);
-    for (const s of [18, 24, 30, 32, 35, 38, 42]) expect(leadAt(s), `${s}`).toMatchObject({ action: null, hold: false });
+    for (const s of [READ + 1, READ + 5, EDIT - 2]) expect(drawnAt(leadAt(s), read), `${s}`).toBe(true);
+    for (const s of [EDIT + 1, EDIT + 4, EDIT + 7, LAST + 1]) expect(drawnAt(leadAt(s), edit), `${s}`).toBe(true);
+    for (const s of [READ + 1, READ + 5, EDIT - 2, EDIT + 1, EDIT + 4, EDIT + 7, LAST + 1]) expect(leadAt(s), `${s}`).toMatchObject({ action: null, hold: false });
   });
   it("stays where it is when nothing is in hand: no work yet, the cafe; back in its watch, the page it edited; holding its radio unless the coordinator's brief plays", () => {
-    for (const [s, place] of [[8, "cafe"], [15, "cafe"], [45, { station: edit.station, pose: "stand" }], [47, { station: edit.station, pose: "stand" }]] as const) {
+    for (const [s, place] of [[OVER + 1, "cafe"], [READ - 6, "cafe"], [LAST + 14, { station: edit.station, pose: "stand" }], [LAST + 18, { station: edit.station, pose: "stand" }]] as const) {
       const a = leadAt(s);
       expect(a, `${s}`).toMatchObject({ at: place, hold: a.action === null });
       expect([null, "meeting"], `${s}`).toContain(a.action?.kind ?? null);
     }
-    expect(leadAt(45)).toMatchObject({ action: null, hold: true });
+    expect(leadAt(LAST + 14)).toMatchObject({ action: null, hold: true });
   });
   it("the live fold keeps it at its edit too, and still puts its clip to its mouth over it", () => {
-    const r = replay(at("2020-02-29T11:46:07Z"), at("2020-02-29T11:46:34Z"), 0), w = r.out[r.out.length - 1].w;
+    const r = replay(MINUTE + 8, MINUTE + EDIT + 3, 0), w = r.out[r.out.length - 1].w;
     const fold = (v: Partial<Voice>) => lead(withVoice(w, r.mem, { live: null, heSpeaks: false, speakers: [], leads: ["worker-a"], ...v }));
     expect(fold({})).toMatchObject({ action: null, hold: false });
     expect(drawnAt(fold({}), edit)).toBe(true);
@@ -215,7 +218,7 @@ describe("every file call of the lead's plays, and none holds past its turn", ()
     }
     return g;
   };
-  for (const [k, [from, to]] of [["2020-02-29T06:59:59Z", "2020-02-29T07:10:59Z"], ["2020-02-29T12:15:59Z", "2020-02-29T12:35:59Z"]].map(([a, b]) => [at(a), at(b)]).entries()) {
+  for (const [k, [from, to]] of [[PLAY + PLAYED.works, PLAY + PLAYED.worked], [PLAY + PLAYED.briefs, PLAY + PLAYED.done]].entries()) {
     for (const p of [0, 0.5]) it(`stretch ${k + 1}, phase ${p}`, () => {
       const { out } = replay(from - 60, to + 20, p);
       const gs = groups(from, to);
@@ -225,8 +228,7 @@ describe("every file call of the lead's plays, and none holds past its turn", ()
         const shown = out.filter(({ t, w }) => t >= g.t && drawnAt(lead(w), g));
         if (!shown.length) vanished.push(`${new Date(g.t * 1000).toISOString().slice(11, 23)} ${g.pose} ${g.station}`);
         // once a newer call of its own has started, at most its walk there (under 2 s) and its minimum play more; up to a later
-        // call at the same station in the same pose, which is drawn there for its own sake (12:18:13's f23.html
-        // charged with 12:20:18's own six documents there)
+        // call at the same station in the same pose, which is drawn there for its own sake
         const again = gs.slice(i + 1).find((x) => x.station === g.station && x.pose === g.pose);
         const after = gs[i + 1] ? shown.filter(({ t }) => t > gs[i + 1].t && (!again || t < again.t)) : [];
         if (after.length > MIN_PLAY + 2) overstayed.push(`${new Date(g.t * 1000).toISOString().slice(11, 23)} ${g.pose}: ${after.length} documents past the next call`);

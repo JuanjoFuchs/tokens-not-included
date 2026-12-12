@@ -11,10 +11,10 @@ import type { EntitiesDoc, Entity } from "../src/server/contract";
 const RUN_ID = "1234-1584172800000";
 const entity = (id: string, started: number, over: Partial<Entity> = {}): Entity => ({
   id, harness: "claude", name: null, parent: null, type: null, desc: null, started, ended: null, state: "idle", since: started,
-  open: true, last: null, files: {}, commands: {}, commits: 0, last_commit: null, commit_dirs: {}, open_calls: [], context: null, ...over,
+  open: true, last: null, files: {}, commands: {}, commits: 0, last_commit: null, commit_dirs: {}, open_calls: [], context: null, held: null, ...over,
 });
 const doc = (seq: number, agents: Entity[], t = 1000 + seq): EntitiesDoc =>
-  ({ schema: 1, t, seq, oldest: 1, window_s: 86400, terminals: null, agents });
+  ({ schema: 1, t, seq, oldest: 1, window_s: 86400, terminals: null, held_rev: "a", agents });
 
 /** What a reader does with a delta: each changed record replaces its id's, each gone id leaves, the head is the delta's;
  *  the records in the snapshot's own order (started, then id). */
@@ -23,7 +23,7 @@ function apply(held: EntitiesDoc, delta: any): EntitiesDoc {
   for (const id of delta.gone) by.delete(id);
   for (const a of delta.changed) by.set(a.id, a);
   const agents = [...by.values()].sort((a, b) => a.started - b.started || (a.id < b.id ? -1 : 1));
-  return { schema: delta.schema, t: delta.t, seq: delta.seq, oldest: delta.oldest, window_s: delta.window_s, terminals: delta.terminals, agents };
+  return { schema: delta.schema, t: delta.t, seq: delta.seq, oldest: delta.oldest, window_s: delta.window_s, terminals: delta.terminals, held_rev: delta.held_rev, agents };
 }
 const since = (index: Parameters<typeof deltaText>[0], s: number | string, run: string | null = RUN_ID) => deltaText(index, String(s), run);
 const parsed = (index: Parameters<typeof deltaText>[0], s: number | string) => JSON.parse(since(index, s)!);
@@ -108,8 +108,8 @@ describe("entities-delta > what it can't answer", () => {
 
   it("a restarted gatherer whose first snapshot shares its seq with the last run's final one answers the whole document", () => {
     // (no event between the two runs: the stream's seq is the same, 40, the records are not: the new run made them)
-    const lastRun = bookOf([doc(40, [{ ...a, state: "working", since: 30 }])], "1111-1796480000000");
-    const restarted = bookOf([doc(40, [{ ...a, state: "idle", since: 45 }], 1100)], "2222-1796490000000");
+    const lastRun = bookOf([doc(40, [{ ...a, state: "working", since: 30 }])], "1111-1584774000000");
+    const restarted = bookOf([doc(40, [{ ...a, state: "idle", since: 45 }], 1100)], "2222-1584784000000");
     expect(deltaText(restarted, "40", lastRun.run)).toBeNull();
     // (its own run's reader at the same seq is answered: nothing changed for it)
     expect(JSON.parse(deltaText(restarted, "40", restarted.run)!)).toMatchObject({ changed: [], gone: [] });

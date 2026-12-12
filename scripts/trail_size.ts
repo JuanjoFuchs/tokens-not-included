@@ -6,7 +6,7 @@
 //
 // Usage (node 22, from the repository's root):
 //   npx esbuild scripts/trail_size.ts --bundle --platform=node --format=esm --outfile=<tmp>/trail_size.mjs
-//   node --expose-gc <tmp>/trail_size.mjs <events/2026-12-05.jsonl> [<another day> ...]
+//   node --expose-gc <tmp>/trail_size.mjs <events/a-day.jsonl> [<another day> ...]
 import { readFileSync } from "node:fs";
 import { Attribution } from "../src/server/attribution";
 import type { ContractEvent } from "../src/server/builder";

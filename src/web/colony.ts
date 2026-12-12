@@ -9,7 +9,7 @@ import { BOOT_ROOMS } from "./boot";
 import { cleanPixels, fringeWorker } from "./fringe";
 import { mark, sheetSpan } from "./marks";
 import { SheetCopies } from "./sheet-copies";
-import { bunkArt, stillsGate } from "./load-order";
+import { bunkArt, gateWorkers, stillsGate } from "./load-order";
 import { axisAgents, axisRects, barRects, chartFloors, floorAtY, floorText, GIT_ORDER, GIT_Z, STATION_Z } from "./gitchart";
 import { COLONY_ORDER } from "./orders";
 import { dimShown, OVERLAY_DIM, OVERLAY_DIM_ORDER } from "./dim";
@@ -24,7 +24,8 @@ import { litMeshes, sampleOf, stationShift, WormBook, wormCuesOf, wormLane, worm
 import { castSettled, clock, floorSheets, lapseAt, loopOf, loopSheets, phaseOf, PREROLL_STEP_S, readyToShoot, sheetsToAsk, waitForCast, type CastMember } from "./clock";
 import { characterOf, clickLane } from "./world";
 import { followK, loopFrame, loopIndex, TEXT_ROOM, thingBoxes } from "./layout";
-import { assignSlots, fixedMeetings, keepSeats, meetingsChanged, BAR_INNER, barGrow, barInner, BAND, BAR_ROW, poseOf, talkCell, talkRowsOf, labelLine, labelShown, orNullAfter, placeFloorPlate, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, rearranged, BED_TIERS, bedOf, bestStationLine, blanketOf, frameFit,bunksFor as bunksOf, carry, floorOrder, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, MAX_LINE_CHARS, meetingSpot, plateH, pack, queueX, roomPieces as cutRoom, standsAt, startFloor, startFloors, stationName, STATION_MIN_PX, TEXT_FONT, TEXT_LINE_PX,textAsk, textFit, textHere, textStation, tipKeys, tipLine, unfix, walkPace, wingNeed, wings as sidesOf, withQueued, workedAt, JUST_UP_S, TIME_UP_S } from "./layout";
+import { bob, bobStepped, nextStep, Pace } from "./pace";
+import { assignSlots, fixedMeetings, keepSeats, meetingsChanged, BAR_INNER, barGrow, barInner, BAND, BAR_ROW, actsHave, drawnPose, poseOf, talkCell, talkRowsOf, labelLine, labelShown, orNullAfter, placeFloorPlate, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, rearranged, BED_TIERS, bedOf, bestStationLine, blanketOf, frameFit,bunksFor as bunksOf, carry, floorOrder, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, MAX_LINE_CHARS, meetingSpot, plateH, pack, queueX, roomPieces as cutRoom, standsAt, startFloor, startFloors, stationName, STATION_MIN_PX, TEXT_FONT, TEXT_LINE_PX,textAsk, textFit, textHere, textStation, tipKeys, tipLine, unfix, walkPace, wingNeed, wings as sidesOf, withQueued, workedAt, JUST_UP_S, TIME_UP_S } from "./layout";
 
 // (the cast, web/cast/: the named characters, in the repo since JJ "these are assets of the product")
 const BASE = "./art/", PRIVATE = "./cast/";
@@ -286,11 +287,14 @@ export function cleanFringe(tex, keepMagenta = false) {
 // as it uploads; a bitmap is decoded by the browser's own workers and uploads as a copy. It is decoded upside down, as WebGL
 // wants it (a bitmap ignores flipY), so anything that reads its pixels on a canvas does so through `blit`.
 // (one download per file, shared with the roster's faces: `artBlob`)
+// (each sheet that lands wakes the colonies drawing, `artLanded`: a page waiting for its next step shows new art at once)
+const artLanded = new Set<() => void>();
+const landed = <T>(x: T): T => { for (const f of artLanded) f(); return x; };
 // (each part of each sheet timed, ./marks.ts sheetSpan: its download, then its decode)
 const bitmapOf = (url, upsideDown) => { const t0 = performance.now(); let t1 = t0;
   return artBlob(url).then((b) => { t1 = performance.now(); sheetSpan("fetch", url, t0, t1);
     return createImageBitmap(b, { imageOrientation: upsideDown ? "flipY" : "from-image", premultiplyAlpha: "none", colorSpaceConversion: "none" }); })
-  .then((bm) => { sheetSpan("decode", url, t1, performance.now()); mark("sheet"); return bm; }); };   // (a cold boot's first art decoded, ./marks.ts)
+  .then((bm) => { sheetSpan("decode", url, t1, performance.now()); mark("sheet"); return landed(bm); }); };   // (a cold boot's first art decoded, ./marks.ts)
 // a sprite's texture: the bitmap as it is, or (art not yet baked) cleaned: in the worker, which hands it back upside down as
 // the bitmap path does, or on a canvas as before where there is no worker
 // (its file kept on it, `userData.url`: a bitmap has no src, and the worms' debug read names each stamp's sheet by it)
@@ -306,7 +310,7 @@ async function spriteTexture(url, clean, keepMagenta) {
   if (clean) {
     const t0 = performance.now(); let t1 = t0;   // (its download, then its clean in the worker, each timed: ./marks.ts sheetSpan)
     const c = new THREE.CanvasTexture(await artBlob(url).then((b) => { t1 = performance.now(); sheetSpan("fetch", url, t0, t1); return fringe.clean(b, keepMagenta, STILL_SHEET.test(url)); })
-      .then((cv) => { sheetSpan("clean", url, t1, performance.now()); mark("sheet"); return cv; }));
+      .then((cv) => { sheetSpan("clean", url, t1, performance.now()); mark("sheet"); return landed(cv); }));
     c.userData.url = url;
     return c;
   }
@@ -363,6 +367,8 @@ export async function mount(container, own, boot) {
   // (a staged scene: a shot, or a fixture played live for a screen recorder such as OBS. Known before the first layout,
   // which fills its frame: ./layout.ts frameFit)
   const staged = typeof location !== "undefined" && (clock.shot !== null || /[?&](agents|state|contract)=/.test(location.search));
+  // (what this frame needs of the next, `frame`; declared before anything that reports to it, ./pace.ts)
+  const pace = new Pace(), steppedBob = typeof location !== "undefined" && bobStepped(location.search);
   if (own) Object.assign(meta, { characters: own.characters || [], acts: own.acts || [], act_rows: own.act_rows || [], act_have: own.act_have || {} });
   // which art is still to be cleaned here: the folder's sheets unless its pipeline baked them (cleanFringe, above)
   const cleanBase = meta.fringe !== "baked", cleanOwn = own?.fringe !== "baked";
@@ -443,11 +449,12 @@ export async function mount(container, own, boot) {
   const restLoaded = stillsFirst.gate
     .then(() => Promise.all(Object.entries(want).map(async ([k, n]) => { T[k] = await orNullAfter(load(n), REST_LOAD_MS); floorArtLanded(); })))
     .then(() => { mark("rest"); });   // (a cold boot's every floor sheet in, ./marks.ts)
-  // (a floor sheet in redraws the building once on the next frame, not once per sheet)
+  // (a floor sheet in redraws the building once on the next frame, not once per sheet: the frame takes it before it draws,
+  // and a loop waiting for its next step is woken for it, so the new art never waits out the wait)
   function floorArtLanded() {
     if (!isReady || landedDue) return;
     landedDue = true;
-    requestAnimationFrame(() => { landedDue = false; takeFloorArt(); apply(); });
+    wake();
   }
   // EACH AGENT ITS OWN CHARACTER (JJ: "Nice, I like them"), where its art is built, AS IT'S NEEDED (JJ: "Why
   // does the colony take so long to render?"): the floors don't wait for anyone's sheets; an agent joins them once its own
@@ -1192,6 +1199,8 @@ export async function mount(container, own, boot) {
       for (const t of fl.things) {
         if (!t.clock || !spots[t.key]) continue;
         const f = clockFace(t.clock, now, model.colors || {}), id = `${f.text}|${f.color}|${f.dots.join(",")}`;
+        // (a running clock reads its seconds since it started: it next changes at the next whole one)
+        if (t.clock.held == null) pace.at(t.clock.at + nextStep(now - t.clock.at, 1));
         let p = clockPlates.get(t.key);
         if (!p) {
           const c = document.createElement("canvas"); c.width = CLOCK_W; c.height = CLOCK_PX;
@@ -1629,7 +1638,8 @@ export async function mount(container, own, boot) {
       // (answers may come back out of order: one is taken only if no later ask's has been)
       const sent = ++textSent;
       fetch(`./text?lane=${encodeURIComponent(lane)}&at=${encodeURIComponent(at)}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-        .then((got) => { if (textFor === lane && sent > textTaken) { textTaken = sent; textGot = got?.text ?? null; } });
+        // (an answer taken wakes the loop: the plate is written by the next frame, which a loop at rest might not draw for a second)
+        .then((got) => { if (textFor === lane && sent > textTaken) { textTaken = sent; textGot = got?.text ?? null; wake(); } });
     }
     // (shown only where it is the text of: standing at the station the answer names, never on a walk: ./layout.ts textHere)
     if (!textHere(textGot, walking ? null : at)) { textPlate.style.display = "none"; return; }
@@ -1889,7 +1899,7 @@ export async function mount(container, own, boot) {
       const icon = quad(icon_("handup"), 40, 40, 8, { side: THREE.DoubleSide }); icon.material.depthTest = false; icon.renderOrder = COLONY_ORDER.hand; scene.add(icon);
       o = { lane: w.lane, art, look: w.look, color: w.color, mesh, mat, tag, icon, iconKind: "handup", x: null, y: null, floor: 0, path: [], t0: phaseOf(w.lane, clock.shot),
             still, move, own: !!own, acts: (own && T[`ca-${art}`]) || null, copy: w.copy || null, toolText: w.copy ? w.copy.tool || "…" : null,
-            have: (meta.act_have || {})[art] || (meta.act_rows || []).slice(0, 10) };
+            have: actsHave(art, meta) };
       workers.set(w.lane, o);
     }
     return o;
@@ -2324,7 +2334,8 @@ export async function mount(container, own, boot) {
     if (!userMoved || view.k < fitK() * 0.7) fit();
     if (isReady) apply();
   }
-  const ro = new ResizeObserver(resize); ro.observe(container);
+  // (a resize of the page's box alone, the window unchanged, as when it sits in another page's panel: drawn at once)
+  const ro = new ResizeObserver(() => { resize(); wake(); }); ro.observe(container);
   layoutRooms(widths);
   resize();
 
@@ -2345,6 +2356,9 @@ export async function mount(container, own, boot) {
     const worked = workedAt((model?.floors || []).flatMap((fl) => fl.things),
       [...workers.values()].map((o) => ({ lane: o.lane, at: standsAt({ arrived: o.arrPlace ?? null, walking: o.path.length > 0, walkFor: o.forPlace ?? null }) })));
     for (const l of labels) {
+      // (a tap's reveal ends on a timer of its own: a frame then, to hide it)
+      const left = l.revealUntil - performance.now();
+      if (left > 0) pace.at(clock.now() + left / 1000);
       if (l.station) continue;
       // h: one line's height, never under MIN_PX on screen; the plate is `tall` lines high
       // ON A PHONE, A LABEL SHOWS ONLY WHEN TAPPED (JJ: "in a constrained view like the phone, the
@@ -2519,8 +2533,31 @@ export async function mount(container, own, boot) {
   let sceneT0 = null, sceneOn = false, castGaveUp = false;
   // (a staged scene's pre-roll under way, `preroll`: each frame stepped by hand, its logic run, nothing drawn or scheduled)
   let prerolling = false;
+  // A FRAME WHEN THE PICTURE CHANGES (./pace.ts): each frame says when it next needs one, and the loop waits that long.
+  // One scheduler, so a wait, a wake and a resume never run two loops; the bob of the z's and bubbles steps with the
+  // sprites unless the url asks for `&bob=smooth`
+  let sleeper: ReturnType<typeof setTimeout> | null = null;
+  function stopFrames() { cancelAnimationFrame(raf); if (sleeper !== null) { clearTimeout(sleeper); sleeper = null; } }
+  function nextFrame(ms: number) {
+    stopFrames();
+    if (ms <= 0) raf = requestAnimationFrame(frame);
+    else sleeper = setTimeout(() => { sleeper = null; raf = requestAnimationFrame(frame); }, ms);
+  }
+  /** Something the last frame didn't know of (input, a new world, a resize): drawn at the next refresh, not at the wait's end.
+   *  The frame's real length then counts from now: nothing walked while the loop waited (a wait is never taken mid-walk), so
+   *  a walk the new world set off takes its first step, not a second's worth at once. */
+  function wake() { if (sleeper !== null && !paused && !disposed && !prerolling) { last = clock.now(); nextFrame(0); } }
+  const WAKE_ON = ["pointermove", "pointerdown", "pointerup", "wheel", "keydown", "touchstart", "touchmove", "resize"];
+  for (const e of WAKE_ON) window.addEventListener(e, wake, { capture: true, passive: true });
+  artLanded.add(wake);
   function frame() {
     if (disposed || paused) return;
+    pace.start();
+    // (floor sheets landed since the last frame: the building re-laid once, before this frame draws it, `floorArtLanded`)
+    if (landedDue) { landedDue = false; takeFloorArt(); apply(); }
+    // (a staged scene or a shot runs on its own clock, which needn't keep to the screen's: every frame, as before; and so
+    // until the first frame is ready to shoot, while the art lands)
+    if (staged || !w_.__ready) pace.always();
     if (!prerolling) clock.tick();
     beforeFrame?.();
     // (`rdt` the frame's real length: a walk paced to the world's arrival keeps to the clock however slow the frames come;
@@ -2542,7 +2579,10 @@ export async function mount(container, own, boot) {
     if (fo && fo.x != null) {
       // eased, so a run reads as a chase and not a snap; the zoom stays the viewer's
       const e = Math.min(1, dt * 8);
-      view.cx += (fo.x - view.cx) * e; view.cy += (followY(fo.y + CH * 0.45, bounds.y1, view.k, CWpx, CHpx, insets.top) - view.cy) * e;
+      const gx = fo.x - view.cx, gy = followY(fo.y + CH * 0.45, bounds.y1, view.k, CWpx, CHpx, insets.top) - view.cy;
+      view.cx += gx * e; view.cy += gy * e;
+      // (the camera still easing towards it, by more than a tenth of a screen px)
+      if (Math.hypot(gx, gy) * view.k > 0.1) pace.always();
     }
     // A SHOT'S CAMERA (`&cam=`, `&camside=`): those floors filling the frame, every frame, so it holds as the building re-lays
     if (shotCam && shotCam.floors.every((k) => rooms[k])) {
@@ -2559,7 +2599,7 @@ export async function mount(container, own, boot) {
       for (const d of loopsDrawn) {
         const w = on.has(d.key);
         d.still.visible = !w || d.over; d.loop.visible = w;
-        if (w) d.loop.material.map = d.frames[loopIndex(now, d.frames.length, d.frameS)];
+        if (w) { d.loop.material.map = d.frames[loopIndex(now, d.frames.length, d.frameS)]; pace.at(nextStep(now, 1 / d.frameS)); }
       }
     }
     // (overlay 8 at a zoom that moves its sizes: drawn again, so it never shrinks past its floor; `powerResized`)
@@ -2569,6 +2609,7 @@ export async function mount(container, own, boot) {
     for (const o of workers.values()) {
       // the next queued action, once the one showing has played in full
       if (o.poseQ && o.poseQ.length && now - (o.poseT || 0) >= poseHold(o.pose)) { o.pose = o.poseQ.shift(); o.poseT = now; }
+      if (o.poseQ && o.poseQ.length) pace.at((o.poseT || 0) + poseHold(o.pose));
       let pose = o.pose, flip = o.face < 0, hk = null, hr = 0, hc = 0;   // which HD strip this frame is, if any
       // (how far this frame's walking took it, and in how long: for a check of its pace, apart from a re-lay's carry)
       const x0 = o.x, y0 = o.y;
@@ -2636,13 +2677,10 @@ export async function mount(container, own, boot) {
       // (its own flag: `o.still` is the standing texture, and a boolean there left sprites with no texture)
       o.holdStill = o.radio === "hold" && !o.path.length && !there && (o.have || []).includes("radio_listen");
       if (o.holdStill) pose = "radio_listen";
-      // A LEAD WITHOUT ITS RADIO ROWS still reads as talking to the user: its own talk row while it
-      // speaks to the user, its nod while it listens
-      if (/^radio_/.test(pose) && !(o.have || []).includes(pose) && (o.have || []).includes("talk"))
-        pose = pose === "radio_talk" ? "talk" : "nod";
-      // reading and writing, until a character has its own rows: its station read and draw
-      if (pose === "vread" && !(o.have || []).includes(pose)) pose = "read";
-      if (pose === "vwrite" && !(o.have || []).includes(pose)) pose = "draw";
+      // A LEAD WITHOUT ITS RADIO ROWS still reads as talking to the user, its talk row and its nod, while a generic worker
+      // keeps the radio pose for its talk sheet; and reading and writing, until a character has its own rows, on its
+      // station read and draw (layout `drawnPose`: `radioPose`, then `filePose`)
+      pose = drawnPose(pose, o.have || [], !!o.own);
       // A WORKER WITHOUT ITS OWN ART STANDS STILL WHILE IT TALKS (JJ, "whenever they talked to you or they
       // talked to other agents, they did it on a running pose"): the generic still atlas has no talk, nod, radio or think row,
       // and their fallback, its walk row, is a walk cycle (a character's own walk row is its idle stand), so it strode on the
@@ -2664,14 +2702,17 @@ export async function mount(container, own, boot) {
       // (and thinks, reads a file and listens or speaks to the user on its sheet's own rows, each once its look has it:
       // TALK_ROWS, layout's GENERIC_OWN_ROW)
       // (layout `talkCell`: the row, frame, repeat and offset, so this only applies them)
+      const talkFps = (r) => (r === "still" ? FPS.sleep : FPS[r] || FPS.fix);
       const gt = !o.own && !o.path.length && (!o.waiting || o.meet)
-        ? talkCell(pose, !!talks[o.look], TALK_ROWS, now + o.t0, (r) => (r === "still" ? FPS.sleep : FPS[r] || FPS.fix)) : null;
+        ? talkCell(pose, !!talks[o.look], TALK_ROWS, now + o.t0, talkFps) : null;
       if (gt) {
+        pace.at(nextStep(now + o.t0, talkFps(gt.row)) - o.t0);
         u.map.value = talks[o.look]; u.uRep.value.set(...gt.rep); u.uOff.value.set(...gt.off);
         hk = "talk"; hr = gt.ti; hc = gt.fr; o.fr = gt.fr;
         o.mesh.scale.set(TCW, TCH, 1); o.mesh.position.set(o.x, o.y + TCH / 2 - 4, 3);
       } else if (ap) {
         const fr = o.holdStill ? 0 : Math.floor((now + o.t0) * (FPS[ap] || FPS.fix)) % 4;
+        if (!o.holdStill) pace.at(nextStep(now + o.t0, FPS[ap] || FPS.fix) - o.t0);
         u.map.value = o.acts; u.uRep.value.set(1 / 4, 1 / NA); u.uOff.value.set(fr / 4, 1 - (actIx[ap] + 1) / NA);
         hk = "acts"; hr = actIx[ap]; hc = fr; o.fr = fr;
         o.mesh.scale.set(CW, CH, 1); o.mesh.position.set(o.x, o.y + CH / 2 - 4, 3);
@@ -2688,6 +2729,7 @@ export async function mount(container, own, boot) {
       } else if ((pose === "walk" || pose === "climb") && o.move) {
         // the move atlas: row 0 the climb (4 frames), rows 1-2 one 8-frame run
         const n = pose === "climb" ? 4 : 8, fr = Math.floor((now + o.t0) * (pose === "climb" ? FPS.climb : FPS.run)) % n;
+        pace.at(nextStep(now + o.t0, pose === "climb" ? FPS.climb : FPS.run) - o.t0);
         const row = pose === "climb" ? 0 : 1 + Math.floor(fr / 4);
         u.map.value = o.move; u.uRep.value.set(1 / 4, 1 / 3); u.uOff.value.set((fr % 4) / 4, 1 - (row + 1) / 3);
         hk = "move"; hr = row; hc = fr % 4;
@@ -2699,12 +2741,14 @@ export async function mount(container, own, boot) {
         // sleeper's frame comes with its own cot, so it's drawn only down to the cot (cell rows 0..COT_TOP)
         // and lies on the bunk's mattress like everyone else, under its own blanket
         const fr = Math.floor((now + o.t0) * FPS.sleep) % 4, row = rowIx.sleep, k = COT_TOP / CH;
+        pace.at(nextStep(now + o.t0, FPS.sleep) - o.t0);
         u.map.value = o.still; u.uRep.value.set(1 / 4, k / NR); u.uOff.value.set(fr / 4, 1 - (row + k) / NR);
         o.mesh.scale.set(CW * SLEEP_K, COT_TOP * SLEEP_K, 1); o.mesh.position.set(o.x, o.y + COT_TOP * SLEEP_K / 2 - 2, 3);
       } else {
         // an action this atlas doesn't have takes the closest one it does (layout.ts `stillRow`)
         const { row: p2, still } = stillRow(pose, (r) => rowIx[r] != null, standIn);
         const fr = still ? 0 : p2 === "sleep" && sleepDebug.frame != null ? sleepDebug.frame : Math.floor((now + o.t0) * FPS[p2]) % 4, row = rowIx[p2];
+        if (!still) pace.at(nextStep(now + o.t0, FPS[p2]) - o.t0);
         u.map.value = o.still; u.uRep.value.set(1 / 4, 1 / NR); u.uOff.value.set(fr / 4, 1 - (row + 1) / NR);
         hk = "char"; hr = row; hc = fr;
         // THE SAME SIZE AS EVERYONE (JJ:"Orion is a bit bigger than the other agents, why is
@@ -2747,7 +2791,9 @@ export async function mount(container, own, boot) {
         // sleep frame lies head left
         o.tag.bx = o.x; o.tag.by = o.y + 78 * SLEEP_K;
         o.icon.scale.x = Math.abs(o.icon.scale.x);
-        o.icon.position.set(o.x - CW * SLEEP_K * 0.36, o.y + 62 * SLEEP_K + Math.sin(now * 2.6) * 3, 8);
+        const b = bob(now, 2.6, 3, steppedBob, FPS.sleep);
+        o.icon.position.set(o.x - CW * SLEEP_K * 0.36, o.y + 62 * SLEEP_K + b.y, 8);
+        if (o.icon.visible) pace.at(b.next);
       } else if (o.meet) {
         // in a meeting: the one the world says is talking, a bubble beside its head on the side facing the other, so the
         // tags above their heads never move
@@ -2757,17 +2803,23 @@ export async function mount(container, own, boot) {
         // IN FRONT OF THE FACE, ON EITHER SIDE (JJ:"the bubble ... should depend on the direction
         // Magnus is looking. The current bubble works only if the agent looks to the right"): the bubble is
         // mirrored with the speaker, so its tail always points back at the mouth
-        o.icon.position.set(o.x + o.face * 48, top - 6 + Math.sin(now * 3.2) * 2, 8);
+        const b = bob(now, 3.2, 2, steppedBob, FPS.talk);
+        o.icon.position.set(o.x + o.face * 48, top - 6 + b.y, 8);
+        if (o.icon.visible) pace.at(b.next);
         o.icon.scale.x = Math.abs(o.icon.scale.x) * (o.face < 0 ? -1 : 1);
         o.tag.bx = o.x; o.tag.by = top + 22;
       } else {
         o.icon.scale.x = Math.abs(o.icon.scale.x);
-        o.icon.position.set(o.x + (pose === "sleep" ? 34 : 0), top + 20 + Math.sin(now * 2.6) * 3, 8);
+        const b = bob(now, 2.6, 3, steppedBob, FPS[pose] || FPS.fix);
+        o.icon.position.set(o.x + (pose === "sleep" ? 34 : 0), top + 20 + b.y, 8);
+        if (o.icon.visible) pace.at(b.next);
         o.tag.bx = o.x; o.tag.by = top + (o.icon.visible ? 64 : 22);
       }
       // under its room's ceiling, unless it's on the ladder between floors
       const onLadder = Math.abs(o.x - LADDER_X) < 2;
       o.tag.ceil = onLadder ? null : floorTop[o.floor] - CEIL_IN;
+      // (on its way, after this frame's step: an arrival that set off its next walk is still walking)
+      if (o.path.length) pace.always();
     }
     placeLabels();
     placeTotals();
@@ -2778,6 +2830,8 @@ export async function mount(container, own, boot) {
     // (the worms: this frame kept as drawn, then the layer laid out from it, ./worm.ts)
     recordWorms(now);
     placeWorms(now);
+    // (a worm's stamps shade by how long each stay has lasted, which moves with the clock: every frame while one shows)
+    if (wormG.visible) pace.always();
     drawPath(followLane ? workers.get(followLane) : null);
     if (prerolling) return;   // (a pre-roll's step: its logic run, never drawn, never scheduled; `preroll` calls the next)
     renderer.render(scene, camera);
@@ -2791,9 +2845,9 @@ export async function mount(container, own, boot) {
     // (and every look someone is drawn as: no longer loaded before the floors, so waited for here, `book.settled`)
     if (!w_.__ready && readyToShoot(isReady && (castGaveUp || book.settled(model?.workers || [])), clock.shot === null || clock.done(),
         (model?.workers || []).map((w) => ({ lane: characterOf(w), awake: w.at.room !== "sleep" })), charOf, actsOf, (k) => castGaveUp || k in T)) w_.__ready = true;
-    raf = requestAnimationFrame(frame);
+    nextFrame(pace.waitMs(now));
   }
-  raf = requestAnimationFrame(frame);
+  nextFrame(0);
   // THE REST LANDS: machines, doors and workers join the rooms already on screen. A model that arrived
   // before this is applied now.
   function takeFloorArt() {
@@ -2822,10 +2876,12 @@ export async function mount(container, own, boot) {
       model = m || model;
       if (isReady) apply();
       else {
-        const stills = (model.workers || []).map((w) => wantArt(characterOf(w), w.at.room !== "sleep"));
-        // (the first world's stills hold the floor sheets back until they are in, ./load-order.ts)
+        // (the first world's stills, a sleeper's left for after the floors, hold the floor sheets back until they are in,
+        // ./load-order.ts gateWorkers; `apply` asks the sleepers' once the building is up)
+        const stills = gateWorkers(model.workers || []).map((w) => wantArt(characterOf(w), true));
         if (!gateFed) { gateFed = true; stillsFirst.stills(stills); }
       }
+      wake();
     },
     ready,
     // the people's sheets it keeps, and how many of their page copies are let go now (./sheet-copies.ts; a check's read)
@@ -2853,14 +2909,14 @@ export async function mount(container, own, boot) {
      *  Bridge's pause) waits, since a paused frame runs nothing and its step would be lost. Then the
      *  frames run on as before, from the scene's clock after those seconds. */
     async preroll(seconds, before) {
-      cancelAnimationFrame(raf); prerolling = true; clock.hold();
+      stopFrames(); prerolling = true; clock.hold();
       try {
         for (let i = 0, n = Math.round(seconds / PREROLL_STEP_S); i < n && !disposed; i++) {
           while (paused && !disposed) await new Promise((r) => setTimeout(r, 100));
           clock.skip(PREROLL_STEP_S); before(); frame();
           if (i % 200 === 199) await new Promise((r) => setTimeout(r, 0));
         }
-      } finally { clock.release(); prerolling = false; last = clock.now(); if (!paused && !disposed) raf = requestAnimationFrame(frame); }
+      } finally { clock.release(); prerolling = false; last = clock.now(); if (!paused && !disposed) nextFrame(0); }
     },
     fit,
     // the colony as drawn this instant (spec 065): rendered now, so the WebGL canvas still holds the frame
@@ -2901,7 +2957,12 @@ export async function mount(container, own, boot) {
                  // its visible half width off its art (a meeting's spacing), and the widest any body has
                  half: bodyHalf(o), maxHalf: MAX_HALF, pad: MEET_PAD,
                  // where its blanket starts: where its head meets its body, in its sleep cell's px (`shoulderOf`)
-                 shoulder: o.shoulder ?? null };
+                 shoulder: o.shoulder ?? null,
+                 // WHICH ATLAS AND POSE THIS FRAME WAS DRAWN FROM, so a figure in the wrong pose can be read, not inferred
+                 // (JJ: "climbing the stairs while hammering"): the pose the page meant, and the sheet it took the cell from
+                 pose: o.drawn ?? null, onPath: !!(o.path && o.path.length),
+                 atlas: u.map.value === o.move ? "move" : u.map.value === o.acts ? "acts" : u.map.value === o.still ? "still"
+                   : u.map.value === talks[o.look] ? "talk" : "hd" };
       });
     },
     // overlay 8's sockets as drawn, screen px as drawnDebug's, each with its tint (scripts/power_check.py: seen, and on no agent)
@@ -3005,12 +3066,12 @@ export async function mount(container, own, boot) {
                labels: labels.filter((l) => l.m.visible).map((l) => { const s = l.m.scale; return { worker: l.worker, x: sx(l.m.position.x), y: sy(l.m.position.y),
                                                                          w: s.x * l.frac * view.k, h: s.y * view.k }; }) };
     },
-    dispose() { disposed = true; clearInterval(releaseTimer); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("keydown", onKey); strip.remove(); card.remove(); textPlate.remove(); renderer.dispose(); el.remove(); },
+    dispose() { disposed = true; clearInterval(releaseTimer); stopFrames(); for (const e of WAKE_ON) window.removeEventListener(e, wake, { capture: true }); artLanded.delete(wake); ro.disconnect(); window.removeEventListener("keydown", onKey); strip.remove(); card.remove(); textPlate.remove(); renderer.dispose(); el.remove(); },
     // hidden (main.ts): no frames drawn; back, the clock restarts at this frame, so the time away is no frame's length and
     // nothing leaps to make it up
-    pause() { paused = true; cancelAnimationFrame(raf); },
+    pause() { paused = true; stopFrames(); },
     // (mid pre-roll, the pre-roll's own loop goes on and schedules the frames when it ends)
-    resume() { if (!paused || disposed) return; paused = false; last = clock.now(); if (!prerolling) raf = requestAnimationFrame(frame); },
+    resume() { if (!paused || disposed) return; paused = false; last = clock.now(); if (!prerolling) nextFrame(0); },
     // a shot's document, put on the model at the start of every frame (main.ts)
     beforeFrame(fn) { beforeFrame = fn; },
   };

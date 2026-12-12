@@ -14,7 +14,7 @@ mkdirSync(join(REPO, ".vitest", "tmp"), { recursive: true });
 const SCRATCH = mkdtempSync(join(REPO, ".vitest", "tmp", "lead-level-"));
 afterAll(() => rmSync(SCRATCH, { recursive: true, force: true, maxRetries: 5 }));
 
-const END = Date.parse("2026-11-05T00:00:00Z") / 1000, T0 = END - 3600;
+const END = Date.parse("2020-02-02T00:00:00Z") / 1000, T0 = END - 3600;
 const S = "11111111-2222-3333-4444-777777777777", A = "a0000000000000007";
 const iso = (s: number) => new Date((T0 + s) * 1000).toISOString();
 

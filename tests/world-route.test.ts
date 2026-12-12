@@ -17,9 +17,9 @@ function py(code: string) {
 
 describe("the rig's stream event is the server's own", () => {
   it("one event as push.ts worldEvent writes it, after a retry line", () => {
-    const world = { t: 1764190000, agents: [{ lane: "vega", at: { room: "cafe" } }], floors: [] };
-    const got = py(`print(json.dumps(w.world_event(1764190000.5, ${JSON.stringify(world)})))`);
-    expect(got).toBe(`retry: ${py("print(w.RETRY_MS)")}\n` + worldEvent(1764190000.5, JSON.stringify(world)));
+    const world = { t: 1584774000, agents: [{ lane: "vega", at: { room: "cafe" } }], floors: [] };
+    const got = py(`print(json.dumps(w.world_event(1584774000.5, ${JSON.stringify(world)})))`);
+    expect(got).toBe(`retry: ${py("print(w.RETRY_MS)")}\n` + worldEvent(1584774000.5, JSON.stringify(world)));
   });
 });
 

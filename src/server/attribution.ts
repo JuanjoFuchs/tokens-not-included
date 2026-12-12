@@ -20,9 +20,9 @@ import { stagesOf, touchOf } from "./world.js";
 import PRICE_TABLE from "./prices.json";
 
 /** A MESSAGE SETTLES WHEN ITS OWN AGENT MOVES PAST IT: its next message, or a result for one of
- * its calls (the harness runs a message's tools only once all of them are written). A message's records are no burst: on the
- * recorded logs they spread a median 2.2 s, p95 13.3 s, up to 34 s (a long tool input streams after the usage), so a 5 s timer
- * settled about one in five before its call came, and its cost landed on the wrong station. This is the fallback only, for
+ * its calls (the harness runs a message's tools only once all of them are written). A message's records are no burst: a
+ * long tool input streams after the usage, so a timer of a few seconds would settle some before their call came, and their
+ * cost would land on the wrong station. This is the fallback only, for
  * an agent that goes quiet. */
 export const SETTLE_S = 60;
 /** Spend kept, seconds: the overlay's longest look back (the socket card's last hour), and a margin. */

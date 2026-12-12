@@ -45,7 +45,7 @@ describe("what a path and a command become", () => {
   // skipped, so it stood at a station it never touched
   it("reads a PowerShell command through the variables set earlier on its line", () => {
     const nb = "$nb='D:\\dev\\notebooks\\.venv\\Scripts\\python.exe'; $p='D:\\dev\\notebooks\\cells.py'; $d='C:\\Temp\\work\\nb'; & $nb $p cell 9 --file \"$d\\c9.py\"";
-    expect(parseCommand(nb)).toEqual({ cmd: "cells.py", family: "script", sub: "cell", to: null, ran: "D:\\dev\\notebooks\\cells.py", eco: { eco: "python", tool: "cells.py" } });
+    expect(parseCommand(nb)).toEqual({ cmd: "cells.py", family: "script", sub: "cell", to: null, ran: "D:\\dev\\notebooks\\cells.py", eco: { eco: "python", tool: "cells.py", sub: "cell" } });
     expect(parseCommand("$cb='D:/x/bin/command-bridge.cmd'; & $cb status --lane vega")).toMatchObject({ cmd: "command-bridge", sub: "status" });
     expect(parseCommand("$r = git status --short; $r | Out-Host")).toMatchObject({ cmd: "git", sub: "status" });
     expect(parseCommand("$out = & 'D:/x/tool.exe' run")).toMatchObject({ cmd: "tool" });
@@ -155,7 +155,7 @@ describe("the reader", () => {
     expect(JSON.stringify(s)).not.toContain("secret words");
   });
 
-  it("gives a command with more than two subcommands its own floor, its subcommands the stations, and a watch is not work", async () => {
+  it("gives a command with two or more subcommands showing its own floor, its subcommands the stations, and a watch is not work", async () => {
     const w = world(), git = ["status", "log", "diff"].map((c) => ["Bash", { command: `git ${c}` }] as [string, object]);
     w.write({ type: "agent-name", agentName: "vega" }, record(now - 400, w.repo, ...git), record(now - 5, w.repo, ["Bash", { command: "command-bridge watch --lane vega" }]));
     const s = await readerOf([join(w.log, "..", "..", "..")], async () => ({ vega: "done" })).state(now);
@@ -164,13 +164,30 @@ describe("the reader", () => {
     expect(s.workers[0].at).toBeNull();   // idle past the grace: the watch didn't count
   });
 
-  it("puts a command with two subcommands or fewer on the shared floor, one station named for it, its agent there", async () => {
+  it("puts a command with one subcommand showing on the shared floor, one station named for it, its agent there", async () => {
     const w = world();
-    w.write({ type: "agent-name", agentName: "vega" }, record(now - 9, w.repo, ["Bash", { command: "herdr pane" }], ["Bash", { command: "herdr tab" }], ["Bash", { command: "nvidia-smi" }]), record(now - 5, w.repo, ["Bash", { command: "curl http://x" }]));
+    w.write({ type: "agent-name", agentName: "vega" }, record(now - 9, w.repo, ["Bash", { command: "herdr pane" }], ["Bash", { command: "nvidia-smi" }]), record(now - 5, w.repo, ["Bash", { command: "curl http://x" }]));
     const s = await w.reader().state(now);
     expect(s.floors.filter((f) => f.command).map((f) => f.repo)).toEqual(["$ commands"]);
     expect(s.floors.find((f) => f.command)!.machines.map((m) => m.id).sort()).toEqual(["curl", "herdr", "nvidia-smi"]);
     expect(s.workers[0].at).toMatchObject({ floor: "$ commands", machine: "curl", family: "web" });
+  });
+
+  it("gives a command its floor at two subcommands showing", async () => {
+    const w = world();
+    w.write({ type: "agent-name", agentName: "vega" }, record(now - 9, w.repo, ["Bash", { command: "herdr pane" }], ["Bash", { command: "herdr tab" }]));
+    const s = await w.reader().state(now);
+    expect(s.floors.find((f) => f.repo === "$ herdr")?.machines.map((m) => m.id).sort()).toEqual(["pane", "tab"]);
+  });
+
+  // A FLOOR IS EARNED BY WHAT IT SHOWS: subcommands seen hours ago earn nothing, so a command with one showing never
+  // stands on a floor of its own with that one station
+  it("a command whose other subcommands ran hours ago is one station on the shared floor", async () => {
+    const w = world(), gh = (c: string) => ["Bash", { command: `gh ${c}` }] as [string, object];
+    w.write({ type: "agent-name", agentName: "vega" }, record(now - 3 * 3600, w.repo, gh("issue"), gh("pr"), gh("release")), record(now - 9, w.repo, gh("repo")));
+    const s = await w.reader().state(now);
+    expect(s.floors.map((f) => f.repo)).not.toContain("$ gh");
+    expect(s.floors.find((f) => f.repo === "$ commands")?.machines.map((m) => m.id)).toContain("gh");
   });
 
   describe("a displayed action is the agent's own, and recent", () => {

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PYTHON } from "./python";
-import { bunkArt, stillsGate, STILLS_WAIT_MS } from "../src/web/load-order";
+import { bunkArt, gateWorkers, stillsGate, STILLS_WAIT_MS } from "../src/web/load-order";
 
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
 
@@ -23,6 +23,12 @@ describe("the colony's load order", () => {
     b(new Error("404")); await tick();
     expect(g.opened).toBe(true);
     expect(timers).toEqual([STILLS_WAIT_MS]);
+  });
+  it("the stills the floors wait for are the first world's agents not asleep: at work, in the cafe, anywhere but the bunks", () => {
+    const w = (lane: string, room: string) => ({ lane, at: { room } });
+    const world = [w("a", "floor"), w("b", "sleep"), w("c", "cafe"), w("d", "sleep"), w("e", "floor")];
+    expect(gateWorkers(world).map((x) => x.lane)).toEqual(["a", "c", "e"]);
+    expect(gateWorkers([w("z", "sleep")])).toEqual([]);
   });
   it("a world with nobody in it opens it at once; a still that never answers holds it only until the wait", async () => {
     const empty = stillsGate(STILLS_WAIT_MS, () => {});
@@ -64,8 +70,9 @@ describe("the page places the agents early, always", () => {
   it("the floor sheets wait at the gate, and ready is the gate", () => {
     expect(colony).toMatch(/const restLoaded = stillsFirst\.gate\r?\n/);
     expect(colony).toContain("const ready = stillsFirst.gate.then(() => { if (!isReady) floorsUp(); });");
-    // (the first world's stills feed it, once)
+    // (the first world's stills feed it, once, the sleepers' left for after the floors)
     expect(colony).toMatch(/if \(!gateFed\) \{ gateFed = true; stillsFirst\.stills\(stills\); \}/);
+    expect(colony).toContain("const stills = gateWorkers(model.workers || []).map((w) => wantArt(characterOf(w), true));");
     // (each floor sheet drawn as it lands)
     expect(colony).toMatch(/T\[k\] = await orNullAfter\(load\(n\), REST_LOAD_MS\); floorArtLanded\(\);/);
     // (a sheet not in yet is hidden, never a white box)

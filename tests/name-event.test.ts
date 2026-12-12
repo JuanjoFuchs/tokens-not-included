@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { adaptLine, newLogState } from "../src/server/claude-code";
 import { apply, build, newMemory, type ContractEvent } from "../src/server/builder";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString();
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString();
 const callLine = (t: number, id: string) => JSON.stringify({ type: "assistant", timestamp: iso(t), message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: "git status" } }] } });
 const nameLine = (n: string) => JSON.stringify({ type: "agent-name", agentName: n, sessionId: "s1" });
 

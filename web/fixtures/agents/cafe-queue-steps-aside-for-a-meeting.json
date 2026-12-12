@@ -1,182 +1,278 @@
 [
   {
-    "t": 1584870708,
+    "t": 1584871200,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870648.714, "open": false}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870648.714, "open": false}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870709,
+    "t": 1584871201,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870710,
+    "t": 1584871202,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870711,
+    "t": 1584871203,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "watch", "op": null, "t": 1584870985.0, "open": false}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870712,
+    "t": 1584871204,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870713,
+    "t": 1584871205,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870714,
+    "t": 1584871206,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870715,
+    "t": 1584871207,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870716,
+    "t": 1584871208,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870717,
+    "t": 1584871209,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870718,
+    "t": 1584871210,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870719,
+    "t": 1584871211,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870720,
+    "t": 1584871212,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870721,
+    "t": 1584871213,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": null, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   },
   {
-    "t": 1584870722,
+    "t": 1584871214,
     "agents": [
-      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584870713.013}, "jobs": [], "context": null},
-      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870701, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584870713.013, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584870708.324, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584870713.013}, "jobs": [], "context": {"used": 317960, "window": 1000000}},
-      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
-      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584869960, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871215,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871216,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871217,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871218,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871219,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871220,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871221,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
+    ]
+  },
+  {
+    "t": 1584871222,
+    "agents": [
+      {"lane": "worker-a", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": {"with": "worker-d", "dir": "from", "t": 1584871213.5}, "jobs": [], "context": null},
+      {"lane": "worker-b", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-c", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-d", "up": true, "lead": null, "leads": true, "activity": "working", "since": 1584871167, "doing": {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, "recent": [{"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "brief", "op": null, "t": 1584871213.5, "open": true}, {"tool": "PowerShell", "target": null, "repo": null, "note": null, "command": "command-bridge", "sub": "say", "op": null, "t": 1584871203.75, "open": true}], "voice": null, "briefing": {"with": "worker-a", "dir": "to", "t": 1584871213.5}, "jobs": [], "context": {"used": 320000, "window": 1000000}},
+      {"lane": "worker-e", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-f", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null},
+      {"lane": "worker-j", "up": true, "lead": null, "leads": false, "activity": "working", "since": 1584870300, "doing": null, "recent": [], "voice": null, "briefing": null, "jobs": [], "context": null}
     ]
   }
 ]

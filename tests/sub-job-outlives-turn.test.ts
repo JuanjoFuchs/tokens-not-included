@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { apply, build, newMemory, type ContractEvent } from "../src/server/builder";
 
-const T = 1793740000;
+const T = 1584774000;
 type E = Omit<ContractEvent, "seq" | "harness" | "schema">;
 
 function lead(events: E[], now: number) {

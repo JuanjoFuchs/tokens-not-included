@@ -11,7 +11,7 @@ import { apply, build, newMemory, type ContractEvent } from "../src/server/build
 import type { Draft } from "../src/server/contract";
 import { Fold } from "../src/server/fold";
 
-const T = 1793740000;
+const T = 1584774000;
 const who = (agent: string) => ({ agent, name: agent, parent: null });
 const start = (agent: string, t: number) => ({ ...who(agent), t, kind: "agent_start", type: null, desc: null }) as Draft;
 const call = (agent: string, t: number, id: string) => ({ ...who(agent), t, kind: "call", tool: "Read", op: "read", path: "D:\\x\\a.ts", cmd: null, sub: null, runs: [], chars: 1, call: id, bg: false }) as Draft;

@@ -1,6 +1,6 @@
 // The renderer's pure geometry: how a wing is cut from its art, and how a floor's labels share their row.
 import { describe, expect, it } from "vitest";
-import { assignSlots, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, bedOf, bestStationLine, blanketOf, bunksFor, FIT_PAD, frameFit, carry, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, meetingSpot, plateH, plateW, pack, queueX, roomPieces, startFloor, startFloors, stationLine, unfix, walkPace, wingNeed, wings, withQueued } from "../src/web/layout";
+import { assignSlots, MOVE_POSES, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, bedOf, bestStationLine, blanketOf, bunksFor, FIT_PAD, frameFit, carry, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, meetingSpot, plateH, plateW, pack, queueX, roomPieces, startFloor, startFloors, stationLine, unfix, walkPace, wingNeed, wings, withQueued } from "../src/web/layout";
 
 const covered = (pieces: number[][]) => pieces.reduce((n, [u0, u1]) => n + u1 - u0, 0);
 
@@ -498,6 +498,25 @@ describe("stillRow: the still atlas row a pose draws", () => {
   it("a station's action keeps its own animated row", () => {
     expect(stillRow("hammer", generic, false)).toEqual({ row: "hammer", still: false });
     expect(stillRow("vwrite", generic, false)).toEqual({ row: "fix", still: false });
+  });
+  // AN AGENT ON THE MOVE IS NEVER DRAWN AT WORK (JJ: "I don't know which agent was climbing the stairs while
+  // hammering"): the page draws a climb or a walk from the move atlas; while that atlas isn't there (not loaded yet, or a
+  // load that timed out to null), the still atlas draws it, and a climb that atlas has no row for fell back to the fix row,
+  // a wrench swung on the ladder. A move falls back to a move: the walk row
+  it("a climb drawn from the still atlas is the walk row, never a work row", () => {
+    expect(stillRow("climb", generic, false)).toEqual({ row: "walk", still: false });
+    expect(stillRow("walk", generic, false)).toEqual({ row: "walk", still: false });
+  });
+  it("no move falls to a work row, whichever rows the atlas lacks", () => {
+    const work = new Set(["fix", "hammer", "lever", "rummage", "read", "draw", "aim", "crank", "post", "photograph"]);
+    const only = (rows: string[]) => (r: string) => rows.includes(r);
+    for (const atlas of [generic, only(["fix", "walk"]), only(["walk"])])
+      for (const p of MOVE_POSES) {
+        const { row } = stillRow(p, atlas, false);
+        expect(work.has(row), `${p} drew ${row}`).toBe(false);
+        expect(row).toBe("walk");
+      }
+    expect([...MOVE_POSES].sort()).toEqual(["climb", "run", "walk"]);
   });
 });
 

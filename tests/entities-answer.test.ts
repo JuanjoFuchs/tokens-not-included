@@ -7,7 +7,7 @@ import { entitiesAnswer, entitiesTag } from "../src/server/entities-answer";
 
 describe("the entities document's tag", () => {
   it("is its seq and its time as JSON writes them", () => {
-    expect(entitiesTag({ seq: 7, t: 1584774000.616 })).toBe('"7-1584774000.616"');
+    expect(entitiesTag({ seq: 7, t: 1584774000.5 })).toBe('"7-1584774000.5"');
     expect(entitiesTag({ seq: 7, t: 1584774000 })).toBe('"7-1584774000"');
   });
   it("is none for a document without both (the rebuilding marker)", () => {
@@ -17,8 +17,8 @@ describe("the entities document's tag", () => {
 });
 
 describe("how /entities answers", () => {
-  const text = JSON.stringify({ schema: 1, seq: 7, t: 1584774000.616, agents: [] });
-  const tag = '"7-1584774000.616"';
+  const text = JSON.stringify({ schema: 1, seq: 7, t: 1584774000.5, agents: [] });
+  const tag = '"7-1584774000.5"';
 
   it("names its tag on a whole answer", () => {
     const a = entitiesAnswer(text, true, tag, undefined);

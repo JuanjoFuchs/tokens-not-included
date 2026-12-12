@@ -57,26 +57,16 @@
     "activity": "working",
     "since": 1584780900,
     "doing": {
-     "tool": "Read",
+     "tool": "Edit",
      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
      "repo": "command-bridge",
      "note": null,
      "command": null,
      "sub": null,
-     "op": "read",
-     "t": 1584781200
+     "op": "write",
+     "t": 1584781166
     },
     "recent": [
-     {
-      "tool": "Read",
-      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
-      "repo": "command-bridge",
-      "note": null,
-      "command": null,
-      "sub": null,
-      "op": "read",
-      "t": 1584781200
-     },
      {
       "tool": "Edit",
       "target": "D:/dev/command-bridge/command_bridge/fleet.py",
@@ -132,7 +122,7 @@
     "briefing": null,
     "jobs": [],
     "context": {
-     "used": 65100,
+     "used": 62300,
      "window": 200000
     }
    },
@@ -386,9 +376,20 @@
      "command": null,
      "sub": null,
      "op": "read",
-     "t": 1584781200
+     "t": 1584781201
     },
-    "recent": [],
+    "recent": [
+     {
+      "tool": "Read",
+      "target": "D:/dev/command-bridge/command_bridge/fleet.py",
+      "repo": "command-bridge",
+      "note": null,
+      "command": null,
+      "sub": null,
+      "op": "read",
+      "t": 1584781201
+     }
+    ],
     "voice": null,
     "briefing": null,
     "jobs": [],
@@ -506,7 +507,7 @@
      "command": null,
      "sub": null,
      "op": "read",
-     "t": 1584781200
+     "t": 1584781201
     },
     "recent": [],
     "voice": null,
@@ -615,7 +616,7 @@
      "command": null,
      "sub": null,
      "op": "read",
-     "t": 1584781200
+     "t": 1584781201
     },
     "recent": [],
     "voice": null,
@@ -724,7 +725,7 @@
      "command": null,
      "sub": null,
      "op": "read",
-     "t": 1584781200
+     "t": 1584781201
     },
     "recent": [],
     "voice": null,
@@ -855,7 +856,7 @@
      "command": null,
      "sub": null,
      "op": "read",
-     "t": 1584781200
+     "t": 1584781201
     },
     "recent": [],
     "voice": null,

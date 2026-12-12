@@ -19,7 +19,7 @@ beforeAll(async () => {
 });
 afterAll(() => { vi.unstubAllEnvs(); vi.resetModules(); rmSync(dir, { recursive: true, force: true }); });
 
-const T = Date.parse("2026-11-20T22:00:00Z") / 1000;
+const T = Date.parse("2020-02-01T22:00:00Z") / 1000;
 /** One call in the background through the reader: whether it placed anything. */
 function placed(command: string) {
   const s = reader.newSession("D:/x/s1.jsonl");

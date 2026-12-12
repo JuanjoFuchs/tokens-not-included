@@ -7,7 +7,7 @@ import { ACTIVE_S } from "../src/server/kinds";
 import { newSession, readLine } from "../src/server/reader";
 import { bridgeFinder, bridgeSetting, finder, onPath, PATH_RECHECK_MS, RETRY_MS, statusReader, type Found } from "../src/server/voice";
 
-const T = 1793740000;
+const T = 1584774000;
 const iso = (t: number) => new Date(t * 1000).toISOString(), j = (o: object) => JSON.stringify(o);
 
 describe("no Command Bridge on the machine: the search's none is an answer", () => {

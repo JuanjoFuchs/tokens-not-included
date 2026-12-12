@@ -58,10 +58,10 @@ describe("its clock and frames", () => {
   });
 
   it("colony.ts holds the clock through the pre-roll, waits while paused, and a resume mid pre-roll schedules no frame", () => {
-    expect(COLONY).toMatch(/cancelAnimationFrame\(raf\); prerolling = true; clock\.hold\(\);/);
+    expect(COLONY).toMatch(/stopFrames\(\); prerolling = true; clock\.hold\(\);/);
     expect(COLONY).toMatch(/while \(paused && !disposed\) await new Promise\(\(r\) => setTimeout\(r, 100\)\);\r?\n\s*clock\.skip\(PREROLL_STEP_S\);/);
     expect(COLONY).toMatch(/finally \{ clock\.release\(\);/);
-    expect(COLONY).toMatch(/if \(!prerolling\) raf = requestAnimationFrame\(frame\); \},/);
+    expect(COLONY).toMatch(/if \(!prerolling\) nextFrame\(0\); \},/);
   });
 
   it("a shot's scene, and its cues, start at the pre-roll's end, not at the clock's 0", () => {
@@ -77,6 +77,6 @@ describe("its clock and frames", () => {
     expect(COLONY).toMatch(/if \(!prerolling\) clock\.tick\(\);/);
     expect(COLONY).toMatch(/if \(prerolling\) return;[^\n]*\r?\n\s*renderer\.render\(scene, camera\);/);
     expect(COLONY).toMatch(/clock\.skip\(PREROLL_STEP_S\); before\(\); frame\(\);/);
-    expect(COLONY).toMatch(/prerolling = false; last = clock\.now\(\); if \(!paused && !disposed\) raf = requestAnimationFrame\(frame\); \}/);
+    expect(COLONY).toMatch(/prerolling = false; last = clock\.now\(\); if \(!paused && !disposed\) nextFrame\(0\); \}/);
   });
 });

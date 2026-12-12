@@ -21,6 +21,15 @@ describe("each file's block of ports", () => {
   });
 });
 
+// THE PAUSE CHECK'S STUB SERVER IN THE TEST SERVERS' RANGE (8788-8799, where the browser checks' servers stand), held by name
+// here so no block takes it; it stood at 8784, outside the range a machine's other tools keep clear for tests
+it("the pause check's stub port is in the test servers' range and held by name", () => {
+  const port = Number(/^PORT = (\d+)/m.exec(readFileSync(join(__dirname, "..", "scripts", "pause_check.py"), "utf8"))?.[1]);
+  expect(port).toBeGreaterThanOrEqual(8788);
+  expect(port).toBeLessThanOrEqual(8799);
+  expect(NAMED).toContain(port);
+});
+
 describe("a test-started gatherer's port, from its first line", () => {
   it("the port it bound", () => {
     expect(boundPort("tni-agents: http://127.0.0.1:61234/agents, writing C:/x/agents.json\n")).toBe(61234);

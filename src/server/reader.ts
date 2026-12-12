@@ -14,6 +14,9 @@ import { codeOf, ecoTool, isInterpreter, normalizeCommand, openBodies, programOf
 import { TOOLS, type NoteTyping } from "./tools.js";
 import { ACTIVE_S, AT_MAX_S, CMD_BOXES, MAX_OBJECTS, MAX_SUBS, RETAIN_S, SCRATCH_FLOOR, SCRATCH_PILE, SHARED_FLOOR, SHARED_MAX_SUBS, familyOf, fileKind, isAbsolutePath, scratchId, scratchThings, taskOutputId } from "./kinds.js";
 
+import { codexLine, primeRollout, rolloutState, rolloutLogs } from "./codex.js";
+import { newLogState, type LogState } from "./claude-code.js";
+
 export { ACTIVE_S, AT_MAX_S, MAX_OBJECTS, SHARED_FLOOR, familyOf, fileKind };
 const run = promisify(execFile);
 
@@ -173,6 +176,7 @@ export type Job = Pick<Call, "tool" | "command" | "sub" | "ran">;
 export interface Touch { n: number; chars: number; t: number; op: "read" | "write" }
 export interface LastTouch { kind: "file" | "machine"; path?: string; cmd?: string; sub?: string; family?: string; t: number; op: string; chars: number; voice?: boolean }
 export interface Session {
+  parent?: string; born?: number;
   id: string; log: string; offset: number; name: string | null; cwd: string | null; last: number; tokens: number;
   touches: Record<string, Touch>; machines: Record<string, { n: number; t: number; cmd: string; sub: string; family: string }>; recent: LastTouch[]; lastWork: number; subLast: number;
   noteHold: (LastTouch & { until: number }) | null; brief: { to: string; t0: number; t: number } | null; prompts: number[]; bg: Record<string, number>; bgIds: Record<string, string>;
@@ -214,7 +218,7 @@ export interface Session {
   /** The context its model last saw (spec 004 FR1): its newest assistant message's input, cache-read and cache-creation
    * tokens, or a compaction's `postTokens` when that is newer; `model` the id that message names; `autoAt` the smallest
    * size an automatic compaction fired at (a window's own evidence). Null before any. */
-  context: { used: number; t: number; model: string | null; autoAt: number | null } | null;
+  context: { used: number; t: number; model: string | null; autoAt: number | null; window?: number } | null;
   /** EACH SUB-AGENT APART, by its agentId (its transcript `subagents/agent-<id>.jsonl`): its first record, its own newest
    * calls (at most RECENT_CALLS) and its end, null while it runs. Each is drawn as a smaller copy of its parent (`gather`'s
    * `subs`); every other fact above merges them into the parent, as fleet.py does. */
@@ -253,7 +257,9 @@ function subOver(s: Session, id: string, t: number): void {
 }
 /** `f`: its frecency score as of its last touch `t` (kinds.ts `scoreAt`); the transform keeps it, the reader doesn't. */
 export interface Thing { id: string; kind: string; top: string; t: number; n: number; lit: boolean; shares: Record<string, number>; f?: number }
-export interface Floor { repo: string; command?: boolean; t: number; objects: Thing[]; machines: Thing[] }
+/** `cap`: the most stations the floor shows besides the ones stood at (the world's, kinds.ts MIN_STATIONS); a station it
+ * dropped lingers only into room under it. */
+export interface Floor { repo: string; command?: boolean; t: number; objects: Thing[]; machines: Thing[]; cap?: number }
 export interface At { floor: string; object?: string; machine?: string; family?: string; op: string; file?: string }
 /** `at`: what it's doing now, its own call, recent or open. `was`: where it last really was, however long ago. */
 export interface Worker { id: string; name: string | null; status: string; tokens: number; last: number; home: string | null; at: At | null; was?: At | null; thinking: boolean; up: boolean; delegating?: boolean;
@@ -796,7 +802,9 @@ export class Reader {
   private subOffsets = new Map<string, number>();
   private metaSeen = new Map<string, number>();
 
-  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes) {}
+  private codexLogs = new Map<string, LogState>();
+  private codexLabels = new Map<string, string>();
+  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes, private codexDirs: string[] = []) {}
   /** Stats and folder lists through a watch, looked at again only when changed (the gatherer's, NFR2); without it, all
    * of them each scan, as TNI's own reader and the tests have it. */
   fsCache?: FsCache;
@@ -890,11 +898,52 @@ export class Reader {
         readSync(fd, chunk, 0, chunk.length, from);
       }
     } finally { closeSync(fd); }
+    const adapter = this.codexLogs.get(log);
+    if (adapter) {
+      s.id = adapter.agent;
+      if (first) primeRollout(adapter, log, size);
+    }
     const start = first ? chunk.indexOf(10) + 1 : 0;
     const end = chunk.lastIndexOf(10) + 1;           // a half-written last line waits for the next pass
     s.offset = from + Math.max(end, start);
     s.catchUp = s.offset < size;
-    for (const line of chunk.subarray(start, end).toString("utf8").split("\n")) readLine(s, line, now);
+    for (const line of chunk.subarray(start, end).toString("utf8").split("\n")) {
+      if (!adapter) { readLine(s, line, now); continue; }
+      for (const e of codexLine(adapter, line)) {
+        s.last = Math.max(s.last, e.t);
+        if (e.kind === "usage") s.context = { used: e.used!, model: e.model ?? null, t: e.t, autoAt: null, window: e.window };
+        if (e.kind === "spend") s.tokens += e.tokens!.output;
+        if (e.channel === "prompt") {
+          s.userSideT = e.t;
+          s.prompts.push(e.t);
+          if (s.prompts.length > PROMPTS_KEPT) s.prompts.shift();
+        }
+        if (e.kind === "agent_start") s.born = e.t;
+        if (e.kind === "agent_end" && e.parent === s.id) {
+          subOver(s, e.agent, e.t);
+          s.subEnd = Math.max(s.subEnd, e.t);
+        }
+        if (e.channel === "reply" || e.channel === "return") s.turnEndT = s.assistantT = e.t;
+        if (e.kind === "call" && e.call) {
+          s.pending[e.call] = e.t;
+          if (e.tool === "Agent") s.agentCalls[e.call] = true;
+          if (e.waits) s.listenIds[e.call] = true;
+          s.ownWork = s.lastWork = s.assistantT = e.t;
+          s.lastCall = { id: e.call, tool: e.tool!, target: e.path ?? null, command: e.cmd ?? null, sub: e.sub ?? null, op: e.op === "read" ? "read" : e.op === "write" || e.op === "edit" ? "write" : null, t: e.t };
+          s.calls.push(s.lastCall);
+          if (s.calls.length > RECENT_CALLS) s.calls.shift();
+        }
+        if (e.kind === "result" && e.call) {
+          delete s.pending[e.call];
+          delete s.listenIds[e.call];
+          delete s.agentCalls[e.call];
+          s.ownWork = s.lastWork = s.lastResult = s.userSideT = e.t;
+        }
+      }
+      if (adapter.parent) s.parent = adapter.parent;
+      s.name = adapter.name;
+      s.cwd = adapter.codex?.cwd ?? null;
+    }
     return chunk.length;
   }
 
@@ -955,7 +1004,7 @@ export class Reader {
         const n = this.readLog(log, size, now, max);
         const ts = this.clock();
         parts.readMs += ts - tr; parts.bytes += n;
-        if (now - mtime < ACTIVE_S) { this.readSubAgents(this.sessions.get(log) as Session, now); parts.subMs += this.clock() - ts; }
+        if (!this.codexLogs.has(log) && now - mtime < ACTIVE_S) { this.readSubAgents(this.sessions.get(log) as Session, now); parts.subMs += this.clock() - ts; }
         return n;
       } catch { return 0; /* gone between the listing and the read */ }
     };
@@ -995,6 +1044,26 @@ export class Reader {
         }
       }
     }
+    for (const { path: log, id, label } of rolloutLogs(this.codexDirs, this.list, this.codexLabels)) {
+      let st;
+      try { st = this.stat(log); } catch { continue; }
+      const mtime = st.mtimeMs / 1000;
+      if (now - mtime > WINDOW_S) {
+        this.sessions.delete(log);
+        this.codexLogs.delete(log);
+        continue;
+      }
+      let adapter = this.codexLogs.get(log);
+      if (!adapter) {
+        adapter = newLogState(id);
+        adapter.codex = rolloutState(log);
+        this.codexLogs.set(log, adapter);
+      }
+      const known = this.sessions.get(log);
+      if (label) { adapter.name = label; if (known) known.name = label; }
+      if (firstLookBytes === Infinity || (known && !known.catchUp)) read(log, st.size, mtime);
+      else (known ? catching : fresh).push({ log, size: st.size, mtime });
+    }
     // A TICK'S FIRST LOOKS STAY IN ITS BUDGET: a tail still being read first (a first look's rest), then new
     // first looks, newest first, each read only as far as what's left. An 8 MB tail read in one tick left agents.json
     // 4.1 s unwritten on a cold start
@@ -1005,6 +1074,26 @@ export class Reader {
       const n = read(f.log, f.size, f.mtime, left);
       left -= n;
       this.firstLookRead += n;
+    }
+    const sessions = new Map<string, Session>();
+    for (const path of this.codexLogs.keys()) {
+      const s = this.sessions.get(path);
+      if (s) sessions.set(s.id, s);
+    }
+    for (const child of sessions.values()) {
+      if (!child.parent) continue;
+      // Nested helpers appear as copies of the root lane too. A missing parent can arrive next tick.
+      let owner = sessions.get(child.parent);
+      const seen = new Set([child.id]);
+      while (owner?.parent && !seen.has(owner.id)) {
+        seen.add(owner.id);
+        owner = sessions.get(owner.parent);
+      }
+      if (!owner || seen.has(owner.id)) continue;
+      const ended = sessions.get(child.parent)?.subAgents[child.id]?.ended ?? null;
+      owner.subAgents[child.id] = { started: child.born ?? child.last, last: child.last, calls: child.calls, ended };
+      owner.subLast = Math.max(owner.subLast, child.ownWork);
+      if (ended !== null) owner.subEnd = Math.max(owner.subEnd, ended);
     }
   }
   /** Bytes the last scan read in first looks (the gatherer's budget, and its test). */
@@ -1171,7 +1260,10 @@ export class Reader {
       th.t = Math.max(th.t, rec.t); th.n += rec.n;
       shareOf(th, s.name ?? s.id, rec.n);
     }
-    const ownFloor = (cmd: string) => [...(cmds.get(cmd)?.subs.keys() ?? [])].filter((id) => id !== cmd).length > SHARED_MAX_SUBS;
+    // (earned by the subcommands it would show, never one seen hours ago: kinds.ts SHARED_MAX_SUBS)
+    const showing = (cmd: string) => [...(cmds.get(cmd)?.subs.values() ?? [])]
+      .filter((th) => th.id !== cmd && (th.t >= now - RETAIN_S || running.has(`$ ${cmd}|${th.id}`))).length;
+    const ownFloor = (cmd: string) => showing(cmd) > SHARED_MAX_SUBS;
     // an agent at a command on the shared floor stands at that command's one station
     const toShared = (a: At | null | undefined) => {
       const cmd = a?.machine ? a.floor.slice(2) : null;

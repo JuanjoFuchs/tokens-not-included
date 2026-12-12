@@ -10,7 +10,7 @@ import { Runs, runsOf } from "../src/server/runs";
 import { applyTallies, Tallies, TalliesFeed, type Ask, type TalliesDoc } from "../src/server/tallies";
 import { newCounts, type Counts, type World } from "../src/server/world";
 
-const T = 1795000000;
+const T = 1584774000;
 const ROOT = "D:/dev/repo/";
 const files = (p: string) => (p.startsWith(ROOT) ? { repo: "repo", note: null, rel: p.slice(ROOT.length) } : { repo: null, note: null });
 

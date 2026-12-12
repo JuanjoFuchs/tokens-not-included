@@ -12,7 +12,7 @@ import { colonyOrders } from "../src/web/orders";
 import { POWER_ORDER } from "../src/web/power";
 import { parseWorld, worldModel } from "../src/web/world";
 
-const NOW = 1793740200, GIT = { now: NOW, bin_s: 300, span_s: 8 * 3600, big: 100 };     // (NOW a multiple of 300)
+const NOW = 1584774000, GIT = { now: NOW, bin_s: 300, span_s: 8 * 3600, big: 100 };     // (NOW a multiple of 300)
 type B = [number, number, number, number];
 const floor = (bins: B[]) => ({ bins, commits: bins.reduce((n, b) => n + b[3], 0), added: 0, removed: 0 });
 const per = 960 / GIT.span_s, w = 300 * per * BAR_K;

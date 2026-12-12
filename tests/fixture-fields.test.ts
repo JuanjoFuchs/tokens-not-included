@@ -1,8 +1,8 @@
-// A RECORDED LOG KEEPS ONLY WHAT A READER READS: every record in tests/fixtures' logs keeps its keys where the harness
+// A TEST'S LOG KEEPS ONLY WHAT A READER READS: every record in tests/fixtures' logs keeps its keys where the harness
 // wrote them, but only the keys the readers look at keep their values. Every other value (the harness's version, its
 // settings, cost totals, per-request details) is one fixed value whatever it was: "x" for a string, 0 for a number, null
-// for a true or false. Those values describe the setup the logs came from and no test needs them, not even their size: a
-// mask as long as the value (17 `x`s for a 17-letter mode) still names it. A fixture cut or regenerated with one left in,
+// for a true or false. No test needs those values, not even their size: a mask as long as the value (17 `x`s for a
+// 17-letter mode) still names it. A fixture cut or regenerated with one left in,
 // or masked to its own length, fails here.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -103,7 +103,7 @@ export function wrapped(o: unknown, at = ""): string[] {
   return [];
 }
 
-describe("a recorded log keeps only what a reader reads", () => {
+describe("a test's log keeps only what a reader reads", () => {
   it("names a setting, a version and a usage detail with a value; lets a neutral one and a reader's keys be", () => {
     expect(telling({ type: "user", version: "1.0.0", sandboxed: false, permissionMode: "default", message: { role: "user", content: "x" } }))
       .toEqual(["version", "sandboxed", "permissionMode"]);
@@ -166,5 +166,33 @@ describe("a recorded log keeps only what a reader reads", () => {
       for (const k of telling(JSON.parse(line))) if (!found.has(k)) found.set(k, relative(ROOT, f));
     }
     expect([...found].map(([k, f]) => `${k} (${f})`)).toEqual([]);
+  });
+});
+
+// A SUB-AGENT'S SIDECAR TOO (`agent-*.meta.json`): only the fields the readers read (gatherer.ts scanSubAgents, reader.ts
+// readSubAgents), its description "task <n>"
+const SIDECAR = new Set(["agentType", "description", "toolUseId", "parentAgentId", "finished"]);
+export function sidecar(m: Record<string, unknown>): string[] {
+  const unread = Object.keys(m).filter((k) => !SIDECAR.has(k));
+  return "description" in m && !/^task \d+$/.test(String(m.description)) ? [...unread, "description (not a scrubbed one)"] : unread;
+}
+function under(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? under(join(dir, n)) : [join(dir, n)]));
+}
+
+describe("a test log's sidecars keep only what a reader reads", () => {
+  it("names a setting no reader reads, and a description left as it was written; lets a reader's fields be", () => {
+    expect(sidecar({ agentType: "general-purpose", description: "task 4", toolUseId: "t", parentAgentId: "a", finished: true })).toEqual([]);
+    expect(sidecar({ toolUseId: "t", pickedEffortModel: "m", requestNonInteractive: true })).toEqual(["pickedEffortModel", "requestNonInteractive"]);
+    expect(sidecar({ description: "Check the parser" })).toEqual(["description (not a scrubbed one)"]);
+  });
+  it("no sidecar in tests/fixtures holds a field outside them", () => {
+    const all = under(FIX).filter((p) => p.endsWith(".meta.json"));
+    expect(all.length).toBeGreaterThan(5);   // (a scan of nothing finds nothing)
+    expect(all.flatMap((p) => sidecar(JSON.parse(readFileSync(p, "utf8"))).map((k) => `${k} (${relative(ROOT, p)})`))).toEqual([]);
+  });
+  it("every file beside the logs is of a kind a check here reads: a log, a sidecar or what was counted from them", () => {
+    const odd = under(FIX).filter((p) => /-logs[\\/]/.test(p) && !/(\.jsonl|[\\/]agent-\w+\.meta\.json|[\\/]fleet-totals(-window)?\.json|[\\/]entities\.json)$/.test(p));
+    expect(odd.map((p) => relative(ROOT, p))).toEqual([]);
   });
 });

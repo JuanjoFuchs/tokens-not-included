@@ -12,7 +12,7 @@ import { Fold } from "../src/server/fold";
 // is no box of its own (`tails` places a call; the boxes count what it ran, fleet.py's way)
 describe("a pipe into Select-String, through the adapter and the totals", () => {
   it("git log | Select-String x: a `git log` box and a `search select-string` box, nothing else", () => {
-    const T1 = Date.parse("2026-11-18T10:00:00Z") / 1000, fold = new Fold(1e12);
+    const T1 = Date.parse("2020-02-01T10:00:00Z") / 1000, fold = new Fold(1e12);
     fold.apply({ t: T1 - 10, agent: "P", name: "lane", parent: null, kind: "agent_start", type: null, desc: null });
     const st = Object.assign(newLogState("P"), { started: true });
     const rec = JSON.stringify({ type: "assistant", timestamp: new Date(T1 * 1000).toISOString(), cwd: "D:/x",

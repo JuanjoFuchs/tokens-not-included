@@ -1,4 +1,4 @@
-"""The two places the gatherer deliberately differs from Command Bridge's fleet.py (spec 005 AC3), applied to fleet.py so
+r"""The two places the gatherer deliberately differs from Command Bridge's fleet.py (spec 005 AC3), applied to fleet.py so
 its totals can be compared with the gatherer's, and nothing else allowed to differ:
 
 1. A call is counted once. Claude Code writes each message again as an untimestamped `api-request-blob` record, and

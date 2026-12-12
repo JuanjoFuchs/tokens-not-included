@@ -38,7 +38,7 @@ describe("what only waits, by the command's shape", () => {
 /** One PowerShell call in the background, through the real adapter and the builder; magnus's document a minute on. */
 function magnusRunning(command: string) {
   const st = Object.assign(newLogState("s-magnus"), { started: true, name: "magnus" });
-  const T = Date.parse("2026-11-16T22:00:00Z") / 1000;
+  const T = Date.parse("2020-02-01T22:00:00Z") / 1000;
   const rec = JSON.stringify({ type: "assistant", timestamp: new Date(T * 1000).toISOString(), cwd: dir,
     message: { content: [{ type: "tool_use", id: "toolu_bg", name: "PowerShell", input: { command, run_in_background: true } }] } });
   const mem = newMemory();

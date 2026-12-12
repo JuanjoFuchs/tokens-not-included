@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentRecord } from "../src/server/agents";
 import { clocksOf, newWorldMemory, staysAtWork, step, transform, withVoice, type World, type WorldAgent } from "../src/server/world";
 
-const T = 1795200000;
+const T = 1584774000;
 const FILE = "D:/w/bridge/sessions/lead/notes.md";
 const rec = (r: Partial<AgentRecord>): AgentRecord => ({ lane: "lead", up: true, lead: null, leads: true, activity: "working", since: T - 60, doing: null, recent: [], voice: null, briefing: null, jobs: [], ...r });
 const write = (t: number) => ({ tool: "Write", target: FILE, repo: "bridge", note: null, rel: "sessions/lead/notes.md", command: null, sub: null, op: "write", t, open: false });
@@ -50,7 +50,7 @@ describe("the user's case: a lead idle in its watch loop at the file it last wro
 describe("the rule, case by case: what stops a stay's clock", () => {
   const S = "f|o|notes.md";
   const agent = (over: Partial<WorldAgent> = {}): WorldAgent => ({ lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"],
-    since: T, arrive: T, action: null, hold: false, waiting: false, thinking: false, context: null, run: null, ...over });
+    since: T, arrive: T, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null, ...over });
   const clockAt = (a: WorldAgent, idle: string[] = []) => {
     const mem = newWorldMemory();
     return clocksOf([a], [], T + 60, staysAtWork([a], new Set(idle), mem, T + 60)).get(S) ?? null;
@@ -92,7 +92,7 @@ describe("the rule, case by case: what stops a stay's clock", () => {
 describe("the clock holds still between calls, and goes on from where it stood", () => {
   const S = "f|o|notes.md";
   const agent = (thinking: boolean): WorldAgent => ({ lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"],
-    since: T, arrive: T, action: null, hold: false, waiting: false, thinking, context: null, run: null });
+    since: T, arrive: T, action: null, hold: false, waiting: false, thinking, context: null, working: false, run: null });
   /** What the plate reads at document time `t`, as the page reads it: held, else the seconds since. */
   const reading = (c: { since: number; held?: number } | null, t: number) => (c ? c.held ?? t - c.since : null);
   it("works 10 s, thinks 10 s, works again: reads 10 through the thinking, then 15 five seconds into the next call", () => {
@@ -186,14 +186,14 @@ describe("a stay never counts from before the world first saw its agent", () => 
   it("first seen holding its radio where it stands, at work there much later: the clock counts from that work, not from its arrival", () => {
     const S = "f|o|notes.md", mem = { stays: new Map(), seen: new Map([["a", T]]) };
     const agent = (over: Partial<WorldAgent> = {}): WorldAgent => ({ lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"],
-      since: T - 600, arrive: T - 600, action: null, hold: false, waiting: false, thinking: false, context: null, run: null, ...over });
+      since: T - 600, arrive: T - 600, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null, ...over });
     expect(staysAtWork([agent({ hold: true })], new Set(), mem, T).get("a")).toEqual({ station: S, worked: 0, from: null, paused: true });
     staysAtWork([agent({ hold: true })], new Set(), mem, T + 100);
     expect(staysAtWork([agent()], new Set(), mem, T + 101).get("a")).toEqual({ station: S, worked: 0, from: T + 101, paused: false });
   });
   it("on its way to a station it has not reached: no stay there yet", () => {
     const S = "f|o|notes.md", mem = { stays: new Map(), seen: new Map() };
-    const a: WorldAgent = { lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"], since: T, arrive: T + 5, action: null, hold: false, waiting: false, thinking: false, context: null, run: null };
+    const a: WorldAgent = { lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"], since: T, arrive: T + 5, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null };
     expect(staysAtWork([a], new Set(), mem, T + 2).get("a")).toBeUndefined();
   });
 });

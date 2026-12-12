@@ -6,20 +6,32 @@ export const ACTIVE_S = 3 * 3600;   // a session with no log write for this long
 // counted from the stream (counts.ts), so it keeps every day file that could hold an event from the last WEEK_S
 // (stream.ts), and a restart that counts again from it loses none.
 export const WEEK_S = 7 * 24 * 3600;
-// WHAT'S LIT EXPIRES SOONER (JJ: "I think we need to, I don't know, expire sooner"). Measured on a live
-// /state: the old window lit several times the stations and floors that 15 minutes does, and 30 lit no fewer nor 10 more
-// to speak of: 15 is where the count stops mattering. What someone stands at always stays.
+// WHAT'S LIT EXPIRES SOONER (JJ: "I think we need to, I don't know, expire sooner"). A few hours
+// lights many more stations and floors than 15 minutes does; 10 or 30 minutes light about as many. What someone stands at always stays.
 export const RETAIN_S = 900;
-export const MAX_OBJECTS = 12;      // a floor stays readable however many files the repo has
+export const MAX_OBJECTS = 12;      // a floor stays readable however many files the repo has (the reader's /state)
+// A FLOOR'S STATIONS FOLLOW ITS AGENTS (the project owner: "that cap should be dynamic. It should have a minimum" · "it should
+// be computed by how many agents are live currently" · "I wouldn't want it to flicker if I have more than eight agents ... and
+// for some reason they all work on the same repo. Or even sub-agents"): the world shows at least MIN_STATIONS on a floor and
+// STATIONS_PER_AGENT for each agent or sub-agent on it, the room kept until the floor empties. Measured on a generated fleet,
+// this takes the stations shown from about 106 to 71 and the fullest floor from 17 to 11, where a fixed cap of 8 held a
+// crowded floor to 8 and the floors' 15-minute window, kept, is what holds their flicker down.
+export const MIN_STATIONS = 8;
+export const STATIONS_PER_AGENT = 3;
 export const CMD_BOXES = 6;         // the commands that get their own floor: the busiest few, plus any in use
-// A COMMAND EARNS A FLOOR (JJ: "Once it has more than two, let's say, subcommands, then we give it its dedicated
-// floor"): with this many or fewer it's one station, named for it, on the shared floor
-export const SHARED_MAX_SUBS = 2;
+// A COMMAND EARNS A FLOOR BY WHAT IT SHOWS (JJ: "We shouldn't have a command floor that just has one command in it." ·
+// "we shouldn't have a floor with just one machine in it unless that floor is a repo."): a command has its own floor only
+// while more than this many of its own subcommands are showing, lit in RETAIN_S or stood at now; with this many or fewer
+// it's one station, named for it, on the shared floor. Earned and shown are the same set, so a command floor never stands
+// with one station. A repo's floor may hold one.
+export const SHARED_MAX_SUBS = 1;
 export const SHARED_FLOOR = "$ commands";
 /** PYTHON AND NODE ARE FLOORS OF THEIR OWN (JJ: "I like three. That was my idea. We should do three."): every run of
- * their canonical tools (shell.ts ecoTool) stands on one, the tool it started its station, never folded onto
- * `$ commands`; a script in a repository stays on that repository's floor. The key is a command floor's; the name is
- * the one the owner gave them. */
+ * their canonical tools (shell.ts ecoTool) stands on one, the tool it started its station; a script in a repository stays
+ * on that repository's floor. Its tools are its subcommands, read through the launcher (`python -m pytest` is pytest), and
+ * it earns its floor as any command does, by SHARED_MAX_SUBS (JJ: "if we notice that so far the usage of Python
+ * subcommands is just one subcommand. Of course it's on a shared floor."). The key is a command floor's; the name is the
+ * one the owner gave them. */
 export const ECO_FLOORS = { python: { key: "$ python", name: "Python" }, node: { key: "$ node", name: "Node" } } as const;
 /** An ecosystem floor's name by its key, else the key. */
 export const floorName = (key: string): string => Object.values(ECO_FLOORS).find((f) => f.key === key)?.name ?? key;

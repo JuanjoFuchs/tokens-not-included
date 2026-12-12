@@ -10,7 +10,7 @@ import { DIALOG } from "../src/server/dialog";
 import { Fold } from "../src/server/fold";
 import { newSession, readLine } from "../src/server/reader";
 
-const T = 1793740000, iso = (t: number) => new Date(t * 1000).toISOString(), j = (o: object) => JSON.stringify(o);
+const T = 1584774000, iso = (t: number) => new Date(t * 1000).toISOString(), j = (o: object) => JSON.stringify(o);
 const LOG = [
   j({ type: "agent-name", agentName: "vega" }),
   j({ type: "user", timestamp: iso(T), message: { content: "go" } }),

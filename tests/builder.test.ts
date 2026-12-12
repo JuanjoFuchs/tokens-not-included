@@ -1,6 +1,6 @@
-// SPEC 005 STAGE 4, AC12: THE BUILDER AGAINST `gather`. The recorded-log fixtures, read a document a second through the
-// reader and `gather` (today's path), and the gatherer's own contract over the same logs (recorded by
-// the private fixture scrubber's contract slice, every id a stand-in), folded and built a document a second by the builder: at every
+// SPEC 005 STAGE 4, AC12: THE BUILDER AGAINST `gather`. The log fixtures, read a document a second through the
+// reader and `gather` (today's path), and the gatherer's own contract over the same logs (every id a stand-in),
+// folded and built a document a second by the builder: at every
 // document, every record field for field, but for the differences named below, each with the evidence that it is not the
 // builder's (`CATEGORIES`). A difference outside them fails the test.
 //
@@ -207,7 +207,7 @@ const CATEGORIES: { name: string; owner: "intended" | "gatherer" | "fixture"; ro
     x.g?.activity === "working" && x.b?.activity === "idle" && thinkingFallback(x.s, x.now) && ["activity", "doing"].includes(d.field) },
   // the contract slice's sub-agent ids are the scrubber's stand-ins and the transcripts' file names its other ones: the same
   // sub-agents, started at the same moment with the same calls, under two names. Live both are the harness's agentId. (A
-  // call's program, subcommand and chain are compared apart for a lane's own calls, the two readers of a command line
+  // call's program, subcommand, chain and the tool it started (`eco`) are compared apart for a lane's own calls, the two readers of a command line
   // differing there alone: the same for a sub-agent's)
   // (and a running background job's call held open, as a lane's own is, above: `open` set aside only on a call whose start
   // is a job both sides list)
@@ -216,7 +216,7 @@ const CATEGORIES: { name: string; owner: "intended" | "gatherer" | "fixture"; ro
     const held = new Set((x.g?.jobs ?? []).filter((j) => (x.b?.jobs ?? []).some((k) => k.t === j.t)).map((j) => j.t));
     // (held past its 60 s, the contract's call stays in `recent` too, where the file's is gone)
     const strip = (v: unknown) => JSON.stringify(((v ?? []) as { id: string; recent: Doing[] }[]).map(({ id: _id, ...rest }) => ({ ...rest, recent: rest.recent.filter((c) => !held.has(c.t)) })), function (key, y) {
-      if (key === "command" || key === "sub" || key === "chain") return undefined;
+      if (key === "command" || key === "sub" || key === "chain" || key === "eco") return undefined;
       return key === "open" && held.has((this as Doing).t) ? undefined : y;
     });
     return strip(d.gather) === strip(d.builder);
@@ -375,6 +375,17 @@ describe("the contract's states in today's four words, by hand", () => {
       expect(lane(built([ev(1, T, "state", { state: "working" }), call(false)], T + 2), "worker-a").doing).toMatchObject({ command: "run34.ps1", sub: "go" });
       const job = built([ev(1, T, "state", { state: "working" }), call(true), ev(3, T + 2, "result", { call: "c1", job: "started" })], T + 3);
       expect(lane(job, "worker-a").jobs[0]).toMatchObject({ command: "run34.ps1", sub: "go" });
+    });
+    // A BACKGROUND JOB STANDS AT ITS CHAIN'S LAST COMMAND THAT DOES WORK (JJ: "the status station in the git floor had a timer
+    // running, but no agent on it"): a build chained after a status read ran for minutes with its clock at git status. A
+    // foreground call keeps its first, its agent there
+    it("a background job's command is its chain's last that does work, its file that stage's; the foreground call keeps its first", () => {
+      const runs: [string, string | null][] = [["git", "add"], ["git", "status"], ["build.sh", null]];
+      const rans = [null, null, "D:/work/shop-fix/scripts/build.sh"];
+      const call = (bg: boolean) => ev(2, T + 1, "call", { tool: "Bash", op: "run", path: null, cmd: "git", sub: "add", runs, rans, bg, call: "c1" });
+      const job = built([ev(1, T, "state", { state: "working" }), call(true), ev(3, T + 2, "result", { call: "c1", job: "started" })], T + 3);
+      expect(lane(job, "worker-a").jobs[0]).toMatchObject({ command: "build.sh", sub: null, target: "D:/work/shop-fix/scripts/build.sh", repo: "shop" });
+      expect(lane(built([ev(1, T, "state", { state: "working" }), call(false)], T + 2), "worker-a").doing).toMatchObject({ command: "git", sub: "add" });
     });
     it("a background job's file too", () => {
       const doc = built([ev(1, T, "state", { state: "working" }), ev(2, T + 1, "call", { ...run("sync.py", "go"), bg: true, ran: "D:/work/shop-fix/scripts/sync.py", call: "c1" }), ev(3, T + 2, "result", { call: "c1", job: "started" })], T + 3);

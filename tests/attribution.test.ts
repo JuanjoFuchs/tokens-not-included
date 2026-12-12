@@ -9,7 +9,7 @@ import { Attribution, priceOf, SETTLE_S } from "../src/server/attribution";
 import type { ContractEvent } from "../src/server/builder";
 import { scratchId } from "../src/server/kinds";
 
-const T = 1793740000;
+const T = 1584774000;
 const files = (p: string) => (p.startsWith("D:/w/shop/") ? { repo: "shop", note: null, rel: p.slice("D:/w/shop/".length) } : { repo: null, note: null });
 let seq = 0;
 const tok = (input: number, output = 0, cache_read = 0, w5 = 0, w1h = 0) => ({ input, output, cache_read, cache_write_5m: w5, cache_write_1h: w1h });
@@ -186,8 +186,7 @@ describe("the one attribution", () => {
     expect(a.window(T + 1, 900).stations.get("shop|o|src/a.ts")?.usd).toBeCloseTo(OPUS_1M_IN);
   });
 
-  // A MESSAGE'S RECORDS SPREAD, AND OTHER AGENTS WORK MEANWHILE (measured: median 2.2 s, p95 13.3 s, max 34 s on
-  // the recorded logs): it settles when its own agent moves past it, a result of one of its calls or its next message, never
+  // A MESSAGE'S RECORDS SPREAD, AND OTHER AGENTS WORK MEANWHILE: it settles when its own agent moves past it, a result of one of its calls or its next message, never
   // because another agent's event came along
   it("a message whose call comes 20 s after its usage, another agent busy meanwhile, still pays its call", () => {
     const a = new Attribution(files);

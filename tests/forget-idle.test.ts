@@ -9,7 +9,7 @@ import { adaptLine, forgetIdle, newLogState, type LogState } from "../src/server
 import { Gatherer } from "../src/server/gatherer";
 import { Reader } from "../src/server/reader";
 
-const T = 1793740000;
+const T = 1584774000;
 const at = (t: number) => new Date(t * 1000).toISOString();
 const use = (t: number, id: string) => JSON.stringify({ type: "assistant", timestamp: at(t), cwd: "D:/w/shop",
   message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: "npm test" } }] } });

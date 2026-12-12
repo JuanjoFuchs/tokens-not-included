@@ -43,6 +43,7 @@ export function commitDirs(marks: MarkRow[], command: string, cwd: string | null
 interface OpenCall { tool: string; t: number; bg: boolean; rows: number[]; job?: true; done?: number }
 /** Everything the adapter remembers about one log between lines: plain JSON, so the gatherer can keep it across restarts. */
 export interface LogState {
+  codex?: import("./codex.js").CodexState;
   agent: string; parent: string | null; sub: boolean; name: string | null; type: string | null; desc: string | null;
   /** `name` is reader.ts `unnamed()`'s, not its own: a title it is given replaces it. Optional: an older cursor has none. */
   madeUpName?: boolean;
@@ -153,7 +154,14 @@ function notification(o: any): { task: string | null; call: string | null; statu
  * reads a background script's own text to tell a timer from work (spec 002).
  */
 export function adaptLine(st: LogState, line: string, table: ChannelTable = DEFAULT_CHANNELS): Draft[] {
-  const out = adaptOne(st, line, table);
+  let record;
+  try { record = JSON.parse(line); } catch { return []; }
+  return adaptRecord(st, record, table);
+}
+
+/** The shared tool projection includes station, job, message and commit rules. */
+export function adaptRecord(st: LogState, record: unknown, table: ChannelTable = DEFAULT_CHANNELS): Draft[] {
+  const out = adaptOne(st, record, table);
   // A CALL ENDS ONCE: a second source of its end, a stop's then the harness's `killed` notice, is
   // none; the first, with its duration, stands
   if (!out.some(completes)) return out;
@@ -290,9 +298,7 @@ export function pidRuns(pid: number): boolean {
 const EARLY_KEPT_S = 600;    // a result read before its call waits this long for it (CALL_MAX_S): its call comes next, if at all
 const CLOSED_KEPT = 2000;      // a second end comes seconds after the first (a stop, then its notice): not thousands of calls
 
-function adaptOne(st: LogState, line: string, table: ChannelTable): Draft[] {
-  let o: any;
-  try { o = JSON.parse(line); } catch { return []; }
+function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   if (!o || typeof o !== "object" || COPIES.has(o.type)) return [];
   const base = (t: number, kind: Draft["kind"]): Draft => ({ t, agent: st.agent, name: st.name, parent: st.parent, kind });
   // ITS NAME IS ITS OWN EVENT (AC11 chunk 1: an agent named minutes before its next event of its own was listed
