@@ -6,7 +6,7 @@ export { nextNewline } from "./log-line.js";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { adaptLine, adaptQueued, adaptStop, DEFAULT_CHANNELS, forgetIdle, harnessGone, HARNESS, newLogState, ownsJob, pidRuns, queuedForOther, runningSessions, stoppedForOther, type ChannelTable, type LogState } from "./claude-code.js";
-import type { Draft, EntitiesDoc, EntitiesNoTotalsDoc, GenericEvent, Party, Rebuilding } from "./contract.js";
+import type { Address, Draft, EntitiesDoc, EntitiesNoTotalsDoc, GenericEvent, Party, Rebuilding } from "./contract.js";
 import type { FsCache } from "./fscache.js";
 import { rulesHash } from "./rules.js";
 import { SCHEMA } from "./contract.js";
@@ -21,6 +21,8 @@ import type { ContractEvent } from "./builder.js";
 import type { FileFacts } from "./agents.js";
 import { Reader } from "./reader.js";
 import { Tallies } from "./tallies.js";
+import { desktopIds, senderOf, type DesktopIds } from "./peer.js";
+import { systemHome } from "./herdr.js";
 
 const WINDOW_S = 7 * 24 * 3600;                 // a log untouched this long is not read at all
 const READ_BUDGET = 2 << 20;                     // a step reads at most this much (a start's catch-up spreads over steps)
@@ -100,6 +102,9 @@ export interface GathererOptions {
   /** Who is who before its start replay counts (the last run's entities document, `namesKnown`, read before a start
    *  replaces it with the rebuilding marker); without it, each session's name only as its own events give it. */
   names?: readonly { id: string; name: string | null; parent: string | null }[];
+  /** Which log a desktop session id writes, for a peer message's sender (peer.ts); without it, this process's own reader of
+   *  the desktop app's records (`desktopIds`, read only on the user's own home). */
+  desktop?: Pick<DesktopIds, "logsOf">;
 }
 
 /** A record's own time, from the line starting at `start` or, untimestamped, the next few that have one; null when none.
@@ -315,6 +320,7 @@ export class Gatherer {
         if (!this.once(d)) continue;
         if (!this.firstEnd(d)) continue;
         if (d.to) d.to = d.to.map((p) => this.party(p));
+        if (d.from !== undefined && typeof d.from !== "string") d.from = this.sender(d.from, d);
         this.fold.apply(d);
         out.push(d);
       }
@@ -390,6 +396,14 @@ export class Gatherer {
     if (typeof p === "string") return p;
     if (ID.test(p.value) || this.fold.entity(p.value)) return p.value;
     return this.fold.idByName(p.name ?? p.value) ?? { kind: "address", value: p.value };
+  }
+
+  /** Who sent a peer message (peer.ts `senderOf`): a session the stream knows, by its desktop id or a name only one live
+   *  session goes by; else the sender's neutral address, so no wrong pair is ever drawn. */
+  private sender(p: Address, d: Draft): Party {
+    const desk = this.o.desktop ?? desktopIds(systemHome);
+    const id = senderOf({ t: d.t, from: p.value, session: p.session ?? null, name: p.name ?? null }, (l) => desk.logsOf(l), this.fold.mains(), d.agent);
+    return id ?? { kind: "address", value: p.value };
   }
 
   entities(now: number): EntitiesDoc {

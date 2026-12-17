@@ -263,11 +263,15 @@ function message(mem: Memory, m: Mind, e: ContractEvent): void {
     for (const to of e.to ?? []) if (typeof to === "string") { const r = mem.minds.get(to); if (r) r.prompt = Math.max(r.prompt ?? -Infinity, e.t); }
     return;
   }
-  // A BRIEF IS A MEETING (today's `noteBrief`: an own `command-bridge brief --lane X` or a SendMessage to X): a main
-  // session's note to another, one meeting per pair, extended by the next line within MEET_S
-  if (e.channel !== "note" || m.parent !== null || e.from !== m.id || !e.to?.length) return;
-  const to = e.to[0], b = m.brief;
-  m.brief = b && sameParty(b.to, to) && e.t - b.t < MEET_S ? { ...b, t: e.t } : { to, t0: e.t, t: e.t };
+  // A BRIEF IS A MEETING (today's `noteBrief`): a main session's note to another, one meeting per pair, extended by the
+  // next line within MEET_S. Its own `command-bridge brief --lane X` is in its own log (the event is the sender's); another
+  // session's message is in the receiver's, as it arrived (peer.ts: the event is the receiver's, `from` the sender), so the
+  // sender's meeting starts when the message reached the other, never at a hand-over nobody read
+  if (e.channel !== "note" || !e.to?.length || typeof e.from !== "string") return;
+  const own = e.from === m.id, s = own ? m : mem.minds.get(e.from);
+  if (!s || s.parent !== null || (!own && m.parent !== null)) return;
+  const to: Party = own ? e.to[0] : m.id, b = s.brief;
+  s.brief = b && sameParty(b.to, to) && e.t - b.t < MEET_S ? { ...b, t: e.t } : { to, t0: e.t, t: e.t };
 }
 
 const sameParty = (a: Party, b: Party) => (typeof a === "string" ? a === b : typeof b !== "string" && a.value === b.value);

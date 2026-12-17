@@ -10,6 +10,7 @@ import { personDecided } from "./permission.js";
 import { fileAt, listens, parseCommand, ranFile, ransOf, unnamed } from "./reader.js";
 import { canonPath, cpLen, gitSubIn, inputLen, lookedPaths, normalizeStages, pyJsonLen, resultLen, shellSearches } from "./shell.js";
 import { TASK_OUTPUT } from "./kinds.js";
+import { peerOf } from "./peer.js";
 import { TOOLS } from "./tools.js";
 
 export const HARNESS = "claude-code";
@@ -328,7 +329,7 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   const t = Date.parse(o.timestamp) / 1000;
   if (!Number.isFinite(t)) return [];
   const out: Draft[] = [];
-  const message = (from: string, to: Party[], channel: Channel, chars: number | null): Draft => ({ ...base(t, "message"), from, to, channel, chars });
+  const message = (from: Party, to: Party[], channel: Channel, chars: number | null): Draft => ({ ...base(t, "message"), from, to, channel, chars });
   // its first record, or the first after its harness came back
   if (o.type !== "queue-operation" && (!st.started || st.down)) {
     st.started = true; st.down = false;
@@ -595,6 +596,10 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   }
   // WHAT A PERSON TYPED (or pasted): never a harness notice or a local command's echo, an interrupt or a meta record. A
   // sub-agent's prompts are its parent's (`spawn`, a `note`)
+  // ANOTHER SESSION'S MESSAGE, AS IT ARRIVED (peer.ts): a note to it from the sender's address, which the gatherer resolves
+  // to a session; who and when only, its words stay in the log
+  const peer = st.sub ? null : peerOf(o);
+  if (peer) out.push(message({ kind: "address", value: peer.from, ...(peer.name ? { name: peer.name } : {}), ...(peer.session ? { session: peer.session } : {}) }, [st.agent], "note", null));
   if (!results.length && !st.sub && !o.isMeta && !o.isCompactSummary) {
     const text = textOf(content);
     if (text && !HARNESS_TAG.test(text.trimStart()) && !text.includes("[Request interrupted by user")) out.push(message("person", [st.agent], "prompt", cpLen(text)));

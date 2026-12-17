@@ -174,8 +174,8 @@ describe("the Claude Code adapter: log lines to generic events (AC1)", () => {
     ]);
     const nt = named(newLogState(NOTES), "worker-d");
     nt.started = true;
-    expect(noUsage(nt, lineWith(rel.notes, "SendMessage")).filter((e) => e.kind === "message")).toEqual([
-      { ...head(T(M.told), NOTES, "worker-d", null), kind: "message", from: NOTES, to: [{ kind: "address", value: AGENTS.noted[1] }], channel: "note", chars: 93 }]);
+    // (a SendMessage is a hand-over, no message: the note is the receiver's, when its log shows it arrived, peer.test.ts)
+    expect(noUsage(nt, lineWith(rel.notes, "SendMessage")).filter((e) => e.kind === "message")).toEqual([]);
     expect(noUsage(nt, lineWith(rel.notes, "command-bridge brief")).filter((e) => e.kind === "message")).toEqual([
       { ...head(T(M.briefed), NOTES, "worker-d", null), kind: "message", from: NOTES, to: [{ kind: "address", value: "worker-a" }], channel: "note", chars: 43 }]);
   });
@@ -1491,7 +1491,8 @@ describe("messages between agents and with a person (AC2c)", () => {
   const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
   // counted by hand in the fixture's logs: each Agent launch whose transcript is there (spawn), each answer reaching a
   // parent, each `say` (to the user) and each watch that returned the user's turns (from the user), each typed prompt, each turn-ending reply,
-  // each `command-bridge brief` or SendMessage (note), each `agent-mail send` (mail)
+  // each `command-bridge brief` (note), each `agent-mail send` (mail). A SendMessage is none: the fixture's two have no
+  // receiver's record of arriving (peer.ts)
   const WANT = {
     [`spawn ${LEAD} > ${EARLY}`]: 1, [`spawn ${LEAD} > ${OUTER}`]: 1, [`spawn ${LEAD} > ${SECOND}`]: 1,
     ...Object.fromEntries(INNER.map((i) => [`spawn ${OUTER} > ${i}`, 1])), [`spawn ${FG} > ${FETCH}`]: 1, [`spawn ${FG} > ${NEXT}`]: 1, [`spawn ${STOP} > ${STOPPED}`]: 1,
@@ -1504,7 +1505,7 @@ describe("messages between agents and with a person (AC2c)", () => {
     [`prompt person > ${LEAD}`]: 2, [`prompt person > ${MAIL}`]: 2,
     // a mailbox address no session in the stream is named by stays an address; `--lane worker-a` is the lead, by its name
     [`mail ${MAIL} > ${addr("worker-j:worker-k")}`]: 1,
-    [`note ${MAIL} > ${AGENTS.noted[0]}`]: 1, [`note ${NOTES} > ${AGENTS.noted[1]}`]: 1, [`note ${NOTES} > ${LEAD}`]: 1,
+    [`note ${NOTES} > ${LEAD}`]: 1,
   };
 
   it("each spawn, return, note, mailbox send, spoken line, typed prompt and turn-ending reply is exactly one message, with no text", async () => {

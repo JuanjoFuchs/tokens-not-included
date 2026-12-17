@@ -6,7 +6,6 @@
     { "cmd": "command-bridge", "sub": "brief", "message": { "on": "call", "channel": "note", "toFlag": "--lane" } },
     { "cmd": "agent-mail", "sub": "send", "message": { "on": "call", "channel": "mail", "toFlag": "--to", "toName": "[^:]+$" } },
     { "cmd": "agent-mail", "sub": "watch", "waits": "agent" },
-    { "tool": "SendMessage", "message": { "on": "call", "channel": "note", "toInput": "to" } },
     { "tool": "AskUserQuestion", "waits": "person", "message": { "on": "result", "channel": "prompt", "from": "person" } },
     { "tool": "Agent", "waits": "agent" },
     { "tool": "Task", "waits": "agent" },

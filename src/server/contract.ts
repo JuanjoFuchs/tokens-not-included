@@ -93,7 +93,7 @@ export interface GenericEvent {
   names?: string[] | null;
   type?: string | null; desc?: string | null;
   state?: State;
-  from?: string; to?: Party[]; channel?: Channel;
+  from?: Party; to?: Party[]; channel?: Channel;
   /** On a `held`. `past`, when what was let go changed: the whole list, replacing the last one said. */
   known?: boolean; enter?: HeldFile[]; leave?: string[]; past?: PastFile[];
 }
@@ -102,9 +102,10 @@ export interface SpendTokens { input: number; output: number; cache_read: number
 /** Whom a message reaches: an agent's id, `person`, or, when the sender named something no agent in the stream is known
  * by (a name not seen yet, a mailbox address), that name as an address. */
 export type Party = string | Address;
-/** `name`: only between the adapter and the gatherer, the agent name inside `value` by the channel table's `toName`; the
- * gatherer resolves it and never writes it to the stream. */
-export interface Address { kind: "address"; value: string; name?: string }
+/** `name` and `session`: only between the adapter and the gatherer, the agent name inside `value` by the channel table's
+ * `toName` (or the name a peer message's sender goes by), and a peer sender's desktop session id (peer.ts); the gatherer
+ * resolves them and never writes them to the stream. */
+export interface Address { kind: "address"; value: string; name?: string; session?: string }
 /** An event as an adapter makes it, before the stream numbers it. */
 export type Draft = Omit<GenericEvent, "seq" | "harness" | "schema" | "rules"> & { harness?: string };
 

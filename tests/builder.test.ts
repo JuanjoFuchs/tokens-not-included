@@ -359,6 +359,19 @@ describe("the contract's states in today's four words, by hand", () => {
       const doc = built([ev(1, T, "state", { state: "working" }), work(2, "c1"), { ...ev(3, T, "state", { state: "working" }), agent: OTHER, name: "worker-b" }, { ...work(4, "c2"), agent: OTHER, name: "worker-b" }, note(5, T + 1), note(6, T + 6)], T + 8);
       expect(lane(doc, "worker-a").briefing).toEqual({ with: "worker-b", dir: "to", t: T + 1, said: T + 6 });
     });
+    // AGENTS TALKING (peer.ts): another session's message is the receiver's event, `from` its sender, as it arrived; the
+    // meeting is the sender's, to the receiver, from then. An unknown sender (an address) is no meeting
+    it("a note that reached another session (its event, from the sender) is the sender's briefing of it, from when it arrived", () => {
+      const heard = (seq: number, t: number, from: ContractEvent["from"]) => ({ ...ev(seq, t, "message", { channel: "note", from, to: [OTHER] }), agent: OTHER, name: "worker-b" });
+      const base = [ev(1, T, "state", { state: "working" }), ev(2, T, "call", { ...run("git", "status"), call: "c1" }),
+        { ...ev(3, T, "state", { state: "working" }), agent: OTHER, name: "worker-b" }, { ...ev(4, T, "call", { ...run("git", "log"), call: "c2" }), agent: OTHER, name: "worker-b" }];
+      const doc = built([...base, heard(5, T + 2, ME), heard(6, T + 5, ME)], T + 8);
+      expect(lane(doc, "worker-a").briefing).toEqual({ with: "worker-b", dir: "to", t: T + 2, said: T + 5 });
+      expect(lane(doc, "worker-b").briefing).toEqual({ with: "worker-a", dir: "from", t: T + 2 });
+      const unknown = built([...base, heard(5, T + 2, { kind: "address", value: "local_x" })], T + 8);
+      expect(lane(unknown, "worker-a").briefing).toBeNull();
+      expect(lane(unknown, "worker-b").briefing).toBeNull();
+    });
     it("a file in a worktree carries its path inside the repository", () => {
       const doc = built([ev(1, T, "state", { state: "working" }), ev(2, T + 1, "call", { tool: "Edit", op: "edit", path: "D:/work/shop-fix/src/a.ts", cmd: null, sub: null, runs: [], bg: false, call: "c1" })], T + 2);
       expect(lane(doc, "worker-a").doing).toMatchObject({ target: "D:/work/shop-fix/src/a.ts", repo: "shop", rel: "src/a.ts" });

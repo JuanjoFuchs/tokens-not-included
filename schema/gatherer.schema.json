@@ -21,7 +21,7 @@
       { "type": "string", "description": "An agent's or sub-agent's id, or person." },
       { "type": "object", "additionalProperties": false, "required": ["kind", "value"],
         "properties": { "kind": { "const": "address" }, "value": { "type": "string" } },
-        "description": "What the sender named when no agent in the stream goes by it (yet): a name, a mailbox address." } ] },
+        "description": "What the sender named when no agent in the stream goes by it (yet): a name, a mailbox address. As a message's `from`: the address another session's message came from (its desktop session id or messaging address) when which session sent it can't be told for sure." } ] },
     "run": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": ["string", "null"] }], "items": false, "minItems": 2,
              "description": "A program and its first subcommand word (null when it has none)." },
 

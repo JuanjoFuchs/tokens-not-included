@@ -9,7 +9,8 @@ import type { FsCache } from "./fscache.js";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
-import { herdrHere } from "./herdr.js";
+import { herdrHere, systemHome } from "./herdr.js";
+import { desktopIds, peerOf, senderOf, type DesktopIds, type Main, type Peer } from "./peer.js";
 import { codeOf, ecoTool, isInterpreter, normalizeCommand, openBodies, programOf, type Eco } from "./shell.js";
 import { TOOLS, type NoteTyping } from "./tools.js";
 import { ACTIVE_S, AT_MAX_S, CMD_BOXES, MAX_OBJECTS, MAX_SUBS, RETAIN_S, SCRATCH_FLOOR, SCRATCH_PILE, SHARED_FLOOR, SHARED_MAX_SUBS, familyOf, fileKind, isAbsolutePath, scratchId, scratchThings, taskOutputId } from "./kinds.js";
@@ -22,6 +23,7 @@ const run = promisify(execFile);
 
 const WINDOW_S = 7 * 24 * 3600;     // what furnishes a floor: the last week's touches
 const PROMPTS_KEPT = 50;
+const PEERS_KEPT = 50;
 // its sub-agents are working when one of them wrote this recently, or its own Agent call is open: it stands at this station
 export const DELEGATE_S = 60;
 const IDLE_S = 180;                // idle only this long after its last work: a coffee grace
@@ -180,6 +182,8 @@ export interface Session {
   id: string; log: string; offset: number; name: string | null; cwd: string | null; last: number; tokens: number;
   touches: Record<string, Touch>; machines: Record<string, { n: number; t: number; cmd: string; sub: string; family: string }>; recent: LastTouch[]; lastWork: number; subLast: number;
   noteHold: (LastTouch & { until: number }) | null; brief: { to: string; t0: number; t: number } | null; prompts: number[]; bg: Record<string, number>; bgIds: Record<string, string>;
+  /** Messages other sessions sent it, as they arrived, whose sender isn't told yet (`Reader.heard`): who and when only. */
+  peers: Peer[];
   pending: Record<string, number>; waitOpen: Record<string, number>; agentCalls: Record<string, true>;
   /** Its first look's tail not all read yet: the rest comes out of the next ticks' budget. */
   catchUp?: boolean;
@@ -462,7 +466,7 @@ export function unnamed(cwd: string, id: string): string {
 }
 
 export function newSession(log: string): Session {
-  return { id: basename(log, ".jsonl"), log, offset: 0, name: null, cwd: null, last: 0, tokens: 0, touches: {}, machines: {}, recent: [], lastWork: 0, subLast: 0, noteHold: null, brief: null, prompts: [], bg: {}, bgIds: {}, pending: {}, waitOpen: {}, agentCalls: {},
+  return { id: basename(log, ".jsonl"), log, offset: 0, name: null, cwd: null, last: 0, tokens: 0, touches: {}, machines: {}, recent: [], lastWork: 0, subLast: 0, noteHold: null, brief: null, peers: [], prompts: [], bg: {}, bgIds: {}, pending: {}, waitOpen: {}, agentCalls: {},
            lastResult: 0, subPending: {}, lastCall: null, bgWhat: {}, subBg: {}, bgLaunches: {}, calls: [], listenIds: {}, waitWork: 0, assistantT: 0, userSideT: 0, turnEndT: 0, subEnd: 0, jobEnd: 0, restartT: 0, stopped: {}, context: null,
            subAgents: {}, ownWork: 0, ownJobEnd: 0 };
 }
@@ -607,6 +611,9 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
   if (o.type === "custom-title" && o.customTitle && !sub) { if (s.name === null || s.madeUpName) { s.name = o.customTitle; s.madeUpName = false; } return; }
   if (!sub && s.name === null && typeof o.cwd === "string" && o.cwd) { s.name = unnamed(o.cwd, s.id); s.madeUpName = true; }
   if (o.type === "user") {
+    // (another session's message, as it arrived: its meeting is its sender's, found at the next look, `Reader.heard`)
+    const peer = sub ? null : peerOf(o);
+    if (peer) { s.peers.push(peer); if (s.peers.length > PEERS_KEPT) s.peers.shift(); }
     let spoke = !sub;
     for (const b of Array.isArray(o.message?.content) ? o.message.content : []) {
       if (b?.type !== "tool_result") continue;
@@ -728,7 +735,8 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
       const until = t + Math.min(HOLD_MAX_S, HOLD_MIN_S + chars / CHARS_PER_TOKEN / TOKENS_PER_S);
       if (!s.noteHold || until > s.noteHold.until) s.noteHold = { ...lt, until };
     } else if (b.name === "SendMessage" && inp.to) {
-      if (!sub) noteBrief(s, String(inp.to), t);
+      // (handing a message over is its own work; the meeting is drawn once the other session's log shows it, `Reader.heard`)
+      if (!sub) { s.lastWork = Math.max(s.lastWork, t); s.ownWork = Math.max(s.ownWork, t); }
     } else if (b.name === "TaskStop") {
       // a sub-agent's TaskStop ends the job it started, which counts as its parent's (fleet.py merges a sub-agent's jobs)
       // ...and when the parent stops a sub-agent's job, the receipt naming its task id may not be read yet
@@ -804,7 +812,29 @@ export class Reader {
 
   private codexLogs = new Map<string, LogState>();
   private codexLabels = new Map<string, string>();
-  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes, private codexDirs: string[] = []) {}
+  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes, private codexDirs: string[] = [],
+              private desktop?: Pick<DesktopIds, "logsOf">) {}
+
+  /** ANOTHER SESSION'S MESSAGE IS A MEETING ONCE IT ARRIVED (peer.ts): each one a receiver's log shows, its sender found by
+   * `senderOf`, starts or extends the sender's brief to the receiver at the time it arrived. One whose sender can't be told
+   * waits for a later look (a log not read yet) until its meeting would be over. Run at the end of every scan. */
+  heard(now: number): void {
+    if (![...this.sessions.values()].some((s) => s.peers.length)) return;
+    const byId = new Map([...this.sessions.values()].map((x) => [x.id, x]));
+    const mains: Main[] = [...byId.values()].map((x) => ({ id: x.id, name: x.name, last: x.last }));
+    const desk = this.desktop ?? desktopIds(systemHome);
+    for (const s of this.sessions.values()) {
+      if (!s.peers.length || !s.name) continue;
+      s.peers = s.peers.filter((p) => {
+        if (now - p.t >= MEET_S) return false;
+        const from = senderOf(p, (l) => desk.logsOf(l), mains, s.id), by = from ? byId.get(from) : undefined;
+        if (!by) return true;
+        const b = by.brief;
+        by.brief = b && b.to === s.name && p.t - b.t < MEET_S ? { ...b, t: Math.max(b.t, p.t) } : { to: s.name!, t0: p.t, t: p.t };
+        return false;
+      });
+    }
+  }
   /** Stats and folder lists through a watch, looked at again only when changed (the gatherer's, NFR2); without it, all
    * of them each scan, as TNI's own reader and the tests have it. */
   fsCache?: FsCache;
@@ -1008,7 +1038,7 @@ export class Reader {
         return n;
       } catch { return 0; /* gone between the listing and the read */ }
     };
-    try { this.scanLogs(now, firstLookBytes, fresh, catching, read, parts); }
+    try { this.scanLogs(now, firstLookBytes, fresh, catching, read, parts); this.heard(now); }
     finally { parts.ms = this.clock() - t0; this.lastScan = parts; }
   }
   /** What the last scan did and how long its parts took: the slow-scan line's (`slowScanLine`). */
