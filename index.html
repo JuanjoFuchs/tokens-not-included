@@ -36,7 +36,7 @@
     <h1>Watch your Claude Code agents at work, as a colony</h1>
     <p>A realtime viewer for Claude Code agents, inspired by Oxygen Not Included. The agents run around the colony and operate the machinery, and it's fun to watch them do the work.</p>
     <div class="actions">
-      <a class="btn primary" href="https://github.com/JuanjoFuchs/tokens-not-included">Watch it on GitHub</a>
+      <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="#colony">See the colony</a>
     </div>
   </div>
@@ -44,9 +44,10 @@
     <video src="media/2026-11-24-tni-hero.mp4" poster="media/2026-11-24-tni-hero.jpg" autoplay loop muted playsinline preload="metadata"></video>
     <figcaption>A colony with workstations, a central ladder, a cafeteria, and sleeping agents in bunks.</figcaption>
   </figure>
-  <div class="soon">
-    <h2 class="soon-title">Coming soon</h2>
-    <p>The code isn't public yet. Star or watch <a href="https://github.com/JuanjoFuchs/tokens-not-included">the repo</a> to hear when it lands.</p>
+  <div class="handoff">
+    <h2 class="handoff-title">Tell your agent to install it</h2>
+    <p class="handoff-line"><code>Read <a class="handoff-link" href="install.md">https://tokens-not-included.juanjofuchs.com/<wbr>install.md</a> and follow it to install and start Tokens Not Included for me.</code><button type="button" class="copy">Copy</button></p>
+    <small>Paste it into Claude Code, Codex, or any agent that can run commands. It starts the colony and opens it in your browser.</small>
   </div>
 </div>
 
@@ -144,10 +145,11 @@
 <section id="get-it">
   <div class="wrap get-it">
     <div>
-      <h2>Coming soon</h2>
-      <p>The code isn't public yet. Star or watch the repo to hear when it lands.</p>
+      <h2>Get it</h2>
+      <p>The code is open source under the MIT license, and the art is free for non-commercial use. Give your agent this one line and it does the rest.</p>
+      <p class="handoff-line"><code>Read <a class="handoff-link" href="install.md">https://tokens-not-included.juanjofuchs.com/<wbr>install.md</a> and follow it to install and start Tokens Not Included for me.</code><button type="button" class="copy">Copy</button></p>
     </div>
-    <a class="btn primary" href="https://github.com/JuanjoFuchs/tokens-not-included">Watch it on GitHub</a>
+    <a class="btn primary" href="https://github.com/JuanjoFuchs/tokens-not-included">Get it on GitHub</a>
   </div>
 </section>
 </main>
@@ -159,5 +161,19 @@
   </div>
 </footer>
 
+<script>
+// Copy the handoff line; the button says Copied for a moment so the press shows what happened.
+document.querySelectorAll(".handoff-line .copy").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const line = btn.previousElementSibling;
+    try { await navigator.clipboard.writeText(line.textContent); btn.textContent = "Copied"; }
+    catch {   // no clipboard access (an old browser, an insecure page): select it so a long-press copies it
+      const r = document.createRange(); r.selectNodeContents(line);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected";
+    }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+  });
+});
+</script>
 </body>
 </html>
