@@ -7,24 +7,36 @@
 // shows within that.
 export const MAX_WAIT_S = 1;
 
+// SMOOTH MOTION AT 30 FRAMES A SECOND, NOT THE SCREEN'S RATE: a walk or the camera easing drew at every refresh, and the
+// colony open beside the chat measured about 15% of the machine, most of it the GPU drawing those frames. The loop waits
+// `SMOOTH_WAIT_MS` after a smooth frame and then takes the next refresh, so on a 60 Hz screen every second refresh is drawn.
+// A staged scene or a shot keeps every refresh (`everyRefresh`): it runs on its own clock, and a recording wants every frame.
+export const SMOOTH_FPS = 30;
+/** The wait before asking for the next refresh: one smooth frame less one 60 Hz refresh, which the request then waits for. */
+export const SMOOTH_WAIT_MS = Math.round((1 / SMOOTH_FPS - 1 / 60) * 1000);
+
 /** When `floor(t * fps)` next changes: the next frame of a step animation at `fps`, on the clock `t` is on. */
 export const nextStep = (t: number, fps: number): number => (Math.floor(t * fps + 1e-9) + 1) / fps;
 
 /** What one frame needs of the next: whether something moves smoothly, and the earliest step it drew. */
 export class Pace {
   busy = false;
+  refresh = false;
   due = Infinity;
   /** A new frame: nothing asked for yet. */
-  start(): void { this.busy = false; this.due = Infinity; }
-  /** Something on screen moves smoothly: the next frame comes at the screen's rate. */
+  start(): void { this.busy = false; this.refresh = false; this.due = Infinity; }
+  /** Something on screen moves smoothly: the next frame comes at `SMOOTH_FPS`. */
   always(): void { this.busy = true; }
+  /** A staged scene, a shot or a boot: the next frame comes at the screen's own rate. */
+  everyRefresh(): void { this.refresh = true; }
   /** Something on screen changes at `t` (the page clock's seconds). */
   at(t: number): void { if (t < this.due) this.due = t; }
-  /** How long the loop waits from `now`, in ms: 0 for the next screen refresh, else until the earliest change, at most
-   *  `MAX_WAIT_S`. */
+  /** How long the loop waits from `now`, in ms: 0 for the next screen refresh, `SMOOTH_WAIT_MS` while something moves
+   *  smoothly (less if a step is due sooner), else until the earliest change, at most `MAX_WAIT_S`. */
   waitMs(now: number): number {
-    if (this.busy) return 0;
-    return Math.round(Math.max(0, Math.min(this.due - now, MAX_WAIT_S)) * 1000);
+    if (this.refresh) return 0;
+    const step = Math.round(Math.max(0, Math.min(this.due - now, MAX_WAIT_S)) * 1000);
+    return this.busy ? Math.min(SMOOTH_WAIT_MS, step) : step;
   }
 }
 

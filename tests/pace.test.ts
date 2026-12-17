@@ -2,7 +2,7 @@
 // next, and the bob of the z's and bubbles, smooth unless the url asks for it stepped. How colony.ts reports to it is held
 // by tests/pace-wiring.test.ts.
 import { describe, expect, it } from "vitest";
-import { bob, bobStepped, MAX_WAIT_S, nextStep, Pace } from "../src/web/pace";
+import { bob, bobStepped, MAX_WAIT_S, nextStep, Pace, SMOOTH_FPS, SMOOTH_WAIT_MS } from "../src/web/pace";
 
 describe("a step animation's next frame", () => {
   it("is the next multiple of its frame length, on the clock it runs on", () => {
@@ -48,14 +48,27 @@ describe("what a frame asks of the next", () => {
     p.start(); p.at(49);
     expect(p.waitMs(50)).toBe(0);
   });
-  it("anything that moves smoothly: the next refresh, whatever else was asked", () => {
+  it("anything that moves smoothly: 30 frames a second, whatever later step was asked", () => {
+    // (a literal: 33 ms a frame less the 60 Hz refresh the request then waits for)
+    expect(SMOOTH_FPS).toBe(30);
+    expect(SMOOTH_WAIT_MS).toBe(17);
     const p = new Pace();
     p.start(); p.at(50.5); p.always();
+    expect(p.waitMs(50)).toBe(17);
+  });
+  it("moving smoothly, a step due sooner than the smooth wait still comes at its time", () => {
+    const p = new Pace();
+    p.start(); p.always(); p.at(50.005);
+    expect(p.waitMs(50)).toBe(5);
+  });
+  it("a staged scene, a shot or a boot: the next refresh, whatever else was asked", () => {
+    const p = new Pace();
+    p.start(); p.at(50.5); p.always(); p.everyRefresh();
     expect(p.waitMs(50)).toBe(0);
   });
   it("a new frame forgets the last one's asks", () => {
     const p = new Pace();
-    p.start(); p.always(); p.at(50.1);
+    p.start(); p.always(); p.everyRefresh(); p.at(50.1);
     p.start();
     expect(p.waitMs(50)).toBe(MAX_WAIT_S * 1000);
   });

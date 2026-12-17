@@ -418,7 +418,9 @@ export async function mount(container, own, boot) {
   // white once seen behind it was only a mock shot taken in the light colour scheme.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // ONE BUFFER PIXEL PER CSS PIXEL, whatever the screen's density: at 2 the GPU drew four times the pixels each frame, and
+  // the colony open beside the chat measured about 15% of the machine, most of it the GPU. The art is pixel art, drawn up.
+  renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.append(renderer.domElement);
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
@@ -2557,7 +2559,7 @@ export async function mount(container, own, boot) {
     if (landedDue) { landedDue = false; takeFloorArt(); apply(); }
     // (a staged scene or a shot runs on its own clock, which needn't keep to the screen's: every frame, as before; and so
     // until the first frame is ready to shoot, while the art lands)
-    if (staged || !w_.__ready) pace.always();
+    if (staged || !w_.__ready) pace.everyRefresh();
     if (!prerolling) clock.tick();
     beforeFrame?.();
     // (`rdt` the frame's real length: a walk paced to the world's arrival keeps to the clock however slow the frames come;
