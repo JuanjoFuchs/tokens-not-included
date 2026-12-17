@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokens Not Included</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { color: #9da7b3; margin: 0 0 16px; }
+  label { display: block; margin: 0 0 12px; }
+  input { font: inherit; background: #161b22; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 4px 8px; width: 260px; }
+  button { font: inherit; background: #238636; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  ol { padding-left: 20px; font-family: ui-monospace, monospace; font-size: 13px; }
+  li.pass::marker { color: #3fb950; } li.fail::marker { color: #f85149; }
+  canvas { display: block; margin-top: 16px; background: #161b22; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tokens Not Included</h1>
+  <p id="where">Checking where this page runs…</p>
+  <label>Server <input id="server" value="http://127.0.0.1:8795" spellcheck="false"></label>
+  <button id="run" hidden>Run the check</button>
+  <ol id="steps"></ol>
+  <canvas id="gl" width="256" height="256" hidden></canvas>
+</main>
+<script type="text/plain" id="tni-helper"><!--HELPER--></script>
+<script type="module">
+// THE SMALLEST PROOF OF THE INSTALLED APP: can it read the world from the local server, read one sprite from the
+// installed package on disk, and draw it with WebGL? Each step says pass or fail and how long it took; the page shows
+// counts and sizes only, never a name from the world.
+const where = document.getElementById("where"), run = document.getElementById("run"), list = document.getElementById("steps");
+
+function step(name) {
+  const li = list.appendChild(document.createElement("li")), t0 = performance.now();
+  li.textContent = `${name}…`;
+  const end = (ok, detail) => { li.className = ok ? "pass" : "fail"; li.textContent = `${ok ? "PASS" : "FAIL"} ${name} (${Math.round(performance.now() - t0)} ms)${detail ? ": " + detail : ""}`; return ok; };
+  return { pass: (d) => end(true, d), fail: (d) => end(false, d) };
+}
+
+const desktop = await (window.claude?.use?.("desktop") ?? Promise.resolve(null)).catch(() => null);
+if (!desktop?.fs) {
+  // (outside the installed app: an install button where the Claude desktop app offers one, a plain line elsewhere)
+  const offer = (state) => {
+    if (state === "opened" || state === "cancelled") return;
+    const open = state === "installed" && desktop.install.open;
+    if (open || state === "available") {
+      where.textContent = "This runs as an app on your computer, beside your local colony.";
+      run.hidden = false; run.textContent = open ? "Open app" : "Install as app";
+      run.onclick = () => desktop.install[open ? "open" : "request"]().then(offer, (e) => { where.textContent = String(e.message || e); });
+    } else {
+      where.textContent = "This page works only as its desktop app: install it from the Claude desktop app, then open it from your apps.";
+      document.querySelector("label").hidden = true;
+    }
+  };
+  offer(await desktop?.install?.state?.().catch(() => "unavailable"));
+} else {
+  where.textContent = "Installed. The check needs full access, to run one helper and read the art from disk.";
+  run.hidden = false;
+  run.onclick = () => { run.disabled = true; check().catch((e) => step("the check").fail(String(e.message || e))).finally(() => { run.disabled = false; }); };
+}
+
+/** One long-lived helper: every ask a JSON line in, its answers JSON lines out (../artifact/helper.cjs). */
+function startHelper(server) {
+  const source = document.getElementById("tni-helper").textContent;
+  const child = desktop.childProcess.spawn("node", ["-e", source, server]);
+  const waiting = new Map(), streams = new Map();
+  let buf = "", ready;
+  const isReady = new Promise((ok, no) => { ready = ok; child.on("error", no); child.on("exit", (code) => no(new Error(`helper exited (${code})`))); });
+  child.stdout.on("data", (chunk) => {
+    buf += chunk;
+    let at;
+    while ((at = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, at); buf = buf.slice(at + 1);
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      if (m.ready) { ready(m); continue; }
+      if (streams.has(m.id)) { streams.get(m.id)(m); continue; }
+      const w = waiting.get(m.id); if (w) { waiting.delete(m.id); w(m); }
+    }
+  });
+  let next = 1;
+  const send = (o) => child.stdin.write(JSON.stringify(o) + "\n");
+  addEventListener("pagehide", () => { child.stdin.end().catch(() => {}); });
+  return {
+    isReady, child,
+    get: (path, binary = false) => new Promise((ok) => { const id = next++; waiting.set(id, ok); send({ id, op: "get", path, binary }); }),
+    stream: (path, on) => { const id = next++; streams.set(id, on); send({ id, op: "stream", path }); return () => { send({ id, op: "close" }); streams.delete(id); }; },
+  };
+}
+
+async function check() {
+  list.textContent = "";
+  const server = document.getElementById("server").value.trim().replace(/\/+$/, "");
+
+  // 1. Straight from the page, as the browser version does: expected to be refused from an artifact's origin
+  {
+    const s = step("direct fetch of /world from the page");
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 3000);
+    try { const r = await fetch(server + "/world", { signal: ac.signal, cache: "no-store" }); s.pass(`status ${r.status}, ${(await r.text()).length} bytes`); }
+    catch (e) { s.fail(String(e.message || e)); }
+    finally { clearTimeout(timer); }
+  }
+
+  // 2. The helper: one process for every ask
+  const s2 = step("start the helper process");
+  const h = startHelper(server);
+  let hello;
+  try { hello = await Promise.race([h.isReady, new Promise((_, no) => setTimeout(() => no(new Error("no ready line in 15 s")), 15000))]); s2.pass(hello.web ? "art found on disk" : "art NOT found on disk"); }
+  catch (e) { s2.fail(String(e.message || e)); return; }
+
+  // 3. One world, read through it
+  {
+    const s = step("read /world through the helper");
+    const m = await h.get("/world");
+    if (m.error || m.status !== 200) s.fail(m.error || `status ${m.status}`);
+    else { try { const w = JSON.parse(m.body); s.pass(`${m.body.length} bytes, ${Object.keys(w).length} top-level fields`); } catch { s.fail("not JSON"); } }
+  }
+
+  // 4. The pushed world, for five seconds, on the same process
+  {
+    const s = step("stream /world/stream through the helper for 5 s");
+    let events = 0, worlds = 0, failure = null;
+    const close = h.stream("/world/stream", (m) => {
+      if (m.error) failure = m.error;
+      if (m.event === "message") { events++; try { if (JSON.parse(m.data).world) worlds++; } catch { /* not a world */ } }
+    });
+    await new Promise((r) => setTimeout(r, 5000));
+    close();
+    failure ? s.fail(failure) : worlds > 0 ? s.pass(`${events} events, ${worlds} worlds`) : s.fail(`${events} events, no world`);
+  }
+
+  // 5. One sprite from the installed package, read from disk as bytes
+  let bitmap = null;
+  {
+    const s = step("read one sprite from disk");
+    if (!hello.web) s.fail("no installed package found");
+    else {
+      try {
+        const bytes = await desktop.fs.readFile(hello.web + (hello.web.includes("\\") ? "\\art\\workers-a.webp" : "/art/workers-a.webp"));
+        bitmap = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
+        s.pass(`${bytes.length} bytes, ${bitmap.width}×${bitmap.height}`);
+      } catch (e) { s.fail(String(e.message || e)); }
+    }
+  }
+
+  // 6. That sprite drawn with WebGL, and a pixel read back
+  {
+    const s = step("draw it with WebGL");
+    const canvas = document.getElementById("gl"); canvas.hidden = false;
+    const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+    if (!gl) s.fail("no WebGL2 context");
+    else if (!bitmap) s.fail("no sprite to draw");
+    else { try { s.pass(drawSprite(gl, bitmap)); } catch (e) { s.fail(String(e.message || e)); } }
+  }
+  await h.child.stdin.end().catch(() => {});
+}
+
+function drawSprite(gl, bitmap) {
+  const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p; out vec2 uv; void main(){ uv = p * .5 + .5; uv.y = 1. - uv.y; gl_Position = vec4(p, 0, 1); }"));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float; in vec2 uv; uniform sampler2D t; out vec4 c; void main(){ c = texture(t, uv); }"));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+  gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let lit = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 0) lit++;
+  if (!lit) throw new Error("nothing drawn");
+  return `${lit} pixels drawn, ${gl.getParameter(gl.VERSION)}`;
+}
+</script>
+</body>
+</html>
