@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AgentState } from "../src/server/agents";
-import { loadSnapshot, saveSnapshot } from "../src/server/snapshot";
+import { loadSnapshot, saveSnapshot, SHARED_SNAPSHOT, snapshotPath, snapshotToRead } from "../src/server/snapshot";
 import { newWorldMemory, restored, snapshotOf, step } from "../src/server/world";
 
 const docs: AgentState[] = JSON.parse(readFileSync(join(__dirname, "..", "web", "fixtures", "agents", "nineteen-floors.json"), "utf8"));
@@ -104,5 +104,47 @@ describe("a snapshot that can't be trusted starts empty, never a crash", () => {
   it("one dated after now: empty", () => {
     expect(restored(good(), t)).not.toBeNull();
     expect(restored({ ...good(), t: t + 3600 }, t)).toBeNull();
+  });
+});
+
+// (two servers on one machine wrote the one file and read it at their start: each restart took the other's last save, the
+// character each agent is drawn as with it)
+describe("each server keeps its own snapshot, by its port", () => {
+  const worldOf = (faces: [string, string][]) => { const m = newWorldMemory(); for (const [lane, face] of faces) m.faces.set(lane, face); return m; };
+  const facesAt = (d: string, port: number) => [...loadSnapshot(snapshotToRead(d, port), 2).faces];
+  it("its file is named for its port, in the folder beside the agent state", () => {
+    expect(snapshotPath("/state", 8790).replaceAll("\\", "/")).toBe("/state/tni-world-8790.json");
+    expect(snapshotPath("/state", 8873)).not.toBe(snapshotPath("/state", 8790));
+    expect(SHARED_SNAPSHOT).toBe("tni-world.json");
+  });
+  it("two servers saving in turn never read each other's borrowed characters", () => {
+    const d = dir();
+    saveSnapshot(snapshotPath(d, 8790), worldOf([["notes 9f3c", "vega"]]), 1);
+    saveSnapshot(snapshotPath(d, 8873), worldOf([["notes 9f3c", "rigel"]]), 1);
+    saveSnapshot(snapshotPath(d, 8790), worldOf([["notes 9f3c", "lyra"]]), 1);   // (the other saves last)
+    expect(facesAt(d, 8873)).toEqual([["notes 9f3c", "rigel"]]);
+    expect(facesAt(d, 8790)).toEqual([["notes 9f3c", "lyra"]]);
+  });
+  it("with none of its own yet it reads the file they all used to share, once: an upgrade keeps its floors and its cast", () => {
+    const d = dir();
+    saveSnapshot(join(d, SHARED_SNAPSHOT), worldOf([["notes 9f3c", "vega"]]), 1);
+    expect(snapshotToRead(d, 8873)).toBe(join(d, SHARED_SNAPSHOT));
+    expect(facesAt(d, 8873)).toEqual([["notes 9f3c", "vega"]]);
+    // (its first save is its own file; from then on the shared one, which a server of an older build still writes, is not read)
+    saveSnapshot(snapshotPath(d, 8873), worldOf([["notes 9f3c", "vega"]]), 1);
+    saveSnapshot(join(d, SHARED_SNAPSHOT), worldOf([["notes 9f3c", "orion"]]), 1);
+    expect(snapshotToRead(d, 8873)).toBe(snapshotPath(d, 8873));
+    expect(facesAt(d, 8873)).toEqual([["notes 9f3c", "vega"]]);
+  });
+  it("with neither, it starts empty", () => {
+    expect(facesAt(dir(), 8873)).toEqual([]);
+  });
+  it("main.ts reads the one and saves to the other, never to the shared file", () => {
+    const main = readFileSync(join(__dirname, "..", "src", "server", "main.ts"), "utf8");
+    expect(main).toContain("const SNAPSHOT = snapshotPath(dirname(agentStatePath()), port), SNAPSHOT_FROM = snapshotToRead(dirname(agentStatePath()), port)");
+    expect([...main.matchAll(/loadSnapshot\(SNAPSHOT_FROM,/g)]).toHaveLength(2);
+    expect([...main.matchAll(/loadSnapshot\(/g)]).toHaveLength(2);
+    expect(main).toContain("saveSnapshot(SNAPSHOT, mem, t)");
+    expect(main).not.toContain('"tni-world.json"');
   });
 });

@@ -32,7 +32,7 @@ import { ownTime, tallied, type Tally } from "./own-time.js";
 import { gathererArgs, startsAgain, startsItsOwn } from "./servers.js";
 import { replaceOld } from "./replace.js";
 import { liveMachine } from "./replace-machine.js";
-import { loadSnapshot, saveSnapshot } from "./snapshot.js";
+import { loadSnapshot, saveSnapshot, snapshotPath, snapshotToRead } from "./snapshot.js";
 import { listenLine, startLine } from "./startlog.js";
 import { castWithHd, sendFile } from "./static.js";
 import { answerCalls, answerText, callShown, textShown } from "./text-station.js";
@@ -142,10 +142,11 @@ const overlaysOf = onceEach((world: World) => {
 });
 // A RESTART KEEPS THE FLOORS: the default source's memory comes back from its snapshot beside the agent
 // state, written every SNAPSHOT_MS while documents come (the other source's starts empty, as both did before)
-const SNAPSHOT = join(dirname(agentStatePath()), "tni-world.json"), SNAPSHOT_MS = 30_000;
-if (!DEMO) lanes[SOURCE].mem = loadSnapshot(SNAPSHOT, Date.now() / 1000, console.error);
+// (its own file, by its port, so two servers on one machine never read each other's: ./snapshot.ts)
+const SNAPSHOT = snapshotPath(dirname(agentStatePath()), port), SNAPSHOT_FROM = snapshotToRead(dirname(agentStatePath()), port), SNAPSHOT_MS = 30_000;
+if (!DEMO) lanes[SOURCE].mem = loadSnapshot(SNAPSHOT_FROM, Date.now() / 1000, console.error);
 // (the file's world's starting memory, a second copy: its warm-up rebuilds from it, `warmFileWorld`)
-const fileStart = SOURCE === "file" && !DEMO ? loadSnapshot(SNAPSHOT, Date.now() / 1000) : newWorldMemory();
+const fileStart = SOURCE === "file" && !DEMO ? loadSnapshot(SNAPSHOT_FROM, Date.now() / 1000) : newWorldMemory();
 // ONE STATION COUNT FOR BOTH WORLDS, COUNTED BY THE GATHERER (tallies.ts; JJ: "I would assume the counting comes from the
 // gatherer. And it's just interpretation on our side when it's converted for TNI."): taken whole at the start, then what
 // changed each second; the default source's snapshot brings it back meanwhile
