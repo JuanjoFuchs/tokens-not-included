@@ -26,6 +26,7 @@ import { fallbackOf, Follower, notReady, pairTarget } from "./follow.js";
 import { portOf } from "./port.js";
 import { ownPriority } from "./priority.js";
 import { herdrHere } from "./herdr.js";
+import { lanAddress, lanListener } from "./lan.js";
 import { Reader } from "./reader.js";
 import { guarded, target } from "./request.js";
 import { ownTime, tallied, type Tally } from "./own-time.js";
@@ -612,10 +613,14 @@ const server = createServer(guarded("tni", async (req, res) => {
       .end(castWithHd(readFileSync(join(WEB, "cast", "colony.json"), "utf8"), hasHd));
   } else await sendFile(req, res, WEB, path === "/" ? "/index.html" : path);
 }, console.error));
+// THE SAME PAGE ON ONE ADDRESS OF YOUR OWN NETWORK, TO LOOK AT ONLY (./lan.ts `lanListener`): asked for with TNI_LAN, never
+// on a demo. A listener of its own, in front of this one's routes: what it refuses never reaches them
+const LAN = DEMO ? null : (() => { try { return lanAddress(); } catch (e) { console.error(`tni: ${(e as Error).message}`); return process.exit(2); } })();
 // (`--port 0`: a port the system picks, named in the start line, as the gatherer's TNI_AGENTS_PORT=0)
 server.listen(port, "127.0.0.1", () => {
   const bound = (server.address() as AddressInfo).port;   // (the port bound, not the one asked: --port 0 binds a free one)
   hosts = allowedHosts(bound, (process.env.TNI_ALLOW_HOSTS ?? "").split(","));
+  if (LAN) lanListener(server, LAN, bound, join(dirname(agentStatePath()), "tni-lan-token"), console.error, (own) => hosts.add(own));
   console.log(`http://127.0.0.1:${bound}/`);
   console.error(listenLine(T0, Date.now(), bound));
   // THE READER WARMS AFTER THE BIND, A SLICE AT A TIME (restarts: 9.6-17.5 s between node up and listening,
