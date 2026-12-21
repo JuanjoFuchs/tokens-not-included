@@ -562,6 +562,15 @@ export function readLine(s: Session, line: string, now: number, sub: boolean | s
     const t = Date.parse(/"timestamp":\s*"([^"]+)"/.exec(line)?.[1] ?? "") / 1000;
     if (Number.isFinite(t) && now - t <= WINDOW_S) s.turnEndT = Math.max(s.turnEndT, t);
   }
+  // ...AND ITS REPLY'S OWN STOP, where the harness writes no `turn_duration` (a session of the desktop app wrote one in a
+  // whole day of turns, so its turn never read as over): an assistant record that stops with `end_turn` ends its turn, as
+  // the contract reads it (claude-code.ts). Parsed, since the words can also stand inside a result's text
+  if (!sub && line.includes('"end_turn"')) {
+    let o: any;
+    try { o = JSON.parse(line); } catch { o = null; }
+    const t = Date.parse(o?.timestamp) / 1000;
+    if (o?.type === "assistant" && o.message?.stop_reason === "end_turn" && !o.isSidechain && Number.isFinite(t) && now - t <= WINDOW_S) s.turnEndT = Math.max(s.turnEndT, t);
+  }
   // A COMPACTION LOWERS THE CONTEXT (spec 004 FR1): the harness's `compact_boundary` says what it kept (`postTokens`), until
   // the next assistant message says what the model saw. Its own, never a sub-agent's
   if (!sub && line.includes('"compact_boundary"')) {

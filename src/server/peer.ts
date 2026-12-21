@@ -94,6 +94,34 @@ export class DesktopIds {
     return [];
   }
 
+  private heldAt = -Infinity;
+  private heldLogs: Set<string> = new Set();
+  /** THE LOGS OF THE SESSIONS THE APP STILL HOLDS OPEN: every record that is not archived, by the log it writes. A session
+   *  of the app has no terminal to ask whether it is still there, and its log alone can't tell one left open from one put
+   *  away; the app's record can. Two fields are read here beyond the ids `logsOf` reads, and no others: `isArchived`, and
+   *  the log's id (`cliSessionId`, `lastAssistantCliSessionId`). Nothing of a record leaves this process but those ids.
+   *  Listed again every RELIST_S. null when the app's records are not read at all (`desktopRoots`), which is not "none". */
+  held(): Set<string> | null {
+    if (!this.roots.length) return null;
+    const now = this.clock();
+    if (now - this.heldAt < RELIST_S) return this.heldLogs;
+    const out = new Set<string>();
+    for (const dir of this.list()) {
+      let names: string[];
+      try { names = readdirSync(dir); } catch { continue; }
+      for (const n of names) {
+        if (!n.endsWith(".json") || !LOCAL_ID.test(n.slice(0, -5))) continue;
+        try {
+          const r = JSON.parse(readFileSync(join(dir, n), "utf8"));
+          if (r?.sessionId !== n.slice(0, -5) || r.isArchived === true) continue;
+          for (const id of [str(r.cliSessionId), str(r.lastAssistantCliSessionId)]) if (id) out.add(id);
+        } catch { /* a record half written, or not one: the next listing reads it */ }
+      }
+    }
+    this.heldAt = now;
+    return (this.heldLogs = out);
+  }
+
   /** Every folder holding records: `claude-code-sessions` in a root or one level in, then its two levels of folders. */
   private list(): string[] {
     const dirs = (d: string) => { try { return readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(d, e.name)); } catch { return []; } };

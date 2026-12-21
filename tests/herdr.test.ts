@@ -63,7 +63,7 @@ describe("every reader of herdr asks herdrHere first", () => {
   it("the gatherer's reader", () => {
     const src = read("agents-main.ts");
     expect(src).toContain("const ASK_HERDR = herdrHere();");
-    expect(src).toMatch(/async function readHerdr\(\): Promise<Record<string, string> \| null> \{\n  if \(!ASK_HERDR\) return null;\n  try \{ return await screens\.words\(panesOf\(JSON\.parse\(\(await run\("herdr", \["pane", "list"\]/);
+    expect(src).toMatch(/async function readHerdr\(\): Promise<Record<string, string> \| null \| undefined> \{\n  if \(!ASK_HERDR\) return null;\n  try \{ return await screens\.words\(panesOf\(JSON\.parse\(\(await run\("herdr", \["pane", "list"\]/);
     // (a pane's screen is read only through the list's own ask, so the same guard covers it: src/server/dialog.ts)
     expect(src).toMatch(/const screens = new Screens\(async \(pane\) => \{\n  try \{ return \(await run\("herdr", \["pane", "read", pane,/);
     expect(src.match(/screens\.words\(/g)).toHaveLength(1);

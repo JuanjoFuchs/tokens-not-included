@@ -396,9 +396,12 @@ describe("watching is waiting, every other call and result is work (test_fleet_w
     expect(magnus(6, t + 10)).toBe("working");                  // mid-turn, the watch already running: herdr's working stands
     const woken = [...lines, notice("toolu_9UQsJq", "b0000job2", NOW)];   // the watch returns: a turn handed back
     expect(lane(session("magnus", woken, [], true), { magnus: "working" }, NOW + 1, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
-    // answered with no new watch: the ended watch parks nothing, and herdr's working stands
+    // answering, with no new watch: the ended watch parks nothing, and herdr's working stands while its turn is open
+    const answering = [...woken, said(NOW + 2, "tool_use", [{ type: "text", text: "…" }])];
+    expect(lane(session("magnus", answering, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
+    // (its reply ending the turn is the turn over, with or without the harness's `turn_duration` after it: idle)
     const answered = [...woken, said(NOW + 2, "end_turn", [{ type: "text", text: "…" }])];
-    expect(lane(session("magnus", answered, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
+    expect(lane(session("magnus", answered, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("idle");
   });
   it("the watch result does not count as work", () => expect(activity([watch, result("toolu_w1", NOW - 1)], null)).toBe("idle"));
   // Two rules: a turn open in its own log is working even when herdr has called it over,

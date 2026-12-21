@@ -105,7 +105,21 @@ export function parseBridge(snap: any): Bridge | null {
  * `herdr`: each labelled agent pane's status, or null when herdr couldn't be read ({} is herdr saying no lane has a pane).
  * `prev`: the last document, so `since` holds across calls; times come from `now`, never the clock.
  */
-export interface GatherInput { now: number; sessions: Iterable<Session>; herdr: Record<string, string> | null; bridge: Bridge | null; prev?: AgentState | null; files?: FileFacts }
+/** `held`: the logs of the sessions the desktop app still holds open (peer.ts `DesktopIds.held`), or null when its records
+ *  aren't read. `coldS`: how long such a session may be silent before it goes to bed (`coldSeconds`). */
+export interface GatherInput { now: number; sessions: Iterable<Session>; herdr: Record<string, string> | null; bridge: Bridge | null; prev?: AgentState | null; files?: FileFacts;
+  held?: ReadonlySet<string> | null; coldS?: number }
+
+/** HOW LONG AN OPEN SESSION MAY BE SILENT BEFORE IT GOES TO BED, in minutes: `TNI_COLD_MIN`, 30 unless said. The one
+ *  number behind "gone cold" (`appState`). Anything but a number above zero is refused at start, never guessed. */
+export const COLD_MIN = 30;
+export function coldSeconds(env: Record<string, string | undefined> = process.env): number {
+  const v = (env.TNI_COLD_MIN ?? "").trim();
+  if (v === "") return COLD_MIN * 60;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`TNI_COLD_MIN is "${env.TNI_COLD_MIN}": it takes a number of minutes above zero`);
+  return n * 60;
+}
 
 type LaneState = "working" | "idle" | "blocked" | "off" | "unknown";
 /** `open`: a call of its own (or a sub-agent's) still waiting on its result that isn't a watch or a listener. */
@@ -147,6 +161,24 @@ function laneState(word: string | undefined, herdrRead: boolean, act: Act, now: 
   return since === null ? "unknown" : "working";
 }
 
+/**
+ * A SESSION THE DESKTOP APP HOLDS OPEN, WITH NO TERMINAL OF ITS OWN (the project owner: "why are you ... in bed if your
+ * session is still up? ... I think you're confusing idle with uninstantiated"). It has no herdr pane, ever, so on a
+ * machine where herdr answers at all the rule above read it as a closed lane: off, in bed, 20 s after its last work,
+ * while its session sat open waiting for the next message. Its own log and the app's record say what it is:
+ * working, by the log (a call open, the user's message unanswered, or work seconds old); standing by, its turn over
+ * or nothing for it to answer, for as long as its log was written in the last `coldS`; gone cold after that, and off,
+ * though still open. One the app has archived is not held at all, and is read by the rules above.
+ * Thinking between two calls writes nothing, so quiet with its turn not recorded over is still working, but only for
+ * CALL_MAX_S: a turn the user stopped never records its end.
+ */
+function appState(act: Act, last: number, now: number, coldS: number): LaneState {
+  if (now - last > coldS) return "off";
+  const state = laneState(undefined, false, act, now);
+  const quiet = act.lastWork === null ? Infinity : now - act.lastWork;
+  return state === "working" && !act.pending && quiet >= CALL_MAX_S ? "idle" : state === "unknown" ? "idle" : state;
+}
+
 const open = (calls: Record<string, number>, now: number, max: number) => Object.values(calls).some((t) => now - t < max);
 
 /** fleet.py's activity row: its own and its sub-agents' open calls, its jobs, a watch it's blocked in, its last work. */
@@ -184,7 +216,7 @@ export function newestByName(sessions: Iterable<Session>): Map<string, Session> 
 }
 
 /** Every agent's facts: each session (the newest log per name), each Command Bridge lane and each herdr agent pane. */
-export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }: GatherInput): AgentState {
+export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS, held = null, coldS = COLD_MIN * 60 }: GatherInput): AgentState {
   const best = newestByName(sessions);
   const known = new Set([...(bridge?.lanes ?? []), ...Object.keys(herdr ?? {})]);
   const lanes = new Set(known);
@@ -198,8 +230,10 @@ export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }:
     // ITS HARNESS HAS EXITED (its `cost-state`, nothing since but the exit's own queued notices): down, whatever herdr's
     // pane still says while it closes
     const exited = !!s && s.restartT === Infinity;
-    const state = exited ? "off" : laneState(herdr?.[lane], herdr !== null, act, now);
-    const up = exited ? false : herdr !== null ? state !== "off" : !!s && now - s.last <= ACTIVE_S;
+    // (the app holds its session open and no terminal speaks for it: `appState`, whatever herdr says of the others)
+    const app = !!s && !exited && !!held?.has(s.id) && herdr?.[lane] === undefined;
+    const state = exited ? "off" : app ? appState(act, s.last, now, coldS) : laneState(herdr?.[lane], herdr !== null, act, now);
+    const up = exited ? false : app || herdr !== null ? state !== "off" : !!s && now - s.last <= ACTIVE_S;
     const call = s?.lastCall ?? null;
     const callOpen = !!s && !!call?.id && [s.pending, s.waitOpen].some((calls) => call.id! in calls && now - calls[call.id!] < CALL_MAX_S);
     const current = !!call && (now - call.t <= AT_MAX_S || callOpen);
@@ -304,6 +338,27 @@ export function heldSource<T>(get: () => Promise<T | null | undefined>, ttlS: nu
   };
   // `settled`: its first ask has answered, with facts or with none; before it, `read`'s null means "not asked yet", not "none"
   return { ask, read: (now: number): T | null => { if (!busy && now - at >= ttlS) void ask(now); return last; }, settled: () => answered };
+}
+
+/** Whether a failed run of a program (execFile's error) is its time running out, killed at its timeout, and not an answer:
+ *  the program was there and too slow, which says nothing new (`heldSource`'s "no answer yet"). */
+export function ranOutOfTime(e: unknown): boolean {
+  const x = e as { killed?: unknown; signal?: unknown; code?: unknown } | null;
+  return !!x && typeof x === "object" && (x.killed === true || (typeof x.signal === "string" && x.signal !== "") || x.code === "ETIMEDOUT");
+}
+
+/** HERDR'S WORD FOR THE STREAM, WITH THE SESSIONS THE DESKTOP APP HOLDS: the stream knows who is up by the names a
+ *  terminal holds (gatherer.ts `terminals`), and a session of the app has no terminal. So each agent the document has up
+ *  because the app holds it (`gather`'s `appState`: open, and not gone cold) is named too, by a word of its own, `app`,
+ *  which is no pane status. Only where herdr was read: with none, the stream's rule asks no terminal at all. */
+export function withHeld(herdr: Record<string, string> | null, doc: AgentState, held: ReadonlySet<string> | null | undefined, newest: ReadonlyMap<string, { id: string }>): Record<string, string> | null {
+  if (!herdr || !held) return herdr;
+  const out = { ...herdr };
+  for (const a of doc.agents) {
+    const s = newest.get(a.lane);
+    if (a.up && s && held.has(s.id) && herdr[a.lane] === undefined) out[a.lane] = "app";
+  }
+  return out;
 }
 
 // ---- the file: one writer (the gatherer), any number of readers ----

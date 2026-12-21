@@ -12,7 +12,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { isMainThread, parentPort, Worker, workerData, type MessagePort } from "node:worker_threads";
-import { agentStatePath, bridgeFrom, gather, heldSource, newestByName, writeAgentState, type AgentState } from "./agents.js";
+import { agentStatePath, bridgeFrom, coldSeconds, gather, heldSource, newestByName, ranOutOfTime, withHeld, writeAgentState, type AgentState } from "./agents.js";
+import { desktopIds } from "./peer.js";
+import { systemHome } from "./herdr.js";
 import type { GenericEvent } from "./contract.js";
 import { DocRing } from "./doc-ring.js";
 import { entitiesAnswer, entitiesTag } from "./entities-answer.js";
@@ -40,6 +42,8 @@ const run = promisify(execFile);
 const TICK_MS = 1000;
 const WARM_S = 600;                              // the file side's warm-up: the logs' last 10 minutes, as TNI's follower's
 const HERDR_TTL_S = 5, HERDR_HOLD_S = 30;     // fleet.py's HERDR_STATUS_TTL_S and HERDR_HOLD_S
+// (how long a session the desktop app holds open may be silent before it goes to bed: TNI_COLD_MIN, agents.ts)
+const COLD_S = coldSeconds();
 // (TNI_FIRST_WAIT_MS: the tests set the first document's bound, to test it apart from the discovery's deadline)
 const BRIDGE_TTL_S = 1, BRIDGE_HOLD_S = 5, FIRST_WAIT_MS = Number(process.env.TNI_FIRST_WAIT_MS) || 1000;
 
@@ -59,9 +63,14 @@ const ASK_HERDR = herdrHere();
 const screens = new Screens(async (pane) => {
   try { return (await run("herdr", ["pane", "read", pane, "--source", "visible", "--lines", "40"], { timeout: 2000, windowsHide: true })).stdout; } catch { return null; }
 });
-async function readHerdr(): Promise<Record<string, string> | null> {
+/** A READ THAT RAN OUT OF TIME IS NO ANSWER (undefined: `heldSource` keeps what it had, for as long as it takes): on a
+ * busy machine `herdr pane list` passed its 2 s again and again, the held answer lapsed, and every agent was read by the
+ * no-herdr rule for a few seconds, up and working, then put back to bed. A herdr that answers with an error, or is not
+ * there, is still "can't be read" (null), let go after HERDR_HOLD_S as before. */
+async function readHerdr(): Promise<Record<string, string> | null | undefined> {
   if (!ASK_HERDR) return null;
-  try { return await screens.words(panesOf(JSON.parse((await run("herdr", ["pane", "list"], { timeout: 2000, windowsHide: true })).stdout)), Date.now() / 1000); } catch { return null; }
+  try { return await screens.words(panesOf(JSON.parse((await run("herdr", ["pane", "list"], { timeout: 2000, windowsHide: true })).stdout)), Date.now() / 1000); }
+  catch (e) { return ranOutOfTime(e) ? undefined : null; }
 }
 
 // THREE THREADS. This one only serves, from what the two loops last sent: the reading (each second, a stat of every log by
@@ -287,6 +296,8 @@ async function agentStateLoop(main: MessagePort): Promise<void> {
   reader.fsCache = cache;
   unwatchedLine("agent-state", cache);
   const herdr = heldSource(readHerdr, HERDR_TTL_S, HERDR_HOLD_S);
+  // (which sessions the desktop app still holds open, from its own records: peer.ts `held`)
+  const desk = desktopIds(systemHome);
   const bridge = heldSource(async () => bridgeFrom(await readStatus()), BRIDGE_TTL_S, BRIDGE_HOLD_S);
   // THE FIRST DOCUMENT WITHIN ABOUT A SECOND (spec 005 contract-adds): it waits for herdr's and Command Bridge's first word,
   // both together at most FIRST_WAIT_MS (Command Bridge's discovery took 28 s once, a Command Bridge just restarted; herdr's
@@ -337,12 +348,13 @@ async function agentStateLoop(main: MessagePort): Promise<void> {
       if (slow) console.error(slow);
       unnoticed("agent-state", cache);
       at("gather");
-      const h = herdr.read(now);
-      prev = gather({ now, sessions: reader.sessions.values(), herdr: h, bridge: bridge.read(now), prev, files: (p) => reader.fileFacts(p) });
+      const h = herdr.read(now), held = desk.held();
+      prev = gather({ now, sessions: reader.sessions.values(), herdr: h, bridge: bridge.read(now), prev, files: (p) => reader.fileFacts(p), held, coldS: COLD_S });
       const body = JSON.stringify(prev);
       at("write");
       await writeAgentState(file, body);
-      send({ kind: "agents", t: prev.t, body, herdr: h, logs: Object.fromEntries([...newestByName(reader.sessions.values())].map(([lane, s]) => [lane, s.log])) });
+      send({ kind: "agents", t: prev.t, body, herdr: withHeld(h, prev, held, newestByName(reader.sessions.values())),
+             logs: Object.fromEntries([...newestByName(reader.sessions.values())].map(([lane, s]) => [lane, s.log])) });
     } catch (e) { console.error(`tni-agents: ${(e as Error).message}`); }
     at("waiting");
     setTimeout(tick, Math.max(50, TICK_MS - (Date.now() - t0)));
