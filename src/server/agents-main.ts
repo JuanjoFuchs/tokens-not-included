@@ -27,6 +27,7 @@ import { defaultConfigDirs, FIRST_LOOK_BYTES, Reader, slowScanLine, WARM_BUDGET_
 import { codexHomes } from "./codex.js";
 import { TOOLS } from "./tools.js";
 import { herdrHere } from "./herdr.js";
+import { ownPriority } from "./priority.js";
 import { guarded, target } from "./request.js";
 import { graceOf, leavesWithServers, Servers } from "./servers.js";
 import { serveEvents, Stream } from "./stream.js";
@@ -81,6 +82,8 @@ type LoopStart = { loop: Loop; names: { id: string; name: string | null; parent:
 const GAP_S = 3;                                  // an agents.json gap this long is logged
 
 if (isMainThread) {
+  // (started from a lowered shell, or by a server that was, it would fall behind the logs it reads: ./priority.ts)
+  ownPriority();
   // THE ENTITIES DOCUMENT SAYS WHEN IT IS BEING REBUILT: from the process's start until a start's rebuild of the totals is
   // done, /entities answers 503 with the marker and entities.json holds it, never a snapshot with partial totals or the
   // last run's (made by other rules)

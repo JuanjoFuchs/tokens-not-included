@@ -24,6 +24,7 @@ import { spikeAsk, spikeOf, Trail } from "./spike.js";
 import { powered, seriesOf } from "./power.js";
 import { fallbackOf, Follower, notReady, pairTarget } from "./follow.js";
 import { portOf } from "./port.js";
+import { ownPriority } from "./priority.js";
 import { herdrHere } from "./herdr.js";
 import { Reader } from "./reader.js";
 import { guarded, target } from "./request.js";
@@ -46,6 +47,8 @@ const hasHd = (name: string) => /^[\w-]+$/.test(name) && existsSync(join(WEB, "c
 // a demo server (`--demo`, `TNI_DEMO=1`): fixtures only, nothing live is read or started (demo.ts)
 const DEMO = isDemo(process.env, process.argv);
 const STATE_TTL_MS = 1000;
+// (started from a lowered shell it would wait for a free core while a page waits for it: ./priority.ts)
+ownPriority();
 
 // (`--port`, else TNI_PORT, else 8790; one given but unreadable ends the start, said: ./port.ts)
 const asked = portOf(process.argv.slice(2), process.env);
