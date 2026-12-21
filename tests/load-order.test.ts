@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PYTHON } from "./python";
-import { bunkArt, gateWorkers, stillsGate, STILLS_WAIT_MS } from "../src/web/load-order";
+import { bunkArt, gateWorkers, sheetLoad, SHEET_RETRY_MS, stillsGate, STILLS_WAIT_MS } from "../src/web/load-order";
 
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
 
@@ -65,6 +65,79 @@ describe("the bunks while their sheets land", () => {
   });
 });
 
+// (a server slow to answer once: the bunk sheet, the last one asked for, came after the wait, and the page that had taken
+// it as missing drew its sleepers bare on the floor, no bunk under them, for as long as it stayed open)
+describe("a floor sheet that comes late, or fails, is still drawn", () => {
+  const rig = () => {
+    const timers: [() => void, number][] = [], taken: (string | null)[] = [];
+    const answers: ((t: string | null) => void)[] = [];
+    const load = () => new Promise<string | null>((ok) => { answers.push(ok); });
+    const fire = (ms: number) => { const i = timers.findIndex(([, m]) => m === ms); timers.splice(i, 1)[0][0](); };
+    return { timers, taken, answers, load, fire, later: (f: () => void, ms: number) => { timers.push([f, ms]); } };
+  };
+  it("in time: taken once, and the building goes on with it", async () => {
+    const r = rig();
+    let done = false;
+    void sheetLoad(r.load, (t) => r.taken.push(t), 30_000, r.later).then(() => { done = true; });
+    r.answers[0]("bunk"); await tick();
+    expect(r.taken).toEqual(["bunk"]);
+    expect(done).toBe(true);
+    r.fire(30_000); await tick();   // (the wait passing afterwards changes nothing)
+    expect(r.taken).toEqual(["bunk"]);
+  });
+  it("later than the wait: the building goes on without it, and it is taken when it comes", async () => {
+    const r = rig();
+    let done = false;
+    void sheetLoad(r.load, (t) => r.taken.push(t), 30_000, r.later).then(() => { done = true; });
+    r.fire(30_000); await tick();
+    expect(r.taken).toEqual([null]);
+    expect(done).toBe(true);
+    r.answers[0]("bunk"); await tick();
+    expect(r.taken).toEqual([null, "bunk"]);
+  });
+  it("failed: the building goes on without it, and it is asked for again after each of SHEET_RETRY_MS, until it comes", async () => {
+    const r = rig();
+    let done = false;
+    void sheetLoad(r.load, (t) => r.taken.push(t), 30_000, r.later).then(() => { done = true; });
+    r.answers[0](null); await tick();
+    expect(r.taken).toEqual([null]);
+    expect(done).toBe(true);
+    expect(r.answers).toHaveLength(1);
+    r.fire(SHEET_RETRY_MS[0]); await tick();
+    expect(r.answers).toHaveLength(2);
+    r.answers[1](null); await tick();
+    r.fire(SHEET_RETRY_MS[1]); await tick();
+    r.answers[2]("bunk"); await tick();
+    expect(r.taken).toEqual([null, "bunk"]);
+    // (in: never asked for again)
+    expect(r.timers.filter(([, ms]) => ms !== 30_000)).toEqual([]);
+  });
+  it("a file that is not there is given up after the last of SHEET_RETRY_MS: asked once and once per wait, no more", async () => {
+    const r = rig();
+    void sheetLoad(r.load, (t) => r.taken.push(t), 30_000, r.later);
+    for (let i = 0; i < SHEET_RETRY_MS.length; i++) { r.answers[i](null); await tick(); r.fire(SHEET_RETRY_MS[i]); await tick(); }
+    r.answers[SHEET_RETRY_MS.length](null); await tick();
+    expect(r.answers).toHaveLength(SHEET_RETRY_MS.length + 1);
+    expect(r.timers.filter(([, ms]) => ms !== 30_000)).toEqual([]);
+    expect(r.taken).toEqual([null]);
+  });
+  it("a load that throws counts as failed", async () => {
+    const r = rig();
+    let n = 0;
+    void sheetLoad(() => (n++ ? Promise.resolve("bunk") : Promise.reject(new Error("net"))), (t) => r.taken.push(t), 30_000, r.later);
+    await tick();
+    expect(r.taken).toEqual([null]);
+    r.fire(SHEET_RETRY_MS[0]); await tick();
+    expect(r.taken).toEqual([null, "bunk"]);
+  });
+  it("the page's floor sheets go through it, each one taken into the building as it comes (colony.ts)", () => {
+    const colony = readFileSync(join(__dirname, "..", "src", "web", "colony.ts"), "utf8");
+    expect(colony).toContain("sheetLoad(() => load(n), (t) => { T[k] = t; floorArtLanded(); }, REST_LOAD_MS)");
+    // (a sheet in redraws the building on the next frame, with the art taken again)
+    expect(colony).toContain("if (landedDue) { landedDue = false; takeFloorArt(); apply(); }");
+  });
+});
+
 describe("the page places the agents early, always", () => {
   const colony = readFileSync(join(__dirname, "..", "src", "web", "colony.ts"), "utf8");
   it("the floor sheets wait at the gate, and ready is the gate", () => {
@@ -74,7 +147,7 @@ describe("the page places the agents early, always", () => {
     expect(colony).toMatch(/if \(!gateFed\) \{ gateFed = true; stillsFirst\.stills\(stills\); \}/);
     expect(colony).toContain("const stills = gateWorkers(model.workers || []).map((w) => wantArt(characterOf(w), true));");
     // (each floor sheet drawn as it lands)
-    expect(colony).toMatch(/T\[k\] = await orNullAfter\(load\(n\), REST_LOAD_MS\); floorArtLanded\(\);/);
+    expect(colony).toContain("(t) => { T[k] = t; floorArtLanded(); }");
     // (a sheet not in yet is hidden, never a white box)
     expect(colony).toContain("if (!tex) m.visible = false;");
     // (the runs and actions go out only once every floor sheet is in)

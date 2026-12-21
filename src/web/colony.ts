@@ -9,7 +9,7 @@ import { BOOT_ROOMS } from "./boot";
 import { cleanPixels, fringeWorker } from "./fringe";
 import { mark, sheetSpan } from "./marks";
 import { SheetCopies } from "./sheet-copies";
-import { bunkArt, gateWorkers, stillsGate } from "./load-order";
+import { bunkArt, gateWorkers, sheetLoad, stillsGate } from "./load-order";
 import { axisAgents, axisRects, barRects, chartFloors, floorAtY, floorText, GIT_ORDER, GIT_Z, STATION_Z } from "./gitchart";
 import { COLONY_ORDER } from "./orders";
 import { dimShown, OVERLAY_DIM, OVERLAY_DIM_ORDER } from "./dim";
@@ -442,14 +442,15 @@ export async function mount(container, own, boot) {
   const T = {};
   // (the rooms ./boot.ts already asked for: `artBlob` hands each load the download on its way)
   const artTex = Object.fromEntries(await Promise.all(BOOT_ROOMS.map(async (a) => [a, await load(`room-${a}.webp`)])));
-  // (a sheet that never answers is taken as missing after REST_LOAD_MS, as a failed one is: slow 4G took 8.8 s for all of it)
+  // (the building waits REST_LOAD_MS for a floor sheet at most, and goes up without one that failed: slow 4G took 8.8 s for
+  // all of it. One that comes later, or on a second ask, is drawn then, ./load-order.ts `sheetLoad`)
   const REST_LOAD_MS = 30_000;
   // (THE LOAD ORDER, ./load-order.ts: the agents placed early; the floor sheets wait at `stillsFirst`'s gate, and each one
   // is drawn as it lands, `floorArtLanded`)
   const stillsFirst = stillsGate();
   let gateFed = false, restIn = false, landedDue = false;
   const restLoaded = stillsFirst.gate
-    .then(() => Promise.all(Object.entries(want).map(async ([k, n]) => { T[k] = await orNullAfter(load(n), REST_LOAD_MS); floorArtLanded(); })))
+    .then(() => Promise.all(Object.entries(want).map(([k, n]) => sheetLoad(() => load(n), (t) => { T[k] = t; floorArtLanded(); }, REST_LOAD_MS))))
     .then(() => { mark("rest"); });   // (a cold boot's every floor sheet in, ./marks.ts)
   // (a floor sheet in redraws the building once on the next frame, not once per sheet: the frame takes it before it draws,
   // and a loop waiting for its next step is woken for it, so the new art never waits out the wait)
