@@ -121,7 +121,7 @@
     "sub": "-c (inline)",
     "t": 1583029329.521
    },
-   "s1.py w": {
+   "s1.py": {
     "cmd": "s1.py",
     "in_chars": 41,
     "last_in_chars": 41,
@@ -130,7 +130,7 @@
     "last_out_t": 1583028498.954,
     "n": 1,
     "out_chars": 20,
-    "sub": "w",
+    "sub": null,
     "t": 1583028498.954
    },
    "search grep": {
@@ -388,7 +388,7 @@
     "sub": "watch",
     "t": 1583035242.933
    },
-   "s22.py w": {
+   "s22.py": {
     "cmd": "s22.py",
     "in_chars": 40,
     "last_in_chars": 40,
@@ -397,7 +397,7 @@
     "last_out_t": 1583035217.02,
     "n": 1,
     "out_chars": 60,
-    "sub": "w",
+    "sub": null,
     "t": 1583035217.02
    },
    "search grep": {

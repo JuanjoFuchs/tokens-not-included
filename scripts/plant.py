@@ -6,7 +6,9 @@ The plan is a list of {"name", "file", "find", "replace"}: `find` must occur exa
 current directory); a "\\n" in it matches a CRLF file's "\\r\\n". The command runs once unplanted first and must pass (a plant only counts against a green base;
 a red one's whole output goes to stderr, so why it was red can be read without running it again),
 then once per plant, which must fail. Each file is read and written as bytes and its restore checked as bytes, so a
-line-ending change can't pass for a restore. Prints one JSON line:
+line-ending change can't pass for a restore. A plant may carry more edits that go in with it and come out with it
+("and": [{"file", "find", "replace"}, ...]), for two rules that back each other, where taking out either alone proves
+nothing; each of its finds must occur once too. Prints one JSON line:
 {"base": "green", "plants": [{"name", "red"}], "restored": true}; exits 1 when the base is red, a plant stays green, a
 `find` isn't there once, or a restore differs.
 
@@ -96,15 +98,21 @@ def unnamed(plan: list[dict]) -> str | None:
     return None
 
 
+def edits(p: dict) -> list[dict]:
+    """A plant's edits: its own, then each it carries with it (`and`)."""
+    return [p, *p.get("and", [])]
+
+
 def misfound(plan: list[dict]) -> str | None:
-    """The first plant whose `find` isn't in its file exactly once, or None."""
+    """The first plant with a `find` (its own or one it carries) not in its file exactly once, or None."""
     for p in plan:
-        if not Path(p["file"]).is_file():
-            return f"{p['name']}: {p['file']} is not a file here"
-        src = Path(p["file"]).read_bytes()
-        n = src.count(pair(src, p)[0])
-        if n != 1:
-            return f"{p['name']}: find occurs {n} times in {p['file']}"
+        for e in edits(p):
+            if not Path(e["file"]).is_file():
+                return f"{p['name']}: {e['file']} is not a file here"
+            src = Path(e["file"]).read_bytes()
+            n = src.count(pair(src, e)[0])
+            if n != 1:
+                return f"{p['name']}: find occurs {n} times in {e['file']}"
     return None
 
 
@@ -178,11 +186,15 @@ def main(argv: list[str]) -> int:
             print(json.dumps(out))
             return 1
     for p in plan:
-        f = Path(p["file"])
-        before = f.read_bytes()
+        # (every file the plant touches, as it was, before any of its edits: two edits in one file come out together)
+        saved: dict[Path, bytes] = {}
         try:
-            find, replace = pair(before, p)
-            f.write_bytes(before.replace(find, replace, 1))
+            for e in edits(p):
+                f = Path(e["file"])
+                now = f.read_bytes()
+                saved.setdefault(f, now)
+                find, replace = pair(now, e)
+                f.write_bytes(now.replace(find, replace, 1))
             ok, text = run(cmd)
             entry = {"name": p["name"], "red": not ok}
             if p.get("red"):
@@ -191,9 +203,10 @@ def main(argv: list[str]) -> int:
                     entry.update(red=False, missing=gone)
             out["plants"].append(entry)
         finally:
-            f.write_bytes(before)
-            if f.read_bytes() != before:
-                out["restored"] = False
+            for f, before in saved.items():
+                f.write_bytes(before)
+                if f.read_bytes() != before:
+                    out["restored"] = False
     print(json.dumps(out))
     return 0 if out["restored"] and all(x["red"] for x in out["plants"]) else 1
 

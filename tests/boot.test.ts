@@ -58,7 +58,8 @@ describe("the wiring", () => {
     const start = main.indexOf("startBoot("), firstAwait = main.search(/\bawait\b/);
     expect(start).toBeGreaterThan(-1);
     expect(start).toBeLessThan(firstAwait);
-    expect(main).toContain(`mount(document.getElementById("colony")!, own, boot)`);
+    // (own goes with the phone stills main.ts decided once, so the colony and the roster ask for the same files)
+    expect(main).toContain(`mount(document.getElementById("colony")!, own && { ...own, phone_now: [...phone] }, boot)`);
   });
   it("mount doesn't wait for the first world: the first poll is awaited only after it", () => {
     const mountAt = main.search(/view = await mount\(/);

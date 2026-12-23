@@ -62,6 +62,11 @@ export interface GenericEvent {
   /** On a shell call that searches: each search a stage runs (rg, grep, find, findstr, select-string), fleet.py's
    * `shell_searches`. Present only then; additive in schema 1. */
   searches?: string[];
+  /** On a shell call whose looking commands (cat, head, grep, Get-Content and the rest) name files that were there: each such
+   * file's whole path, once, whatever else the line runs. Present only then; additive in schema 1. Where the call is placed
+   * stays `path`. Whether a file was there is asked when the gatherer reads the line, so a log read again later may name
+   * fewer (a file since removed) or more. */
+  reads?: string[];
   /** On a sub-agent launch (Agent, Task): the type it asks for, as its input names it. Present only then; additive. */
   subagent_type?: string;
   /** On a shell call that runs a file (a script, or a program named by its path) there when it was read: its whole path.
@@ -90,10 +95,13 @@ export interface GenericEvent {
   /** On a `spend`: the message's tokens, as its log's usage gives them; a cache write the log doesn't split is all 5 min. */
   tokens?: SpendTokens;
   trigger?: "auto" | "manual" | null; pre?: number | null; post?: number | null;
+  /** On a `compact` from a log whose holdings are followed: the files its agent holds right after it, from the rows it kept;
+   * null when it doesn't say what it kept. Additive in schema 1. */
+  held?: HeldFile[] | null;
   names?: string[] | null;
   type?: string | null; desc?: string | null;
   state?: State;
-  from?: string; to?: Party[]; channel?: Channel;
+  from?: Party; to?: Party[]; channel?: Channel;
   /** On a `held`. `past`, when what was let go changed: the whole list, replacing the last one said. */
   known?: boolean; enter?: HeldFile[]; leave?: string[]; past?: PastFile[];
 }
@@ -102,9 +110,10 @@ export interface SpendTokens { input: number; output: number; cache_read: number
 /** Whom a message reaches: an agent's id, `person`, or, when the sender named something no agent in the stream is known
  * by (a name not seen yet, a mailbox address), that name as an address. */
 export type Party = string | Address;
-/** `name`: only between the adapter and the gatherer, the agent name inside `value` by the channel table's `toName`; the
- * gatherer resolves it and never writes it to the stream. */
-export interface Address { kind: "address"; value: string; name?: string }
+/** `name` and `session`: only between the adapter and the gatherer, the agent name inside `value` by the channel table's
+ * `toName` (or the name a peer message's sender goes by), and a peer sender's desktop session id (peer.ts); the gatherer
+ * resolves them and never writes them to the stream. */
+export interface Address { kind: "address"; value: string; name?: string; session?: string }
 /** An event as an adapter makes it, before the stream numbers it. */
 export type Draft = Omit<GenericEvent, "seq" | "harness" | "schema" | "rules"> & { harness?: string };
 

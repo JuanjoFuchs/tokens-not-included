@@ -91,11 +91,7 @@ jobs:
       # exists anywhere, as a secret or here, for a dependency's install script or a leaked log to carry off
       - name: Publish (prepack builds)
         run: npm publish --provenance --access public
-      - name: The registry has it
-        run: |
-          for i in 1 2 3 4 5 6; do
-            if [ "$(npm view tokens-not-included@"$VERSION" version 2>/dev/null)" = "$VERSION" ]; then exit 0; fi
-            sleep 10
-          done
-          echo "npm view never returned $VERSION"
-          exit 1
+      # the tarball itself, its sha512 equal to its listed integrity, for up to ten minutes; past that a warning, not a
+      # failure: npm has accepted the publish by then (v0.1.0 was served about four minutes after it)
+      - name: The registry serves it, whole
+        run: python3 scripts/registry_served.py tokens-not-included "$VERSION"

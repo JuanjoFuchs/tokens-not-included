@@ -39,6 +39,25 @@ describe("shot.py --eval", () => {
   });
 });
 
+// shot.py --scale: the device pixel ratio, so a phone's picture is taken at the pixels a phone draws (2 or 3), not 1
+describe("shot.py --scale", () => {
+  const scaleOf = (argv: string[]) => {
+    const code = `import json, sys; sys.path.insert(0, ${JSON.stringify(SCRIPTS)}); import shot
+try:
+    print(json.dumps({"ok": shot.scale_of(${JSON.stringify(argv)})}))
+except SystemExit as e:
+    print(json.dumps({"error": str(e)}))`;
+    return JSON.parse(execFileSync(PYTHON, ["-c", code], { encoding: "utf8" }));
+  };
+  it("the ratio from the flag, 1 without it, and a value that isn't a positive number refused; the page made with it", () => {
+    expect(scaleOf(["shot.py", "o.png", "--size", "390x844", "--scale", "2"])).toEqual({ ok: 2 });
+    expect(scaleOf(["shot.py", "o.png"])).toEqual({ ok: 1 });
+    expect(scaleOf(["shot.py", "o.png", "--scale", "retina"]).error).toMatch(/pixel ratio/);
+    expect(scaleOf(["shot.py", "o.png", "--scale", "0"]).error).toMatch(/positive/);
+    expect(readFileSync(join(SCRIPTS, "shot.py"), "utf8")).toContain('b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)');
+  });
+});
+
 // shot.py --timeout: a shot bounds itself, so a series run unattended ends on a stall rather than holding the machine. The
 // bound is a timer thread that ends the process, since a browser call blocked in the driver never returns to raise.
 describe("shot.py --timeout", () => {

@@ -174,8 +174,8 @@ describe("the Claude Code adapter: log lines to generic events (AC1)", () => {
     ]);
     const nt = named(newLogState(NOTES), "worker-d");
     nt.started = true;
-    expect(noUsage(nt, lineWith(rel.notes, "SendMessage")).filter((e) => e.kind === "message")).toEqual([
-      { ...head(T(M.told), NOTES, "worker-d", null), kind: "message", from: NOTES, to: [{ kind: "address", value: AGENTS.noted[1] }], channel: "note", chars: 93 }]);
+    // (a SendMessage is a hand-over, no message: the note is the receiver's, when its log shows it arrived, peer.test.ts)
+    expect(noUsage(nt, lineWith(rel.notes, "SendMessage")).filter((e) => e.kind === "message")).toEqual([]);
     expect(noUsage(nt, lineWith(rel.notes, "command-bridge brief")).filter((e) => e.kind === "message")).toEqual([
       { ...head(T(M.briefed), NOTES, "worker-d", null), kind: "message", from: NOTES, to: [{ kind: "address", value: "worker-a" }], channel: "note", chars: 43 }]);
   });
@@ -193,9 +193,9 @@ describe("the Claude Code adapter: log lines to generic events (AC1)", () => {
     const words = evs.flatMap((e) => (e.runs ?? []).flat().filter((w): w is string => w !== null && w !== "-c (inline)"));
     expect(evs.map((e) => JSON.stringify(e)).filter((s) => /xxx|--/.test(s))).toEqual([]);
     expect(words.filter((w) => /\s|^-/.test(w))).toEqual([]);
-    // a run's subcommand is the script's first word, `w`, never its flags (`Out-String` is one of fleet.py's looking-around
-    // utilities, `Out-Null` isn't)
-    expect(evs.find((e) => e.kind === "call" && e.agent === LEAD && e.t === T(L.run))?.runs).toEqual([["s1.py", "w"], ["out-null", null], ["command-bridge", "say"]]);
+    // a script's word is no subcommand unless the script declares it: s1.py isn't on disk, so its first word, `w`, a stand-in
+    // for a typed argument, never reaches a run (`Out-String` is one of fleet.py's looking-around utilities, `Out-Null` isn't)
+    expect(evs.find((e) => e.kind === "call" && e.agent === LEAD && e.t === T(L.run))?.runs).toEqual([["s1.py", null], ["out-null", null], ["command-bridge", "say"]]);
   });
 
   it("a quoted word is never a program or subcommand (FR7; fleet.py reads `private` here as a program)", () => {
@@ -300,6 +300,15 @@ describe("the fold: every sub-agent is an entry of its own (AC2)", () => {
     expect(INNER.map((i) => doc.agents.find((a) => a.id === i)).map((a) => [a?.parent, a?.ended])).toEqual(INNER.map(() => [OUTER, null]));
   });
 
+  // (a check outside the gatherer reads each sub-agent by its transcript's file name, apart from the gatherer, and holds the world's copies
+  // to it by id: the record's sub id and a copy's are this entity's, so the two meet only if the entity is the file's id)
+  it("each sub-agent entity's id is its transcript's file id, subagents/agent-<id>.jsonl", async () => {
+    const { doc } = await fixture;
+    const files = readdirSync(join(FIX, "projects", "p1", LEAD, "subagents")).filter((n) => /^agent-\w+\.jsonl$/.test(n)).map((n) => n.slice(6, -6)).sort();
+    const subs = doc.agents.filter((a) => a.parent !== null && files.includes(a.id)).map((a) => a.id).sort();
+    expect(files.length).toBeGreaterThan(0);
+    expect(subs).toEqual(files);
+  });
   it("a main session has no parent, its name from its log, and is listed once beside its sub-agents", async () => {
     const { doc } = await fixture;
     expect(doc.agents.filter((a) => a.parent === null).map((a) => [a.id, a.name]).sort()).toEqual([
@@ -1491,7 +1500,8 @@ describe("messages between agents and with a person (AC2c)", () => {
   const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
   // counted by hand in the fixture's logs: each Agent launch whose transcript is there (spawn), each answer reaching a
   // parent, each `say` (to the user) and each watch that returned the user's turns (from the user), each typed prompt, each turn-ending reply,
-  // each `command-bridge brief` or SendMessage (note), each `agent-mail send` (mail)
+  // each `command-bridge brief` (note), each `agent-mail send` (mail). A SendMessage is none: the fixture's two have no
+  // receiver's record of arriving (peer.ts)
   const WANT = {
     [`spawn ${LEAD} > ${EARLY}`]: 1, [`spawn ${LEAD} > ${OUTER}`]: 1, [`spawn ${LEAD} > ${SECOND}`]: 1,
     ...Object.fromEntries(INNER.map((i) => [`spawn ${OUTER} > ${i}`, 1])), [`spawn ${FG} > ${FETCH}`]: 1, [`spawn ${FG} > ${NEXT}`]: 1, [`spawn ${STOP} > ${STOPPED}`]: 1,
@@ -1504,7 +1514,7 @@ describe("messages between agents and with a person (AC2c)", () => {
     [`prompt person > ${LEAD}`]: 2, [`prompt person > ${MAIL}`]: 2,
     // a mailbox address no session in the stream is named by stays an address; `--lane worker-a` is the lead, by its name
     [`mail ${MAIL} > ${addr("worker-j:worker-k")}`]: 1,
-    [`note ${MAIL} > ${AGENTS.noted[0]}`]: 1, [`note ${NOTES} > ${AGENTS.noted[1]}`]: 1, [`note ${NOTES} > ${LEAD}`]: 1,
+    [`note ${NOTES} > ${LEAD}`]: 1,
   };
 
   it("each spawn, return, note, mailbox send, spoken line, typed prompt and turn-ending reply is exactly one message, with no text", async () => {

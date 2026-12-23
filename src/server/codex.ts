@@ -248,8 +248,11 @@ export function codexLine(st: LogState, line: string, table?: ChannelTable): Dra
       try { args = JSON.parse(p.arguments); } catch { /* free-form tool input */ }
       if (p.name === "spawn_agent") call(id, "Agent", { subagent_type: args?.agent_type }, t);
       else if (p.name === "send_message" || p.name === "send_input") {
-        const to = args?.target ?? args?.id;
-        call(id, "SendMessage", typeof to === "string" ? { to } : {}, t);
+        const to = args?.target ?? args?.id, input = typeof to === "string" ? { to } : {};
+        call(id, "SendMessage", input, t);
+        // (a note to a Codex agent of its own: Codex writes no record of it arriving, so it is a note at the call. Claude
+        // Code's are drawn from the receiver's log, peer.ts)
+        if (typeof to === "string") out.push({ ...base, kind: "message", from: st.agent, to: [{ kind: "address", value: to }], channel: "note", chars: cpLen(JSON.stringify(input)), harness: "codex" });
       } else if (p.name === "request_user_input") call(id, "AskUserQuestion", {}, t);
       else if (p.name === "exec_command" || p.name === "functions.exec_command") {
         if (typeof args?.cmd === "string") call(id, "Bash", { command: args.cmd }, t, executionPath(args.workdir ?? c.cwd, ".", c.wslRoot) ?? undefined);

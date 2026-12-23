@@ -15,13 +15,17 @@ see um the sockets in all of the stations. I would expect to see them. Always.")
 the page draws, the first station given no spend, so an unspent one is counted too. `--size WxH` sets the screen (default the
 phone's 390x844).
 
-Usage: python scripts/power_check.py [base url, default http://127.0.0.1:8790/] [--shot <png>] [--open] [--size WxH]
+With `--unpriced`, the world also has spend by models with no price: overlay 8 says so in one line, whole on the screen and
+under the panel's buttons, and the line goes with the overlay. Without it, no line.
+
+Usage: python scripts/power_check.py [base url, default http://127.0.0.1:8790/] [--shot <png>] [--open] [--size WxH] [--unpriced]
 Serve with --demo (generated data, never the real dirs). Exits 1 on any failure.
 """
 import json
 import pathlib
 import sys
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
 from browser_low import launch_browser
@@ -30,6 +34,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 URL = next((a for a in sys.argv[1:] if a.startswith("http")), "http://127.0.0.1:8790/")
 SHOT = sys.argv[sys.argv.index("--shot") + 1] if "--shot" in sys.argv else None
 OPEN = "--open" in sys.argv
+UNPRICED = {"claude-new-9": 2_460_000, "claude-small-9": 41_000} if "--unpriced" in sys.argv else {}
 W, H = (int(n) for n in (sys.argv[sys.argv.index("--size") + 1] if "--size" in sys.argv else "390x844").lower().split("x"))
 NAME = "power-check-generated"
 SEEN = 0.3          # of a socket's middle, the share that must be its own tint
@@ -51,12 +56,27 @@ def world():
     spread = [0.05, 0.3, 0.7, 1.2, 2.5, 4.5, 9.0]
     power = {"window_s": 3600, "stations": {k: {"usd": spread[i % len(spread)], "calls": 3 + i, "by": {"worker-a": spread[i % len(spread)]}}
                                            for i, k in enumerate(keys)}}
+    if UNPRICED:
+        power["unpriced"] = UNPRICED
     if OPEN:
         del power["stations"][keys[0]]   # (one station unspent: it keeps its socket too)
     for d in docs:
         d["power"] = power
     return json.dumps(docs), keys
 
+
+# in the page: the line for spend with no price, where it stands, and the lowest edge of the panel's buttons and badges
+NOTE = """() => {
+  const n = document.getElementById("unpriced"), r = n.getBoundingClientRect();
+  const under = Math.max(...[...document.querySelectorAll("#overlays button, #overlays .badge")].map((e) => e.getBoundingClientRect().bottom));
+  return { text: n.textContent, shown: r.width > 0, l: r.left, t: r.top, r: r.right, b: r.bottom, under, w: innerWidth, h: innerHeight };
+}"""
+
+# in the page: whether the stations placed are the last world's, every one on a drawn floor and none of an earlier world's
+LAST_WORLD = """(keys) => {
+  const s = window.__tni.snapshot(), placed = Object.keys(s.spots).filter((k) => k.includes("|"));
+  return placed.length > 0 && placed.every((k) => keys.includes(k)) && keys.every((k) => !s.order.includes(k.split("|")[0]) || k in s.spots);
+}"""
 
 # in the page: each socket on screen, the agents' bodies, and each socket's middle read off the frame as rendered
 PROBE = """() => {
@@ -97,13 +117,30 @@ with sync_playwright() as pw:
         for _ in range(6):
             pg.mouse.wheel(0, -600)
             pg.wait_for_timeout(60)
+    # (the fixture plays its worlds in turn, and the stations counted are the LAST one's: read before it was drawn, a phone's
+    # page was short two stations that weren't there yet. Placed stations are waited for, never their sockets, so a station
+    # with no socket still fails)
+    try:
+        pg.wait_for_function(LAST_WORLD, arg=stations, timeout=30_000)
+    except PlaywrightTimeout:
+        check(False, "the fixture's last world drawn within 30 s")
     pg.wait_for_timeout(1500)
     got = pg.evaluate(PROBE)
+    note = pg.evaluate(NOTE)
     if SHOT:
         pg.screenshot(path=SHOT)
+    pg.keyboard.press("8")
+    pg.wait_for_timeout(200)
+    after = pg.evaluate(NOTE)
     b.close()
 
 socks = got["sockets"]
+if UNPRICED:
+    check(note["shown"] and all(m in note["text"] for m in UNPRICED), "spend with no price is said, each model named", note)
+    check(note["l"] >= 0 and note["r"] <= note["w"] and note["b"] <= note["h"] and note["t"] >= note["under"], "that line is whole on the screen, under the panel's buttons", note)
+else:
+    check(not note["shown"], "every model priced: no line about it", note)
+check(not after["shown"], "overlay 8 off: the line is gone with it", after)
 check(not errors, "the page draws with no error", errors[:2])
 check(got["on"] and got["bodies"] > 0, "overlay 8 on, agents drawn", got)
 if OPEN:

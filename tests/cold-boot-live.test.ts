@@ -49,6 +49,15 @@ describe("cold_boot --live: the cast as live sessions", () => {
     expect(src).toMatch(/if not live_ready\(f"http:\/\/127\.0\.0\.1:\{PORT\}\/world\?peek=1", LANES, 60\):/);
     expect(src).toContain('"TNI_HERDR": "off"');
   });
+  // (a rig never touches a live server: the shell it runs from may hand it Command Bridge's URL, or leave it to search)
+  it("the rig's server and gatherer never ask a live Command Bridge or herdr, whatever the shell it runs from says", () => {
+    for (const shell of [{}, { TNI_BRIDGE: "auto" }, { TNI_BRIDGE: "http://127.0.0.1:8790/?token=x" }]) {
+      const env = py(`c.rig_env("/rig", ${JSON.stringify({ ...shell, PATH: "/bin" })})`);
+      expect([env.TNI_BRIDGE, env.TNI_HERDR, env.HOME, env.PATH], JSON.stringify(shell)).toEqual(["off", "off", "/rig", "/bin"]);
+    }
+    const src = readFileSync(join(SCRIPTS, "cold_boot.py"), "utf8");
+    expect(src).toContain("env = rig_env(tmp, os.environ)");
+  });
   // (--cast N: a busy world draws twenty or so agents, the cast 5, and the floors wait on each one's still: a run at that
   // size needs that many characters, each with art of its own)
   it("--cast N widens the live cast to N working agents, its own first, then named characters not already in it", () => {

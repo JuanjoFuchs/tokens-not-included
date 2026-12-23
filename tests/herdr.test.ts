@@ -18,12 +18,12 @@ describe("herdrAsked: herdr only on the user's own home and logs, or when told",
     expect(herdrAsked({ HOME: POSIX, TNI_HERDR: "auto" }, POSIX, "linux")).toBe(true);
   });
   it("never on a home that is not the user's own, by HOME or by USERPROFILE", () => {
-    expect(herdrAsked({ USERPROFILE: "E:\\wt\\tni-rig-home" }, HOME, "win32")).toBe(false);
-    expect(herdrAsked({ USERPROFILE: HOME, HOME: "E:/wt/tni-rig-home" }, HOME, "win32")).toBe(false);
+    expect(herdrAsked({ USERPROFILE: "E:\\trees\\tni-rig-home" }, HOME, "win32")).toBe(false);
+    expect(herdrAsked({ USERPROFILE: HOME, HOME: "E:/trees/tni-rig-home" }, HOME, "win32")).toBe(false);
     expect(herdrAsked({ HOME: "/tmp/rig" }, POSIX, "linux")).toBe(false);
   });
   it("never where TNI_CLAUDE_DIRS names other logs, on the user's own home too", () => {
-    expect(herdrAsked({ USERPROFILE: HOME, TNI_CLAUDE_DIRS: "E:\\wt\\rig\\cfg" }, HOME, "win32")).toBe(false);
+    expect(herdrAsked({ USERPROFILE: HOME, TNI_CLAUDE_DIRS: "E:\\trees\\rig\\cfg" }, HOME, "win32")).toBe(false);
     expect(herdrAsked({ HOME: POSIX, TNI_CLAUDE_DIRS: "/tmp/cfg" }, POSIX, "linux")).toBe(false);
   });
   it("never where the system knows no home of the user's", () => {
@@ -63,18 +63,18 @@ describe("every reader of herdr asks herdrHere first", () => {
   it("the gatherer's reader", () => {
     const src = read("agents-main.ts");
     expect(src).toContain("const ASK_HERDR = herdrHere();");
-    expect(src).toMatch(/async function readHerdr\(\): Promise<Record<string, string> \| null> \{\n  if \(!ASK_HERDR\) return null;\n  try \{ return await screens\.words\(panesOf\(JSON\.parse\(\(await run\("herdr", \["pane", "list"\]/);
+    expect(src).toMatch(/async function readHerdr\(\): Promise<Record<string, string> \| null \| undefined> \{\n  if \(!ASK_HERDR\) return null;\n  try \{ return await screens\.words\(panesOf\(JSON\.parse\(\(await run\(installed\("herdr"\), \["pane", "list"\]/);
     // (a pane's screen is read only through the list's own ask, so the same guard covers it: src/server/dialog.ts)
-    expect(src).toMatch(/const screens = new Screens\(async \(pane\) => \{\n  try \{ return \(await run\("herdr", \["pane", "read", pane,/);
+    expect(src).toMatch(/const screens = new Screens\(async \(pane\) => \{\n  try \{ return \(await run\(installed\("herdr"\), \["pane", "read", pane,/);
     expect(src.match(/screens\.words\(/g)).toHaveLength(1);
   });
   it("the server's, through the Reader, and the server decides at start", () => {
-    expect(read("reader.ts")).toMatch(/export async function herdrPanes\(\): Promise<Record<string, string>> \{\n  if \(!herdrHere\(\)\) return \{\};\n  try \{ return parseHerdr\(JSON\.parse\(\(await run\("herdr", \["pane", "list"\]/);
+    expect(read("reader.ts")).toMatch(/export async function herdrPanes\(\): Promise<Record<string, string>> \{\n  if \(!herdrHere\(\)\) return \{\};\n  try \{ return parseHerdr\(JSON\.parse\(\(await run\(installed\("herdr"\), \["pane", "list"\]/);
     expect(read("main.ts")).toMatch(/const reader = new Reader\(\);\nherdrHere\(\);/);
   });
   it("herdr is run in those two places only", () => {
     const runs = readdirSync(join(__dirname, "..", "src"), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts"))
-      .flatMap((f) => (readFileSync(join(__dirname, "..", "src", f), "utf8").match(/["']herdr["']\s*,\s*\[/g) ?? []).map(() => f.replaceAll("\\", "/")));
+      .flatMap((f) => (readFileSync(join(__dirname, "..", "src", f), "utf8").match(/["']herdr["']\)?\s*,\s*\[/g) ?? []).map(() => f.replaceAll("\\", "/")));
     // (the gatherer's two: the pane list, and a quiet pane's screen)
     expect(runs.sort()).toEqual(["server/agents-main.ts", "server/agents-main.ts", "server/reader.ts"]);
   });

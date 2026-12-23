@@ -3,7 +3,36 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { faceOpacity, markOf, ringOf, RING_TRACK, shelfOf, SLEEPERS_ROW, SLEEPERS_ROWS, sleepersRows, tourStep, TOUR_DWELL_S, type Tour } from "../src/web/agent-bar";
+import { faceOpacity, markOf, PORTRAIT_ROW, portraitOf, ringOf, RING_TRACK, shelfOf, SLEEPERS_ROW, SLEEPERS_ROWS, sleepersRows, tourStep, TOUR_DWELL_S, type Tour } from "../src/web/agent-bar";
+
+// EVERY PORTRAIT LOOKS THREE-QUARTER TO THE FRONT (the owner: "I'd like all the agents to look diagonally to the
+// front"): a character's is cut from its idle stand; no generic look's row turns three-quarter (its walk is
+// side on, its coffee full front), so a look's is its own portrait file, drawn for the bar
+describe("the portrait", () => {
+  const rows: string[] = JSON.parse(readFileSync(join(__dirname, "..", "web", "art", "colony.json"), "utf8")).rows;
+  it("a character's is cut from its still's idle stand, the walk row; a generic look's is its own portrait, drawn whole", () => {
+    expect(portraitOf(true, "rigel", "b", (f) => f)).toEqual({ file: "./cast/char-rigel.webp", cut: rows.indexOf("walk") });
+    expect(portraitOf(false, "nobody", "b", (f) => f)).toEqual({ file: "./art/face-b.webp", cut: null });
+    expect(PORTRAIT_ROW).toBe("walk");
+  });
+  it("every generic look has its portrait in the repo, square", () => {
+    const looks: string[] = JSON.parse(readFileSync(join(__dirname, "..", "web", "art", "colony.json"), "utf8")).looks;
+    for (const k of looks) {
+      const b = readFileSync(join(__dirname, "..", "web", "art", `face-${k}.webp`));
+      // (a lossless WebP: its width and height, minus one, are 14-bit fields after the VP8L signature byte)
+      expect(b.toString("ascii", 12, 16), k).toBe("VP8L");
+      const bits = b.readUInt32LE(21), w = (bits & 0x3fff) + 1, h = ((bits >> 14) & 0x3fff) + 1;
+      expect([w, h], k).toEqual([192, 192]);
+    }
+  });
+  it("roster.ts draws the portrait portraitOf gives: a character's cut from its row, a look's whole", () => {
+    const src = readFileSync(join(__dirname, "..", "src", "web", "roster.ts"), "utf8");
+    expect(src).toContain("const p = portraitOf(own, lane, look, (f) => stillFile(f, phone));");
+    expect(src).toContain("if (p.cut === null) g.drawImage(img, 0, 0, FACE, FACE);");
+    expect(src).toContain("g.drawImage(img, (cw - side) / 2, p.cut * ch + ch * 0.06, side, side, 0, 0, FACE, FACE);");
+    expect(src).not.toContain("workers-${look}");
+  });
+});
 
 // THE WIRING: roster.ts applies these answers and decides nothing of its own; each line below is the one place it does
 describe("the bar applies the answers", () => {

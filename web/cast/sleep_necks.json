@@ -1,6 +1,7 @@
 {
  "_about": "Where each character's head meets its body in its sleep frames (frame 1 of the sleep row, cell px of the 265 x 332 cell, x across, y down): the top-left of the suit at the shoulder. Measured by eye on 3x zooms with a 10 px grid (for scripts/blanket_audit.py in tokens-not-included), independently of the page's own rule. Good to about 3 px. capella and deneb re-measured by sampling the suit's colour row by row, after the audit disagreed with the page: the eye had read capella's brown cheek (194,114,57 at x 125-132) as suit.",
  "altair": [115, 257],
+ "arcturus": [124, 253],
  "atlas": [110, 268],
  "bellatrix": [130, 268],
  "capella": [136, 268],

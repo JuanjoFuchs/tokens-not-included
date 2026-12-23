@@ -1,13 +1,14 @@
 """Open the page in a private headless browser, report errors, and save a screenshot.
 
-Usage: python scripts/shot.py <out.png> [url] [--wait seconds] [--size WxH] [--click <selector>]... [--dblclick X,Y]
+Usage: python scripts/shot.py <out.png> [url] [--wait seconds] [--size WxH] [--scale N] [--click <selector>]... [--dblclick X,Y]
                               [--eval <js expression> --eval-out <out.json>] [--timeout seconds]
 
 A url with `?shot=<s>` and a fixture (`state=`, `agents=` or `contract=`) is a staged scene: the page plays the fixture on
 its own clock to <s> and sets `window.__ready`, and the screenshot waits for that rather than `--wait`, so it's the same
 picture every run. Example: http://127.0.0.1:8790/?state=meetings&shot=12
 
-`--size` sets the viewport (default 1920x1080; a phone is 390x844). Once the page is ready, each `--click` clicks the
+`--size` sets the viewport (default 1920x1080; a phone is 390x844), and `--scale` its device pixel ratio (default 1; a
+phone's is 2 or 3, and the picture is that many times the size). Once the page is ready, each `--click` clicks the
 first element its CSS selector matches, in order, and `--dblclick` double-clicks the page at X,Y (CSS px), each followed
 by a second's settle, before the screenshot. The printout carries the fit's numbers (`insets`: the glass, the bar's and
 the clear rectangle, the camera).
@@ -99,6 +100,18 @@ def evals(argv: list[str]) -> tuple[str, str] | None:
     return e[0], o[0]
 
 
+def scale_of(argv: list[str]) -> float:
+    """`--scale <ratio>`, the device pixel ratio, default 1; a value that isn't a positive number is refused."""
+    v = opts(argv, "--scale")
+    try:
+        s = float(v[0]) if v else 1.0
+    except ValueError:
+        raise SystemExit(f"--scale takes a pixel ratio, not {v[0]!r}")
+    if s <= 0:
+        raise SystemExit("--scale takes a positive pixel ratio")
+    return s
+
+
 def main(argv: list[str]) -> None:
     from playwright.sync_api import sync_playwright
 
@@ -112,10 +125,11 @@ def main(argv: list[str]) -> None:
     shot = "shot=" in url
     ev = evals(argv)
     limit = timeout_of(argv)
+    scale = scale_of(argv)
     arm_deadline(limit)
     with sync_playwright() as p:
         b = launch_browser(p)
-        page = b.new_page(viewport={"width": w, "height": h})
+        page = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)

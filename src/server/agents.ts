@@ -46,6 +46,8 @@ export interface RunningJob { tool: string; command: string | null; sub: string 
 export interface AgentRecord {
   lane: string; up: boolean; lead: string | null; leads: boolean; activity: Activity; since: number; doing: Doing | null; recent: Doing[];
   voice: "speaking" | "listening" | "held" | null; briefing: Briefing | null; jobs: RunningJob[]; context?: Context | null;
+  /** Its open background calls that only wait (a watch, a follower, a server), shaped as jobs; absent in documents from before them. */
+  waits?: RunningJob[];
   own?: { activity: Exclude<Activity, "delegating">; since: number }; subs?: SubAgent[];
 }
 /** A live sub-agent: its id (the harness's agentId), its first record, and its calls by the lane's own rule (`doing`: its
@@ -54,14 +56,32 @@ export interface SubAgent { id: string; started: number; doing: Doing | null; re
 export interface Context { used: number; window: number }
 
 /**
- * THE MODEL WINDOW TABLE (spec 004 TC2), keyed by the model id the session log's assistant messages carry. Read off session
- * logs: those ids are bare (`claude-opus-5-5`, never `…[1m]`; `[1m]` shows only in a sub-agent's launch
- * receipt), and nearly every main session of these models ran past 200,000 tokens and auto-compacted near 1,000,000. An id ending `[1m]` is 1,000,000; any other, DEFAULT_WINDOW.
+ * THE MODEL WINDOW TABLE (spec 004 TC2), keyed by the model id the session log's assistant messages carry, a dated one
+ * without its date (`claude-haiku-4-5-20251001`): the published table's context windows, every model of it
+ * (platform.claude.com/docs/en/models/overview, "All models"). Those ids are bare in a log (`claude-opus-5-5`, never
+ * `…[1m]`; `[1m]` shows only in a sub-agent's launch receipt). An id ending `[1m]` is 1,000,000; one not here,
+ * DEFAULT_WINDOW, and the log says so (`windowOf`): add it from the published table.
  */
 export const MODEL_WINDOWS: Record<string, number> = {
-  "claude-opus-5-5": 1_000_000, "claude-opus-5": 1_000_000, "claude-opus-4-8": 1_000_000, "claude-fable-5": 1_000_000,
+  "claude-fable-5-2": 1_000_000, "claude-opus-5-6": 1_000_000, "claude-sonnet-5-6": 1_000_000, "claude-haiku-5-5": 1_000_000,
+  "claude-mythos-5-2": 1_000_000, "claude-fable-5-1": 1_000_000, "claude-mythos-5-1": 1_000_000, "claude-fable-5": 1_000_000, "claude-mythos-5": 1_000_000,
+  "claude-opus-5-5": 1_000_000, "claude-opus-5": 1_000_000, "claude-opus-4-8": 1_000_000, "claude-opus-4-7": 1_000_000, "claude-opus-4-6": 1_000_000,
+  "claude-sonnet-5-5": 1_000_000, "claude-sonnet-5": 1_000_000, "claude-sonnet-4-6": 1_000_000,
+  "claude-opus-4-5": 200_000, "claude-opus-4-1": 200_000, "claude-opus-4": 200_000, "claude-sonnet-4-5": 200_000, "claude-sonnet-4": 200_000, "claude-haiku-4-5": 200_000,
 };
 export const DEFAULT_WINDOW = 200_000;
+
+// (A MODEL THE TABLE LACKS IS SAID ONCE, by name: a new one fell to 200,000 in silence, and an agent an eighth full showed over half)
+const unlisted = new Set<string>();
+function listedWindow(model: string): number {
+  const id = model.replace(/-\d{8}$/, "");
+  if (Object.hasOwn(MODEL_WINDOWS, id)) return MODEL_WINDOWS[id];
+  if (!unlisted.has(id)) {
+    unlisted.add(id);
+    console.error(`tokens-not-included: the model ${id} is not in MODEL_WINDOWS (src/server/agents.ts): its context window is taken as ${DEFAULT_WINDOW}`);
+  }
+  return DEFAULT_WINDOW;
+}
 
 /**
  * Its window, from the table, corrected by what its own log shows: more used than the table's window means the 1M window
@@ -69,7 +89,7 @@ export const DEFAULT_WINDOW = 200_000;
  * session compacted at 152k to 165k; a 1M session never did under 200,642).
  */
 export function windowOf(model: string | null, used: number, autoAt: number | null): number {
-  const listed = model == null ? DEFAULT_WINDOW : model.endsWith("[1m]") ? 1_000_000 : MODEL_WINDOWS[model] ?? DEFAULT_WINDOW;
+  const listed = model == null ? DEFAULT_WINDOW : model.endsWith("[1m]") ? 1_000_000 : listedWindow(model);
   if (autoAt !== null && autoAt <= DEFAULT_WINDOW) return DEFAULT_WINDOW;
   return used > listed ? 1_000_000 : listed;
 }
@@ -105,7 +125,21 @@ export function parseBridge(snap: any): Bridge | null {
  * `herdr`: each labelled agent pane's status, or null when herdr couldn't be read ({} is herdr saying no lane has a pane).
  * `prev`: the last document, so `since` holds across calls; times come from `now`, never the clock.
  */
-export interface GatherInput { now: number; sessions: Iterable<Session>; herdr: Record<string, string> | null; bridge: Bridge | null; prev?: AgentState | null; files?: FileFacts }
+/** `held`: the logs of the sessions the desktop app still holds open (peer.ts `DesktopIds.held`), or null when its records
+ *  aren't read. `coldS`: how long such a session may be silent before it goes to bed (`coldSeconds`). */
+export interface GatherInput { now: number; sessions: Iterable<Session>; herdr: Record<string, string> | null; bridge: Bridge | null; prev?: AgentState | null; files?: FileFacts;
+  held?: ReadonlySet<string> | null; coldS?: number }
+
+/** HOW LONG AN OPEN SESSION MAY BE SILENT BEFORE IT GOES TO BED, in minutes: `TNI_COLD_MIN`, 30 unless said. The one
+ *  number behind "gone cold" (`appState`). Anything but a number above zero is refused at start, never guessed. */
+export const COLD_MIN = 30;
+export function coldSeconds(env: Record<string, string | undefined> = process.env): number {
+  const v = (env.TNI_COLD_MIN ?? "").trim();
+  if (v === "") return COLD_MIN * 60;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`TNI_COLD_MIN is "${env.TNI_COLD_MIN}": it takes a number of minutes above zero`);
+  return n * 60;
+}
 
 type LaneState = "working" | "idle" | "blocked" | "off" | "unknown";
 /** `open`: a call of its own (or a sub-agent's) still waiting on its result that isn't a watch or a listener. */
@@ -147,6 +181,23 @@ function laneState(word: string | undefined, herdrRead: boolean, act: Act, now: 
   return since === null ? "unknown" : "working";
 }
 
+/**
+ * A SESSION THE DESKTOP APP HOLDS OPEN, WITH NO TERMINAL OF ITS OWN. It has no herdr pane, ever, so on a
+ * machine where herdr answers at all the rule above read it as a closed lane: off, in bed, 20 s after its last work,
+ * while its session sat open waiting for the next message. Its own log and the app's record say what it is:
+ * working, by the log (a call open, the user's message unanswered, or work seconds old); standing by, its turn over
+ * or nothing for it to answer, for as long as its log was written in the last `coldS`; gone cold after that, and off,
+ * though still open. One the app has archived is not held at all, and is read by the rules above.
+ * Thinking between two calls writes nothing, so quiet with its turn not recorded over is still working, but only for
+ * CALL_MAX_S: a turn the user stopped never records its end.
+ */
+function appState(act: Act, last: number, now: number, coldS: number): LaneState {
+  if (now - last > coldS) return "off";
+  const state = laneState(undefined, false, act, now);
+  const quiet = act.lastWork === null ? Infinity : now - act.lastWork;
+  return state === "working" && !act.pending && quiet >= CALL_MAX_S ? "idle" : state === "unknown" ? "idle" : state;
+}
+
 const open = (calls: Record<string, number>, now: number, max: number) => Object.values(calls).some((t) => now - t < max);
 
 /** fleet.py's activity row: its own and its sub-agents' open calls, its jobs, a watch it's blocked in, its last work. */
@@ -184,7 +235,7 @@ export function newestByName(sessions: Iterable<Session>): Map<string, Session> 
 }
 
 /** Every agent's facts: each session (the newest log per name), each Command Bridge lane and each herdr agent pane. */
-export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }: GatherInput): AgentState {
+export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS, held = null, coldS = COLD_MIN * 60 }: GatherInput): AgentState {
   const best = newestByName(sessions);
   const known = new Set([...(bridge?.lanes ?? []), ...Object.keys(herdr ?? {})]);
   const lanes = new Set(known);
@@ -198,8 +249,10 @@ export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }:
     // ITS HARNESS HAS EXITED (its `cost-state`, nothing since but the exit's own queued notices): down, whatever herdr's
     // pane still says while it closes
     const exited = !!s && s.restartT === Infinity;
-    const state = exited ? "off" : laneState(herdr?.[lane], herdr !== null, act, now);
-    const up = exited ? false : herdr !== null ? state !== "off" : !!s && now - s.last <= ACTIVE_S;
+    // (the app holds its session open and no terminal speaks for it: `appState`, whatever herdr says of the others)
+    const app = !!s && !exited && !!held?.has(s.id) && herdr?.[lane] === undefined;
+    const state = exited ? "off" : app ? appState(act, s.last, now, coldS) : laneState(herdr?.[lane], herdr !== null, act, now);
+    const up = exited ? false : app || herdr !== null ? state !== "off" : !!s && now - s.last <= ACTIVE_S;
     const call = s?.lastCall ?? null;
     const callOpen = !!s && !!call?.id && [s.pending, s.waitOpen].some((calls) => call.id! in calls && now - calls[call.id!] < CALL_MAX_S);
     const current = !!call && (now - call.t <= AT_MAX_S || callOpen);
@@ -265,11 +318,15 @@ export function gather({ now, sessions, herdr, bridge, prev, files = NO_FACTS }:
     const ownSince = ownWord === word ? since : carriedSince(before?.own, ownWord, ownWork) ?? ownWork ?? since;
     const jobs = up && s ? Object.entries(s.bg).filter(([, t]) => now - t < BG_MAX_S).sort((a, b) => a[1] - b[1])
       .map(([id, t]) => { const { ran, ...job } = s.bgWhat[id] ?? { tool: "Bash", command: null, sub: null }; return { ...job, ...ranIn(ran), t }; }) : [];
+    // ITS OPEN BACKGROUND WAITS, BESIDE ITS JOBS: no work, but a reader that sees no job can tell a lane listening in its
+    // watch from one gone quiet. Shaped as a job, by the same window
+    const waits = up && s ? Object.values(s.bgWaits).filter((w) => now - w.t < BG_MAX_S).sort((a, b) => a.t - b.t)
+      .map(({ ran, ...w }) => ({ ...w, ...ranIn(ran) })) : [];
     // A CLIP WAITING TO PLAY IS NOT WORK (spec 002 FR2a): it's its own fact, and talking or listening wins over it
     const talk = bridge?.speakers.includes(lane) ? "speaking" as const : bridge?.live === lane && bridge.heSpeaks ? "listening" as const : null;
     const voice = talk ?? ((bridge?.held[lane] ?? 0) > 0 ? "held" as const : null);
     const c = s?.context, context = c ? { used: c.used, window: c.window ?? windowOf(c.model, c.used, c.autoAt) } : null;
-    return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs, context,
+    return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs, waits, context,
              own: { activity: ownWord, since: ownSince }, subs: subRecs };
   });
 
@@ -304,6 +361,27 @@ export function heldSource<T>(get: () => Promise<T | null | undefined>, ttlS: nu
   };
   // `settled`: its first ask has answered, with facts or with none; before it, `read`'s null means "not asked yet", not "none"
   return { ask, read: (now: number): T | null => { if (!busy && now - at >= ttlS) void ask(now); return last; }, settled: () => answered };
+}
+
+/** Whether a failed run of a program (execFile's error) is its time running out, killed at its timeout, and not an answer:
+ *  the program was there and too slow, which says nothing new (`heldSource`'s "no answer yet"). */
+export function ranOutOfTime(e: unknown): boolean {
+  const x = e as { killed?: unknown; signal?: unknown; code?: unknown } | null;
+  return !!x && typeof x === "object" && (x.killed === true || (typeof x.signal === "string" && x.signal !== "") || x.code === "ETIMEDOUT");
+}
+
+/** HERDR'S WORD FOR THE STREAM, WITH THE SESSIONS THE DESKTOP APP HOLDS: the stream knows who is up by the names a
+ *  terminal holds (gatherer.ts `terminals`), and a session of the app has no terminal. So each agent the document has up
+ *  because the app holds it (`gather`'s `appState`: open, and not gone cold) is named too, by a word of its own, `app`,
+ *  which is no pane status. Only where herdr was read: with none, the stream's rule asks no terminal at all. */
+export function withHeld(herdr: Record<string, string> | null, doc: AgentState, held: ReadonlySet<string> | null | undefined, newest: ReadonlyMap<string, { id: string }>): Record<string, string> | null {
+  if (!herdr || !held) return herdr;
+  const out = { ...herdr };
+  for (const a of doc.agents) {
+    const s = newest.get(a.lane);
+    if (a.up && s && held.has(s.id) && herdr[a.lane] === undefined) out[a.lane] = "app";
+  }
+  return out;
 }
 
 // ---- the file: one writer (the gatherer), any number of readers ----

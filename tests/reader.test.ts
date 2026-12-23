@@ -45,7 +45,8 @@ describe("what a path and a command become", () => {
   // skipped, so it stood at a station it never touched
   it("reads a PowerShell command through the variables set earlier on its line", () => {
     const nb = "$nb='D:\\dev\\notebooks\\.venv\\Scripts\\python.exe'; $p='D:\\dev\\notebooks\\cells.py'; $d='C:\\Temp\\work\\nb'; & $nb $p cell 9 --file \"$d\\c9.py\"";
-    expect(parseCommand(nb)).toEqual({ cmd: "cells.py", family: "script", sub: "cell", to: null, ran: "D:\\dev\\notebooks\\cells.py", eco: { eco: "python", tool: "cells.py", sub: "cell" } });
+    // (cells.py isn't on disk here, so it declares no verb and `cell` is no subcommand: script-subs.test.ts)
+    expect(parseCommand(nb)).toEqual({ cmd: "cells.py", family: "script", sub: null, to: null, ran: "D:\\dev\\notebooks\\cells.py", eco: { eco: "python", tool: "cells.py" } });
     expect(parseCommand("$cb='D:/x/bin/command-bridge.cmd'; & $cb status --lane vega")).toMatchObject({ cmd: "command-bridge", sub: "status" });
     expect(parseCommand("$r = git status --short; $r | Out-Host")).toMatchObject({ cmd: "git", sub: "status" });
     expect(parseCommand("$out = & 'D:/x/tool.exe' run")).toMatchObject({ cmd: "tool" });
@@ -400,6 +401,9 @@ describe("the reader", () => {
     const w = world(), busy = (c: string, n: number) => Array.from({ length: n }, () => ["Bash", { command: c }] as [string, object]);
     const three = (c: string, n = 5) => ["aa", "bb", "cc"].flatMap((sub) => busy(`${c} ${sub}`, n));
     const crowd = ["alpha.py", "bravo.py", "charlie.py", "delta.py", "echo2.py", "foxtrot.py"].flatMap((c) => three(`python ${c}`));
+    // (each script declares the three verbs it is run with, so each is a command with subcommands: declared.ts)
+    for (const c of ["alpha.py", "bravo.py", "charlie.py", "delta.py", "echo2.py", "foxtrot.py", "sync_fix.py"])
+      writeFileSync(join(w.repo, c), ["aa", "bb", "cc"].map((v) => `if sys.argv[1] == "${v}": pass`).join("\n"));
     const subs = Array.from({ length: 13 }, (_, i) => busy(`git ${"abcdefghijklm"[i]}x`, 3)).flat();
     w.write({ type: "agent-name", agentName: "dexter" }, record(now - 9, w.repo, ...crowd, ...three("python sync_fix.py", 1).slice(0, 3)), record(now - 5, w.repo, ["Bash", { command: "python sync_fix.py aa" }]));
     const s = await readerOf([join(w.log, "..", "..", "..")], async () => ({ dexter: "working" })).state(now);

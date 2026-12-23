@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cableRuns, dropRuns, floorCable, nextOverlay, onOverlayKey, overlayView, perHour, powerColor, POWER_GREEN, POWER_RED, POWER_YELLOW, socketCard } from "../src/web/power";
+import { cableRuns, dropRuns, floorCable, nextOverlay, onOverlayKey, overlayView, perHour, powerColor, POWER_GREEN, POWER_RED, POWER_YELLOW, socketCard, unpricedLine, type PagePower } from "../src/web/power";
 import { parseWorld, worldModel } from "../src/web/world";
 
 const S = { amber: 2, red: 6 };
@@ -13,6 +13,29 @@ const POWER = { window_s: 900, stations: {
   "a|o|y.ts": { usd: 1.5, calls: 3, by: { vega: 1.5 } },                   // $6/h
   "a|o|z.ts": { usd: 0, calls: 0, by: {} },
 } };
+
+// SPEND WITH NO PRICE IS SAID, NEVER LEFT OUT IN SILENCE: a model missing from the price list leaves its spend out of the
+// overlay, and the page must say the figures are short
+describe("the line for spend that has no price", () => {
+  const with_ = (unpriced: Record<string, number>) => ({ ...POWER, unpriced });
+  it("names the model and its new tokens, and says the figures leave them out", () => {
+    expect(unpricedLine(with_({ "claude-new-9": 142_300 }))).toBe("Not in these figures: 142k tokens of claude-new-9, which has no price yet");
+  });
+  it("the most tokens first, two models named and the rest counted", () => {
+    expect(unpricedLine(with_({ a: 900, b: 2_500_000, c: 40_000, d: 10 }))).toBe("Not in these figures: 2.5M tokens of b, c and 2 more, which have no price yet");
+    expect(unpricedLine(with_({ a: 900, b: 2_000 }))).toBe("Not in these figures: 2.9k tokens of b and a, which have no price yet");
+  });
+  it("nothing when every model has its price, or the server is older and doesn't say", () => {
+    expect(unpricedLine(with_({}))).toBeNull();
+    expect(unpricedLine(with_({ a: 0 }))).toBeNull();
+    expect(unpricedLine(POWER as PagePower)).toBeNull();
+    expect(unpricedLine(undefined)).toBeNull();
+  });
+  it("the page shows it with overlay 8 only, on every draw of the overlay", () => {
+    const src = readFileSync(join(__dirname, "..", "src", "web", "colony.ts"), "utf8");
+    expect(src).toMatch(/const short = on \? unpricedLine\(model\.power\) : null;\s*note\.textContent = short \?\? "";\s*note\.style\.display = short \? "" : "none";/);
+  });
+});
 
 describe("overlay 8 on the page", () => {
   it("one overlay at a time: its key shows it, again hides it; a key not built changes nothing", () => {

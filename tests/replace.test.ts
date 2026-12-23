@@ -22,7 +22,7 @@ describe("what a server does with the gatherer on its port", () => {
   it("none running: start its own", () => expect(gathererAction(null, mine)).toBe("start"));
   it("this file, started before its last build: ask it to leave", () => expect(gathererAction(build({ builtMs: 1000 }), mine)).toBe("leave"));
   it("this file, this build: keep it", () => expect(gathererAction(build({ builtMs: 2000 }), mine)).toBe("keep"));
-  it("another checkout's file, older or not: leave it running", () => expect(gathererAction(build({ file: "E:\\wt\\x\\dist\\agents.js", builtMs: 1 }), mine)).toBe("other"));
+  it("another checkout's file, older or not: leave it running", () => expect(gathererAction(build({ file: "E:\\trees\\x\\dist\\agents.js", builtMs: 1 }), mine)).toBe("other"));
   it("one from before /build (a 404): find its process", () => expect(gathererAction("missing", mine)).toBe("stop-old"));
 });
 
@@ -83,7 +83,7 @@ describe("before a server starts its gatherer", () => {
     expect(said.at(-1)).toMatch(/still held/);
   });
   it("its own build, or another checkout's: nothing asked, nothing stopped", async () => {
-    for (const b of [build({ builtMs: 2000 }), build({ file: "E:\\wt\\x\\dist\\agents.js" })]) {
+    for (const b of [build({ builtMs: 2000 }), build({ file: "E:\\trees\\x\\dist\\agents.js" })]) {
       const { m, did } = machine({ build: { status: 200, text: JSON.stringify(b) } });
       await replaceOld(mine, m);
       expect(did).toEqual(["GET /build"]);
@@ -128,7 +128,7 @@ describe("the successor, started before the old gatherer goes", () => {
   });
   it("nothing to replace (none running, its own build, another checkout's, none found to stop): no successor", async () => {
     for (const o of [{ build: null }, { build: { status: 200, text: JSON.stringify(build({ builtMs: 2000 })) } },
-                     { build: { status: 200, text: JSON.stringify(build({ file: "E:\\wt\\x\\dist\\agents.js" })) } },
+                     { build: { status: 200, text: JSON.stringify(build({ file: "E:\\trees\\x\\dist\\agents.js" })) } },
                      { build: { status: 404, text: "" }, procs: [{ pid: 12, cmd: "node D:\\dev\\tni-other\\dist\\agents.js" }], holders: [12] }]) {
       const t = withSuccessor(o);
       await replaceOld(mine, t.m, t.succeed);

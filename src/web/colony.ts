@@ -9,13 +9,13 @@ import { BOOT_ROOMS } from "./boot";
 import { cleanPixels, fringeWorker } from "./fringe";
 import { mark, sheetSpan } from "./marks";
 import { SheetCopies } from "./sheet-copies";
-import { bunkArt, gateWorkers, stillsGate } from "./load-order";
-import { axisAgents, axisRects, barRects, chartFloors, floorAtY, floorText, GIT_ORDER, GIT_Z, STATION_Z } from "./gitchart";
+import { bunkArt, drawnAs, gateWorkers, PhoneStillState, sheetLoad, stillFile, stillsGate } from "./load-order";
+import { axisAgents, axisRects, barRects, chartFloors, floorAtY, floorText, GIT_ORDER, GIT_Z, gitFloors, gitStateResized, gitStateSizes, MARK_INSET, ROW_PX, rowRightX, rowRoom, rowWidth as gitRowWidth, stateRowFor, stationMarks, STATION_Z } from "./gitchart";
 import { COLONY_ORDER } from "./orders";
 import { dimShown, OVERLAY_DIM, OVERLAY_DIM_ORDER } from "./dim";
 import { fillOrder, HEAT_ORDER, heatCard, heatHit, HeatHold, heatTints, heatView, labelOrder, tintMeshes, tintPartKey, TintParts } from "./heat";
 import { donutsOf, labelCanvas, labelPlace, RUNS_LABEL, RUNS_ORDER } from "./runs";
-import { BUILT, panelKeys, cardCuesOf, cardScaleOf, cardOnAt, cardUrl, floorCable, floorPower, UNSPENT_SOCKETS, nextOverlay, onOverlayKey, overlayCue, overlayCuesOf, OVERLAYS, overlayView, POWER_SCALE, powerFloors, powerOrderOf, powerPieces, powerResized, powerSizes, socketCard, socketX, totalPlateX } from "./power";
+import { BUILT, panelKeys, unpricedLine, cardCuesOf, cardScaleOf, cardOnAt, cardUrl, floorCable, floorPower, UNSPENT_SOCKETS, nextOverlay, onOverlayKey, overlayCue, overlayCuesOf, OVERLAYS, overlayView, POWER_SCALE, powerFloors, powerOrderOf, powerPieces, powerResized, powerSizes, socketCard, socketX, totalPlateX } from "./power";
 import { cardPlace, followY, pinAvoid, pinPlace, plateFoot, platePlace, plateSpot, fitRect, nextFit, NO_INSETS, panelPlace, restoredCamera, viewCentre, viewMoved, type Insets } from "./insets";
 import { LookBook } from "./looks";
 import { capFor, holds, LABEL_FLOOR, lruCache } from "./tex-cache";
@@ -25,11 +25,13 @@ import { castSettled, clock, floorSheets, lapseAt, loopOf, loopSheets, phaseOf, 
 import { characterOf, clickLane } from "./world";
 import { followK, loopFrame, loopIndex, TEXT_ROOM, thingBoxes } from "./layout";
 import { bob, bobStepped, nextStep, Pace } from "./pace";
+import { climbFrame, passingOf, runFrame, strideOf } from "./gait";
 import { assignSlots, fixedMeetings, keepSeats, meetingsChanged, BAR_INNER, barGrow, barInner, BAND, BAR_ROW, actsHave, drawnPose, poseOf, talkCell, talkRowsOf, labelLine, labelShown, orNullAfter, placeFloorPlate, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, rearranged, BED_TIERS, bedOf, bestStationLine, blanketOf, frameFit,bunksFor as bunksOf, carry, floorOrder, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, MAX_LINE_CHARS, meetingSpot, plateH, pack, queueX, roomPieces as cutRoom, standsAt, startFloor, startFloors, stationName, STATION_MIN_PX, TEXT_FONT, TEXT_LINE_PX,textAsk, textFit, textHere, textStation, tipKeys, tipLine, unfix, walkPace, wingNeed, wings as sidesOf, withQueued, workedAt, JUST_UP_S, TIME_UP_S } from "./layout";
 
 // (the cast, web/cast/: the named characters, in the repo since JJ "these are assets of the product")
 const BASE = "./art/", PRIVATE = "./cast/";
-const FPS = { fix: 6, hammer: 7, lever: 4, rummage: 5, handup: 4, sleep: 1.2, coffee: 2.2, walk: 9, climb: 12, run: 24,
+// (the run and the climb have no rate here: they are framed by the way moved, ./gait.ts)
+const FPS = { fix: 6, hammer: 7, lever: 4, rummage: 5, handup: 4, sleep: 1.2, coffee: 2.2, walk: 9,
               think: 1.6, vread: 2, vwrite: 4, talk: 3.5, nod: 2.5, listen: 2.5, speak: 3.5, post: 3, draw: 4, photograph: 2.5, aim: 2.5, read: 2, crank: 5 };
 // world px/s: they RUN between rooms (JJ: "Run instead of walk."), and fast ("make
 // them run and walk and climb faster")
@@ -49,6 +51,9 @@ const FLOOR_Y = 0.885;     // where the floor is in each room image (fraction of
 // to walk all the way through a room to get to the ladder"): every floor is two wings, the left one the
 // room's art mirrored, with the shaft between them and a door into it from each wing.
 const LADDER_W = 70;
+// the ladder's rung pitch, world units: its texture's rung step, one texture px a world unit (its repeat: one texture
+// height per 256 world units), and what a climb frame is measured in (./gait.ts climbFrame)
+const RUNG = 32;
 const SHAFT_W = LADDER_W + 8;
 const MIN_WING = 900;      // a wing never narrower than its art's walls and furniture need
 // how much a label may grow to stay readable when zoomed out: an agent's tag, a machine's or floor's label
@@ -110,7 +115,7 @@ function ladderTexture() {
   return canvasTex(64, 256, (g, w, h) => {
     g.fillStyle = "#140d08"; g.fillRect(4, 0, 12, h); g.fillRect(w - 16, 0, 12, h);
     g.fillStyle = "#8a4a33"; g.fillRect(6, 0, 8, h); g.fillRect(w - 14, 0, 8, h);
-    for (let y = 10; y < h; y += 32) { g.fillStyle = "#140d08"; g.fillRect(6, y - 2, w - 12, 10); g.fillStyle = "#6a3524"; g.fillRect(8, y, w - 16, 6); }
+    for (let y = 10; y < h; y += RUNG) { g.fillStyle = "#140d08"; g.fillRect(6, y - 2, w - 12, 10); g.fillStyle = "#6a3524"; g.fillRect(8, y, w - 16, 6); }
   });
 }
 // A label above a thing: green CRT text on a dark plate, its border in the lane colour (workers).
@@ -209,7 +214,9 @@ function halfWidth(tex, cols, rows, cells, worldW) {
     return half ? half * worldW / cw : null;
   } catch { return null; }
 }
-function passingFrame(tex) {
+/** Each run frame's feet width in a move sheet (px; null where a frame shows none) and the cell's width, for its passing
+ *  frame and its stride (./gait.ts passingOf, strideOf); null while its page copy is away, nothing kept for it. */
+function runFeet(tex) {
   try {
     const img = sheetCopies.read(tex);
     if (!img) return null;   // (its copy away: nothing to read yet, and nothing kept for it)
@@ -217,16 +224,21 @@ function passingFrame(tex) {
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     // (read eight times: kept in memory, as canvasTex's reading draws are)
     const g = c.getContext("2d", { willReadFrequently: true }); blit(g, tex, 0, 0, W, H, 0, 0, W, H);
-    let best = 0, bestW = Infinity;
+    const feet = [];
     for (let i = 0; i < 8; i++) {
       const x0 = (i % 4) * cw, y0 = (1 + (i >> 2)) * ch + ch * 0.66;
       const d = g.getImageData(x0, y0, cw, ch * 0.3).data;
       let l = cw, r = -1;
       for (let p = 3; p < d.length; p += 4) if (d[p] > 60) { const x = ((p - 3) / 4) % cw; if (x < l) l = x; if (x > r) r = x; }
-      if (r >= l && r - l < bestW) { bestW = r - l; best = i; }
+      feet.push(r >= l ? r - l : null);
     }
-    return best;
-  } catch { return 1; }
+    return { feet, cw };
+  } catch { return { feet: null, cw: 1 }; }
+}
+/** The run frame a meeting stands on (./gait.ts passingOf); frame 1 when the sheet can't be read, null while it is away. */
+function passingFrame(tex) {
+  const r = runFeet(tex);
+  return r == null ? null : r.feet == null ? 1 : passingOf(r.feet);
 }
 
 // THE CLOTHES IN THE LANE COLOUR: the jumpsuit's green, and only it, is moved to the lane's hue with its
@@ -376,6 +388,9 @@ export async function mount(container, own, boot) {
   // as it lands: ./fringe.ts warm. Only where something is still to be cleaned)
   if (cleanBase || cleanOwn) fringe?.warm();
   const hdNames = new Set((own && own.hd) || []);
+  // A NARROW FRAME'S STILLS AT HALF SIZE (./load-order.ts phoneStills, decided once by the page: main.ts), each phone
+  // still's cell height in its pixels as it landed, and the characters whose full still has been asked for since
+  const phone = new Set((own && own.phone_now) || []), stills = new PhoneStillState(phone);
   // a character whose suit is in the key's hue keeps its magenta, measured by the art pipeline and listed in the
   // private colony.json (keep_magenta), since keying it here would make the suit see-through; no names in code
   const keeps = new Set((own && own.keep_magenta) || []);
@@ -402,13 +417,15 @@ export async function mount(container, own, boot) {
   }
   const ownArt = (n) => own && /^char/.test(n);
   // (a character in a magenta suit keeps its magenta: only its outline's fringe goes)
-  const fetchSheet = (n) => spriteTexture((ownArt(n) ? PRIVATE : BASE) + n, !/^room-/.test(n) && (ownArt(n) ? cleanOwn : cleanBase), ownArt(n) && keepsOf(n));
-  const load = (n) => fetchSheet(n)
+  // (`file`: the file itself, as named; unnamed, a character's still from phone/ where the frame asks for those)
+  const fetchSheet = (n, file?) => spriteTexture(ownArt(n) ? PRIVATE + (file ?? stillFile(n, phone)) : BASE + n,
+    !/^room-/.test(n) && (ownArt(n) ? cleanOwn : cleanBase), ownArt(n) && keepsOf(n));
+  const load = (n, file?) => fetchSheet(n, file)
     .then((out) => {
       out.colorSpace = THREE.SRGBColorSpace; out.anisotropy = renderer.capabilities.getMaxAnisotropy();
       // a person's sheet keeps its page copy only while read (`sheetCopies`); fetched again, the same file and cleaning,
       // its image only (the texture already on the GPU stays)
-      if (PEOPLE_SHEET.test(n)) sheetCopies.add(out, () => fetchSheet(n).then((t) => t.image));
+      if (PEOPLE_SHEET.test(n)) sheetCopies.add(out, () => fetchSheet(n, file).then((t) => t.image));
       // (the upload as each sheet lands goes here: the phone first-agent card)
       return out;
     }, () => null);
@@ -418,7 +435,9 @@ export async function mount(container, own, boot) {
   // white once seen behind it was only a mock shot taken in the light colour scheme.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // ONE BUFFER PIXEL PER CSS PIXEL, whatever the screen's density: at 2 the GPU draws four times the pixels each frame,
+  // for a page left open beside other work. The art is pixel art, drawn up.
+  renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.append(renderer.domElement);
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
@@ -440,14 +459,15 @@ export async function mount(container, own, boot) {
   const T = {};
   // (the rooms ./boot.ts already asked for: `artBlob` hands each load the download on its way)
   const artTex = Object.fromEntries(await Promise.all(BOOT_ROOMS.map(async (a) => [a, await load(`room-${a}.webp`)])));
-  // (a sheet that never answers is taken as missing after REST_LOAD_MS, as a failed one is: slow 4G took 8.8 s for all of it)
+  // (the building waits REST_LOAD_MS for a floor sheet at most, and goes up without one that failed: slow 4G took 8.8 s for
+  // all of it. One that comes later, or on a second ask, is drawn then, ./load-order.ts `sheetLoad`)
   const REST_LOAD_MS = 30_000;
   // (THE LOAD ORDER, ./load-order.ts: the agents placed early; the floor sheets wait at `stillsFirst`'s gate, and each one
   // is drawn as it lands, `floorArtLanded`)
   const stillsFirst = stillsGate();
   let gateFed = false, restIn = false, landedDue = false;
   const restLoaded = stillsFirst.gate
-    .then(() => Promise.all(Object.entries(want).map(async ([k, n]) => { T[k] = await orNullAfter(load(n), REST_LOAD_MS); floorArtLanded(); })))
+    .then(() => Promise.all(Object.entries(want).map(([k, n]) => sheetLoad(() => load(n), (t) => { T[k] = t; floorArtLanded(); }, REST_LOAD_MS))))
     .then(() => { mark("rest"); });   // (a cold boot's every floor sheet in, ./marks.ts)
   // (a floor sheet in redraws the building once on the next frame, not once per sheet: the frame takes it before it draws,
   // and a loop waiting for its next step is woken for it, so the new art never waits out the wait)
@@ -472,12 +492,13 @@ export async function mount(container, own, boot) {
       if (asked.has(k)) continue;
       asked.add(k);
       loads.push(load(n).then((t) => {
+        // (a phone still landing after its full one, which already took its place, is not wanted: `PhoneStillState`)
+        if (k.startsWith("c-") && t && !stills.landed(lane, t.image.height, NR)) return;
         T[k] = t;
         if (t && k.startsWith("c-")) mark("still");   // (a cold boot's first agent's own still sheet in, ./marks.ts)
         // the newcomer drawn, or a known agent given its run or actions (its measured body width redone with them)
         // (whoever is drawn as this character: the agent of that name, or one the world gave its face, `o.art`)
-        for (const o of workers.values()) {
-          if (o.art !== lane || !o.own) continue;
+        for (const o of drawnAs(workers.values(), lane)) {
           if (k.startsWith("cm-")) { o.move = t || moves[o.look] || null; o.half = undefined; o.standFr = undefined; }
           if (k.startsWith("ca-")) { o.acts = t; o.half = undefined; }
         }
@@ -485,6 +506,21 @@ export async function mount(container, own, boot) {
       }));
     }
     return Promise.all(loads);
+  }
+  // THE FULL STILL ONCE AN AGENT IS DRAWN BIGGER THAN ITS PHONE STILL HOLDS (a pinch or a follow on a narrow frame): asked for
+  // once, and once in, it takes the phone still's place for every agent drawn as that character, its measures redone
+  function wantFullStill(lane) {
+    const n = `char-${lane}.webp`;
+    void load(n, n).then((out) => {
+      if (!out) return;
+      stills.fullLanded(lane);
+      T[`c-${lane}`] = out;
+      for (const o of drawnAs(workers.values(), lane)) {
+        o.still = out; o.half = undefined; o.standFr = undefined;
+        for (const b of o.blankets || []) b.dispose();
+        o.blankets = undefined;
+      }
+    });
   }
   // ...AND NONE LATE ON SCREEN: once the floors are drawn, everyone's run and actions follow in the background, one agent at a
   // time, so a sleeper who wakes runs in its own run, not its stand frame (only a wake in the load's first seconds can beat it)
@@ -590,6 +626,18 @@ export async function mount(container, own, boot) {
   // pixel reads blocked the page 0.6-0.9 s there under software GL (the profile: getImageData under passingFrame <
   // bodyHalf < pairGap < meetingSpot), and the walker's walk, timed by the world, set off that late (measured on the page)
   const halfByArt = new Map(), standByArt = new Map();
+  // EACH MOVE SHEET'S STRIDE (./gait.ts strideOf), read with its passing frame, so its run steps as far as it draws; a sheet
+  // not yet read steps the move cell's width, about the cast's stride
+  // (measured in `bodyHalf`, when the agent is first drawn awake, never mid-walk: a pixel read there would hold the page)
+  const strideByArt = new Map();
+  const strideFor = (o) => (o.move && strideByArt.get(o.move.uuid)) || MCW;
+  /** A move sheet's passing frame, its stride kept beside it; null while its page copy is away. */
+  function readMove(o) {
+    const r = runFeet(o.move);
+    if (r == null) return null;
+    if (r.feet) strideByArt.set(o.move.uuid, strideOf(r.feet, r.cw, moveDims(o)[0]) || MCW);
+    return r.feet == null ? 1 : passingOf(r.feet);
+  }
   function bodyHalf(o) {
     if (o.half) return o.half;
     const art = [o.still?.uuid, o.move?.uuid, o.acts?.uuid, ...(o.have || [])].join("|");
@@ -599,7 +647,7 @@ export async function mount(container, own, boot) {
     // (a sheet whose page copy is away reads as one not loaded: null here, measured once it is back)
     const has = (tex) => !!sheetCopies.size(tex);
     if (has(o.move)) {
-      const sf = o.standFr ?? (standByArt.has(o.move.uuid) ? standByArt.get(o.move.uuid) : passingFrame(o.move));
+      const sf = o.standFr ?? (standByArt.has(o.move.uuid) ? standByArt.get(o.move.uuid) : readMove(o));
       if (sf == null) halves.push(null);
       else {
         o.standFr = sf;
@@ -1425,7 +1473,60 @@ export async function mount(container, own, boot) {
       gitAxes.push({ g, floor: rooms[k].floor, key: null, meshes: [] });
       for (const r of barRects(model.git.floors[k], model.git, g)) gitSolid(r.color, r.w, r.h, r.x, r.y, GIT_Z.bar, gitG, GIT_ORDER.bar);
     }
+    drawGitState();
     placeGitAxis();
+  }
+  // THE REPO STATE BESIDE THE CHART (./gitchart.ts stateRow, stationMarks): each floor's row of numbers at the top right of its
+  // room, and a mark at the top right of each dirty station, both at the bars' order, over everything
+  const gitTex = new Map();     // row text -> its texture, kept while drawn
+  let gitStateDrawn = null;     // the sizes the state was last drawn at, so a zoom that moves them draws it again
+  let gitRows = [];             // each floor's row as drawn: its mesh, its room's right wall and its width (`placeGitRows`)
+  /** Each floor's row kept on screen as the view pans: its right edge at the room's wall or the screen's edge (rowRightX). */
+  function placeGitRows() {
+    if (!view) return;
+    const viewRight = view.cx + CWpx / 2 / view.k;
+    for (const r of gitRows) r.mesh.position.x = rowRightX(r.roomRight, viewRight, 8 / view.k) - r.w / 2;
+  }
+  function drawGitState() {
+    const st = model.git.state, used = new Set();
+    gitRows = [];
+    // (each size its world size or its floor on screen, whichever is bigger: ./gitchart.ts gitStateSizes)
+    const z = gitStateSizes(view ? view.k : 1, minPx());
+    gitStateDrawn = z;
+    for (const k of gitFloors(model.git, (key) => !!rooms[key])) {
+      const s = st?.floors[k];
+      if (!s) continue;
+      // (the room the row has: from past the right wing's last station to the row's own right edge, the wall or the screen's
+      // edge, never across a station, ./gitchart.ts rowRoom; the row in full, short, or its numbers alone, whichever fits,
+      // and none when nothing does: its words are on the hover)
+      const room = rooms[k], top = roomCeil(k), viewRight = view ? view.cx + CWpx / 2 / view.k : Infinity;
+      const wing = Object.values(spots).filter((sp) => sp.floor === room.floor && sp.x > X_R).map((sp) => sp.x + (sp.span || 0) / 2);
+      const avail = rowRoom(rowRightX(X_R + room.w, viewRight, view ? 8 / view.k : 8), X_R, wing);
+      const text = stateRowFor(s, avail, z.rowH);
+      if (text === null) continue;
+      let t = gitTex.get(text);
+      if (!t) {
+        t = canvasTex(Math.ceil(text.length * 15 + 24), ROW_PX, (g, w, h) => {
+          g.fillStyle = "rgba(11,17,24,0.9)"; g.fillRect(0, 0, w, h);
+          g.font = "bold 24px Consolas, 'Lucida Console', monospace"; g.textBaseline = "middle"; g.fillStyle = "#e8f4ff"; g.fillText(text, 12, h / 2);
+        });
+        gitTex.set(text, t);
+      }
+      used.add(text);
+      const h = z.rowH, w = gitRowWidth(text.length, h);
+      const m = quad(t, w, h, GIT_Z.bar, { depthTest: false });
+      // (under the floor's right name plate, its right edge with the plate's, so the name still reads; its x set each frame,
+      // `placeGitRows`)
+      m.position.set(X_R + room.w - 40 - w / 2, top - z.drop - h / 2, GIT_Z.bar); m.renderOrder = GIT_ORDER.bar;
+      m.userData.kind = "git-state"; m.userData.key = k; gitG.add(m);
+      gitRows.push({ mesh: m, roomRight: X_R + room.w, w });
+    }
+    for (const { key, color } of stationMarks(st, (key) => !!spots[key])) {
+      const sp = spots[key], half = (sp.span || 2 * z.mark) / 2;
+      const m = gitSolid(color, z.mark, z.mark, sp.x + half - MARK_INSET - z.mark / 2, sp.top - MARK_INSET - z.mark / 2, GIT_Z.bar, gitG, GIT_ORDER.bar);
+      m.userData.kind = "git-mark"; m.userData.key = key;
+    }
+    for (const [text, t] of gitTex) if (!used.has(text)) { t.dispose(); gitTex.delete(text); }
   }
   /** Each charted floor's axis, broken around the agents drawn on it (./gitchart.ts axisAgents, axisRects), laid out again
    *  only when one of them has moved. */
@@ -1442,7 +1543,7 @@ export async function mount(container, own, boot) {
     }
   }
   /** The repo floor under a world point, on overlay 9 (`floorAtY`): the room it is in, between its floor and its ceiling. */
-  const gitFloorAt = (p) => floorAtY(p.y, chartFloors(model.git || { floors: {} }, (key) => !!rooms[key]).map((k) => ({ key: k, bottom: floorY(rooms[k].floor), top: roomCeil(k) })));
+  const gitFloorAt = (p) => floorAtY(p.y, gitFloors(model.git || { floors: {} }, (key) => !!rooms[key]).map((k) => ({ key: k, bottom: floorY(rooms[k].floor), top: roomCeil(k) })));
   // (each draw's time and how it went, the last POWER_TIMES of them, for a frame check: powerDebug, scripts/power_frames.py;
   // the build before overlay 8 sets itself in place records them too, so before and after compare like for like)
   // (a build also says why: the first floor whose pieces differ, ./power.ts powerBuildWhy; null for a first build)
@@ -1480,6 +1581,9 @@ export async function mount(container, own, boot) {
     totals = [];
     const on = overlayView(overlay, model.power).power;
     powerG.visible = on;
+    const short = on ? unpricedLine(model.power) : null;
+    note.textContent = short ?? "";
+    note.style.display = short ? "" : "none";
     const z = powerSizes(view ? view.k : 1, minPx());
     powerDrawn = on ? z : null;
     const laid = on ? powerLayout(z) : null;
@@ -1567,11 +1671,17 @@ export async function mount(container, own, boot) {
     strip.append(b); return b;
   });
   container.append(strip);
+  // (under the panel, on overlay 8 only: what its figures leave out, ./power.ts unpricedLine. Its look is index.html's #unpriced)
+  const note = document.createElement("div");
+  note.id = "unpriced"; note.style.display = "none";
+  container.append(note);
+  const UNDER_PANEL = 14;   // px from the panel to the note: past the badges, which hang 8 px below their buttons
   /** Where the panel stands, from the glass, and so how much of the top the fit leaves it. */
   function placePanel() {
     const p = panelPlace(insets);
     strip.style.top = `${p.top}px`; strip.style.right = `${p.right}px`;
     panelH = strip.getBoundingClientRect().height;
+    note.style.top = `${p.top + panelH + UNDER_PANEL}px`; note.style.right = `${p.right}px`;
   }
   function setOverlay(key) { showOverlay(nextOverlay(overlay, key)); }
   function showOverlay(next) {
@@ -1593,7 +1703,7 @@ export async function mount(container, own, boot) {
   const card = document.createElement("div");
   // (`ck`: a scene's pinned card drawn bigger, to read on a phone: ./power.ts cardScaleOf; every size here times it)
   const ck = cardScaleOf(location.search, /[?&](agents|state|contract)=/.test(location.search));
-  card.style.cssText = `position:absolute;display:none;z-index:6;pointer-events:none;background:#0b1118ee;border:${ck}px solid #3a4656;border-radius:${8 * ck}px;padding:${8 * ck}px ${10 * ck}px;color:#e8f4ff;font:500 ${13 * ck}px system-ui,sans-serif;min-width:${180 * ck}px`;
+  card.style.cssText = `position:absolute;display:none;z-index:6;pointer-events:none;background:#0b1118ee;border:${ck}px solid #3a4656;border-radius:${8 * ck}px;padding:${8 * ck}px ${10 * ck}px;color:#e8f4ff;font:500 ${13 * ck}px system-ui,sans-serif;min-width:${180 * ck}px;white-space:pre-line`;
   container.append(card);
   // AN AGENT'S HEAT CARD, HELD, AND A BUCKET OF ITS LINE OPENED (the owner: "Click a token spike in the heat map to see the
   // turns right before it, so you see what sent usage up"): ./heat.ts HeatHold decides what is held, which bucket a click
@@ -1774,9 +1884,9 @@ export async function mount(container, own, boot) {
   }
   // (overlay 9's hover: over a repo floor, its last 8 h, `floorText`)
   function showFloor(px, py) {
-    const k = gitFloorAt(toWorld(px, py)), f = k && model.git.floors[k];
-    if (!f) { card.style.display = "none"; return; }
-    card.textContent = floorText(k, f, model.git.span_s); card.dataset.key = k;
+    const k = gitFloorAt(toWorld(px, py)), f = k && model.git.floors[k], s = k && model.git.state?.floors[k];
+    if (!f && !s) { card.style.display = "none"; return; }
+    card.textContent = floorText(k, f || undefined, model.git.span_s, s || undefined); card.dataset.key = k;
     placeCard(px, py);
   }
   // (overlay 7's hover: over a tinted sprite, an agent before its station, its tokens a minute and its last hour, no name:
@@ -2557,7 +2667,7 @@ export async function mount(container, own, boot) {
     if (landedDue) { landedDue = false; takeFloorArt(); apply(); }
     // (a staged scene or a shot runs on its own clock, which needn't keep to the screen's: every frame, as before; and so
     // until the first frame is ready to shoot, while the art lands)
-    if (staged || !w_.__ready) pace.always();
+    if (staged || !w_.__ready) pace.everyRefresh();
     if (!prerolling) clock.tick();
     beforeFrame?.();
     // (`rdt` the frame's real length: a walk paced to the world's arrival keeps to the clock however slow the frames come;
@@ -2606,6 +2716,8 @@ export async function mount(container, own, boot) {
     // (a zoom past 5% sets the same pieces at their new sizes and places, in place, as a world update does: powerInPlace;
     // a review round: a pinch that rebuilt the whole layer every 5% held frames to 600-1117 ms; drawPower times it)
     if (powerResized(powerDrawn, view.k, minPx())) drawPower();
+    // (overlay 9's repo state likewise: its row and marks never shrink past their floor on screen; `gitStateResized`)
+    if (gitG.visible && gitStateResized(gitStateDrawn, view.k, minPx())) drawGit();
     for (const o of workers.values()) {
       // the next queued action, once the one showing has played in full
       if (o.poseQ && o.poseQ.length && now - (o.poseT || 0) >= poseHold(o.pose)) { o.pose = o.poseQ.shift(); o.poseT = now; }
@@ -2619,7 +2731,8 @@ export async function mount(container, own, boot) {
         const climbing = Math.abs(dy) > Math.abs(dx);
         // AT THE WORLD'S PACE (JJ, "climbing the ladder and talking at the same time"): the world says when it
         // arrives (`arriveAt`, this clock), so the whole way left is walked in the time left, however long it is; with none
-        // (a meeting's walk), its own run, a little slower up a ladder
+        // (a meeting's walk), its own run, the same up a ladder (the world times the whole way at one pace; a climb looks
+        // right by its frames, which follow the way climbed: ./gait.ts)
         // never past twice its run, so nothing crosses the building in a frame: late (its time already up, or too short for
         // the way), it runs at that, and gets there as soon as it can. Hurried by the user's clip (the world brought its arrival in
         // on the way, so it can talk as the user hears it), up to four times
@@ -2652,6 +2765,9 @@ export async function mount(container, own, boot) {
         // blanket that same frame, never one frame on its ladder pose in an empty bed)
         if (o.path.length) { pose = climbing ? "climb" : "walk"; flip = !climbing && dx < -0.01; }
         o.moved = Math.hypot(o.x - x0, o.y - y0);
+        // (the way run and the way climbed so far, which frame the run and the climb: ./gait.ts)
+        if (pose === "climb") o.climbed = (o.climbed || 0) + o.moved;
+        else if (pose === "walk") o.walked = (o.walked || 0) + o.moved;
       }
       if (o.waiting && !o.path.length && !o.cot) pose = "handup";
       const u = o.mat.uniforms;
@@ -2727,9 +2843,9 @@ export async function mount(container, own, boot) {
         const [mw, mh] = moveDims(o);
         o.mesh.scale.set(mw, mh, 1); o.mesh.position.set(o.x, o.y + mh / 2 - 4, 3);
       } else if ((pose === "walk" || pose === "climb") && o.move) {
-        // the move atlas: row 0 the climb (4 frames), rows 1-2 one 8-frame run
-        const n = pose === "climb" ? 4 : 8, fr = Math.floor((now + o.t0) * (pose === "climb" ? FPS.climb : FPS.run)) % n;
-        pace.at(nextStep(now + o.t0, pose === "climb" ? FPS.climb : FPS.run) - o.t0);
+        // the move atlas: row 0 the climb (4 frames), rows 1-2 one 8-frame run, each framed by the way moved, its own stride a
+        // step and CLIMB_RUNGS rungs a climb frame, at any pace (./gait.ts); the page draws every frame while it moves
+        const fr = pose === "climb" ? climbFrame(o.climbed || 0, RUNG) : runFrame(o.walked || 0, strideFor(o));
         const row = pose === "climb" ? 0 : 1 + Math.floor(fr / 4);
         u.map.value = o.move; u.uRep.value.set(1 / 4, 1 / 3); u.uOff.value.set((fr % 4) / 4, 1 - (row + 1) / 3);
         hk = "move"; hr = row; hc = fr % 4;
@@ -2758,6 +2874,10 @@ export async function mount(container, own, boot) {
         const gk = !o.own && WORK_ROWS.has(p2) ? GENERIC_WORK_K : p2 === "sleep" && o.cot && props.bunk && !o.path.length ? SLEEP_K : 1;
         o.mesh.scale.set(CW * gk, CH * gk, 1); o.mesh.position.set(o.x, o.y + CH * gk / 2 - 4, 3);
       }
+      // (on a narrow frame, the phone still while the agent is drawn no taller than its cell, in the renderer's pixels;
+      // past that, and on screen, as the HD strips below are, the full one: `wantFullStill`)
+      const onScreen = Math.abs(o.x - view.cx) * view.k < CWpx / 2 + CW * view.k && Math.abs(o.y - view.cy) * view.k < CHpx / 2 + CH * view.k;
+      if (o.own && stills.wantsFull(o.art, CH * view.k * renderer.getPixelRatio() * (o.copy ? o.copy.scale : 1), onScreen)) wantFullStill(o.art);
       if (hk && o.own && hdNames.has(o.art) && CH * view.k * (o.copy ? o.copy.scale : 1) >= HD_PX
           && Math.abs(o.x - view.cx) * view.k < CWpx / 2 + CW * view.k && Math.abs(o.y - view.cy) * view.k < CHpx / 2 + CH * view.k) {
         const strip = hdStrip(o.art, hk, hr);
@@ -2827,6 +2947,7 @@ export async function mount(container, own, boot) {
     placeText();
     placeHeat();
     placeGitAxis();
+    placeGitRows();
     // (the worms: this frame kept as drawn, then the layer laid out from it, ./worm.ts)
     recordWorms(now);
     placeWorms(now);

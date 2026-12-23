@@ -4,6 +4,7 @@
 import { execFile } from "node:child_process";
 import { request } from "node:http";
 import { connect } from "node:net";
+import { powershell } from "./program.js";
 import type { Machine } from "./replace.js";
 
 export function liveMachine(base: string, log: (s: string) => void = console.error): Machine {
@@ -23,7 +24,7 @@ export function liveMachine(base: string, log: (s: string) => void = console.err
       const script = `$h = @(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess }); `
         + `$p = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | ForEach-Object { @{ pid = $_.ProcessId; cmd = [string]$_.CommandLine } }); `
         + `@{ holders = $h; procs = $p } | ConvertTo-Json -Compress -Depth 3`;
-      execFile("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, timeout: 20_000 }, (err, stdout) => {
+      execFile(powershell(), ["-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, timeout: 20_000 }, (err, stdout) => {
         if (err) { ok(null); return; }
         try {
           const o = JSON.parse(stdout) as { holders?: number | number[]; procs?: { pid: number; cmd: string } | { pid: number; cmd: string }[] };

@@ -1,28 +1,35 @@
 // THE ROSTER BAR (JJ: "a bar on the bottom ... where I see in circles the agents' faces, so that
 // I can select them there"): a round portrait per agent, those up first. Click one to follow it; click again to let go.
 import { artBlob } from "./art";
-import { faceOpacity, markOf, ringOf, shelfOf, sleepersRows, tourStep, type Tour } from "./agent-bar";
+import { faceOpacity, markOf, portraitOf, ringOf, shelfOf, sleepersRows, tourStep, type Tour } from "./agent-bar";
+import { stillFile } from "./load-order";
 import type { Model, ModelWorker } from "./model";
 import { characterOf } from "./world";
 
 const FACE = 96, HEAD = 0.5;   // the portrait's size, and how much of a cell's top is the head
-const IDLE_ROW = 7;            // the atlases' row holding the idle stand
 const ROWS = 8, COLS = 4;
 
-// (the file is the colony's own sheet, downloaded once for both: `artBlob`; asked for first, and ahead of the rest, since an
-// empty ring says nothing; decoded off the page's thread)
-function face(lane: string, look: string, own: boolean): HTMLCanvasElement {
+// (a character's file is the colony's own sheet, downloaded once for both: `artBlob`; asked for first, and ahead of the
+// rest, since an empty ring says nothing; decoded off the page's thread. On a narrow frame, the phone still the colony asks
+// for too: ./load-order.ts stillFile; the crop is in shares of the sheet, so it reads either size. A generic look's is its
+// own portrait, drawn whole: ./agent-bar.ts portraitOf)
+function face(lane: string, look: string, own: boolean, phone: ReadonlySet<string>): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = c.height = FACE;
-  artBlob(own ? `./cast/char-${lane}.webp` : `./art/workers-${look}.webp`, "high").then((b) => createImageBitmap(b)).then((img) => {
-    const cw = img.width / COLS, ch = img.height / ROWS, side = ch * HEAD;
-    c.getContext("2d")!.drawImage(img, (cw - side) / 2, IDLE_ROW * ch + ch * 0.06, side, side, 0, 0, FACE, FACE);
+  const p = portraitOf(own, lane, look, (f) => stillFile(f, phone));
+  artBlob(p.file, "high").then((b) => createImageBitmap(b)).then((img) => {
+    const g = c.getContext("2d")!;
+    if (p.cut === null) g.drawImage(img, 0, 0, FACE, FACE);
+    else {
+      const cw = img.width / COLS, ch = img.height / ROWS, side = ch * HEAD;
+      g.drawImage(img, (cw - side) / 2, p.cut * ch + ch * 0.06, side, side, 0, 0, FACE, FACE);
+    }
     img.close();
   }, () => {});
   return c;
 }
 
-export function mountRoster(view: { follow(lane: string | null): void; following(): string | null }, own: Set<string>) {
+export function mountRoster(view: { follow(lane: string | null): void; following(): string | null }, own: Set<string>, phone: ReadonlySet<string> = new Set()) {
   const bar = document.createElement("div");
   bar.id = "roster";
   bar.setAttribute("aria-label", "Agents");
@@ -95,14 +102,14 @@ export function mountRoster(view: { follow(lane: string | null): void; following
       let b = items.get(w.lane);
       // (its portrait is the character it is drawn as, ./world.ts characterOf; a face that changed is another portrait)
       const art = characterOf(w);
-      if (b && b.dataset.art !== art) { b.dataset.art = art; b.replaceChildren(face(art, w.look, own.has(art))); }
+      if (b && b.dataset.art !== art) { b.dataset.art = art; b.replaceChildren(face(art, w.look, own.has(art), phone)); }
       if (!b) {
         const btn = (b = document.createElement("button"));
         b.setAttribute("aria-label", `Follow ${w.lane}`);
         b.onpointerenter = b.onfocus = () => show(btn, w.lane);
         b.onpointerleave = b.onblur = hide;
         b.dataset.art = art;
-        b.append(face(art, w.look, own.has(art)));
+        b.append(face(art, w.look, own.has(art), phone));
         b.onclick = () => { if (tour) { tour = null; tourBtn.setAttribute("aria-pressed", "false"); } view.follow(view.following() === w.lane ? null : w.lane); paint(); };
         items.set(w.lane, b);
       }

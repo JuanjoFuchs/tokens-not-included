@@ -102,10 +102,11 @@ describe("the overlay scenes hold their beats", () => {
       for (const w of scene(name)) for (const k of Object.keys(w.power.stations)) c[powerColor(perHour(w, k))]++;
       return [name, [c[POWER_GREEN], c[POWER_YELLOW], c[POWER_RED]]];
     }));
-    // (busy's green count is 889 since its clocks were settled again for the 30 s editing pose, a few calls moved by seconds;
-    // git's is 1733 since a command floor is earned by two subcommands showing, all of them still green)
+    // (busy's green count is 890 since its clocks were settled again for a stay that begins with a call counting from the
+    // call's start, a few calls moved by seconds, still no yellow; git's is 1733 since a command floor is earned by two
+    // subcommands showing, all of them still green)
     expect(counts).toEqual({
-      "overlay-busy": [889, 0, 153], "overlay-usual": [164, 0, 153], "overlay-heat": [377, 169, 8],
+      "overlay-busy": [890, 0, 153], "overlay-usual": [164, 0, 153], "overlay-heat": [377, 169, 8],
       "overlay-power": [388, 56, 56], "overlay-git": [1733, 0, 0], "overlay-runs": [148, 695, 29],
     });
   });

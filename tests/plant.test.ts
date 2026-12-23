@@ -26,6 +26,27 @@ describe("plant.py", () => {
     expect(r.status).toBe(0);
     expect(src.equals(Buffer.from("keep\r\nguarded line\r\n"))).toBe(true);
   });
+  // (two rules that back each other: either alone keeps the check green, so only a plant that takes both out proves the pair)
+  it("a plant with edits carried along (and): all go in together, the check goes red, every file comes back as bytes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "tni-plant-and-"));
+    writeFileSync(join(dir, "src.txt"), Buffer.from("keep\r\nguarded line\r\nsecond guard\r\n"));
+    writeFileSync(join(dir, "b.txt"), Buffer.from("backup line\n"));
+    writeFileSync(join(dir, "plan.json"), JSON.stringify([
+      { name: "one alone", file: "src.txt", find: "guarded line", replace: "gone" },
+      { name: "both", file: "src.txt", find: "guarded line", replace: "gone", and: [{ file: "b.txt", find: "backup line", replace: "gone" }] },
+      { name: "two in one file", file: "src.txt", find: "guarded line", replace: "gone", and: [{ file: "src.txt", find: "second guard", replace: "gone" }, { file: "b.txt", find: "backup line", replace: "gone" }] },
+    ]));
+    const check = [PYTHON, "-c", "import sys; sys.exit(0 if b'guarded line' in open('src.txt','rb').read() or b'backup line' in open('b.txt','rb').read() else 1)"];
+    const r = spawnSync(PYTHON, [PLANT, "plan.json", "--", ...check], { cwd: dir, encoding: "utf8", timeout: 30_000 });
+    expect(JSON.parse(r.stdout.trim().split("\n").pop()!)).toEqual({ base: "green", restored: true,
+      plants: [{ name: "one alone", red: false }, { name: "both", red: true }, { name: "two in one file", red: true }] });
+    expect(readFileSync(join(dir, "src.txt")).equals(Buffer.from("keep\r\nguarded line\r\nsecond guard\r\n"))).toBe(true);
+    expect(readFileSync(join(dir, "b.txt")).equals(Buffer.from("backup line\n"))).toBe(true);
+  });
+  it("an edit carried along whose find isn't there once: nothing run, exit 1", () => {
+    const { r, out } = setup([{ name: "both", file: "src.txt", find: "guarded line", replace: "gone", and: [{ file: "src.txt", find: "nowhere", replace: "x" }] }]);
+    expect([r.status, out.error]).toEqual([1, "both: find occurs 0 times in src.txt"]);
+  });
   it("a plant the check misses: green, exit 1", () => {
     const { r, out } = setup([{ name: "miss", file: "src.txt", find: "keep", replace: "kept" }]);
     expect(out.plants).toEqual([{ name: "miss", red: false }]);

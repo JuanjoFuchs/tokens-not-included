@@ -4,6 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { posix, win32 } from "node:path";
 import { bridgeFrom, heldSource, type Bridge } from "./agents.js";
+import { programAt } from "./program.js";
 import type { Fleet, Voice } from "./reader.js";
 
 // /fleet/state is git + file IO over there: under load a read can take seconds, or fail for a while. A slow read isn't Command Bridge gone: its last word holds for FLEET_HOLD_MS, past IDLE_GRACE_S in
@@ -99,7 +100,10 @@ export function statusAnswer(out: string): Found {
  * choosing (a test, once it has seen the search's process running) says when, rather than race a timer against a
  * process's start. */
 export function findServer(giveUp: number | Promise<unknown> = FIND_GIVE_UP_MS): Promise<Found> {
-  const cmd = process.platform === "win32" ? "command-bridge.cmd" : "command-bridge";
+  // (on Windows its launcher is a .cmd, run through the shell, so its path is quoted; not on PATH: not installed)
+  const at = programAt("command-bridge", [".cmd"]);
+  if (at === null) return Promise.resolve(null);
+  const cmd = process.platform === "win32" ? `"${at}"` : at;
   return new Promise((ok) => {
     let guard: ChildProcess;
     // (detached: on Windows libuv puts a child in a job killed with this process, so a guardian in it died before it could

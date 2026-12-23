@@ -17,6 +17,7 @@ import { BG_MAX_S } from "./fold.js";
 import { TalliesFeed } from "./tallies.js";
 import { ran, Runs } from "./runs.js";
 import { charted, GitFacts } from "./gitchart.js";
+import { GitState, stateOf } from "./gitstate.js";
 import { allowedHosts, keptFrames, mayAsk } from "./guard.js";
 import { castFrom, NO_CAST, type Cast } from "./faces.js";
 import { heated, heatSeriesOf } from "./heat.js";
@@ -24,14 +25,16 @@ import { spikeAsk, spikeOf, Trail } from "./spike.js";
 import { powered, seriesOf } from "./power.js";
 import { fallbackOf, Follower, notReady, pairTarget } from "./follow.js";
 import { portOf } from "./port.js";
+import { ownPriority } from "./priority.js";
 import { herdrHere } from "./herdr.js";
+import { lanAddress, lanListener } from "./lan.js";
 import { Reader } from "./reader.js";
 import { guarded, target } from "./request.js";
 import { ownTime, tallied, type Tally } from "./own-time.js";
 import { gathererArgs, startsAgain, startsItsOwn } from "./servers.js";
 import { replaceOld } from "./replace.js";
 import { liveMachine } from "./replace-machine.js";
-import { loadSnapshot, saveSnapshot } from "./snapshot.js";
+import { loadSnapshot, saveSnapshot, snapshotPath, snapshotToRead } from "./snapshot.js";
 import { listenLine, startLine } from "./startlog.js";
 import { castWithHd, sendFile } from "./static.js";
 import { answerCalls, answerText, callShown, textShown } from "./text-station.js";
@@ -46,6 +49,8 @@ const hasHd = (name: string) => /^[\w-]+$/.test(name) && existsSync(join(WEB, "c
 // a demo server (`--demo`, `TNI_DEMO=1`): fixtures only, nothing live is read or started (demo.ts)
 const DEMO = isDemo(process.env, process.argv);
 const STATE_TTL_MS = 1000;
+// (started from a lowered shell it would wait for a free core while a page waits for it: ./priority.ts)
+ownPriority();
 
 // (`--port`, else TNI_PORT, else 8790; one given but unreadable ends the start, said: ./port.ts)
 const asked = portOf(process.argv.slice(2), process.env);
@@ -135,14 +140,16 @@ const lanes = { file: newLane(), contract: newLane() };
  * about a second on. */
 const overlaysOf = onceEach((world: World) => {
   const { power, heat, git, runs } = { ...ran(charted(heated(powered(world, spend, world.t, follower.status().ready && !feeding.pending()), spend, world.t), gitFacts, world.t), callRuns, world.t) };
-  return { power, heat, git, runs };
+  void gitState.refresh(Date.now() / 1000);
+  return { power, heat, git: { ...git, state: stateOf(world, gitState.read()) }, runs };
 });
 // A RESTART KEEPS THE FLOORS: the default source's memory comes back from its snapshot beside the agent
 // state, written every SNAPSHOT_MS while documents come (the other source's starts empty, as both did before)
-const SNAPSHOT = join(dirname(agentStatePath()), "tni-world.json"), SNAPSHOT_MS = 30_000;
-if (!DEMO) lanes[SOURCE].mem = loadSnapshot(SNAPSHOT, Date.now() / 1000, console.error);
+// (its own file, by its port, so two servers on one machine never read each other's: ./snapshot.ts)
+const SNAPSHOT = snapshotPath(dirname(agentStatePath()), port), SNAPSHOT_FROM = snapshotToRead(dirname(agentStatePath()), port), SNAPSHOT_MS = 30_000;
+if (!DEMO) lanes[SOURCE].mem = loadSnapshot(SNAPSHOT_FROM, Date.now() / 1000, console.error);
 // (the file's world's starting memory, a second copy: its warm-up rebuilds from it, `warmFileWorld`)
-const fileStart = SOURCE === "file" && !DEMO ? loadSnapshot(SNAPSHOT, Date.now() / 1000) : newWorldMemory();
+const fileStart = SOURCE === "file" && !DEMO ? loadSnapshot(SNAPSHOT_FROM, Date.now() / 1000) : newWorldMemory();
 // ONE STATION COUNT FOR BOTH WORLDS, COUNTED BY THE GATHERER (tallies.ts; JJ: "I would assume the counting comes from the
 // gatherer. And it's just interpretation on our side when it's converted for TNI."): taken whole at the start, then what
 // changed each second; the default source's snapshot brings it back meanwhile
@@ -165,6 +172,8 @@ follower.fromS = BG_MAX_S;
 // AND EACH REPO FLOOR'S GIT CHART (overlay 9; gitchart.ts): its log read once a minute off the request path, by the roots the
 // reader has met
 const gitFacts = new GitFacts(() => reader.repoRoots());
+// AND EACH REPO FLOOR'S STATE BESIDE IT (gitstate.ts): every worktree an agent worked in, its `git status` once a minute
+const gitState = new GitState(() => reader.metRoots());
 if (!DEMO) {
   // (the tallies each second: whole the first time, then what changed)
   void tallies.poll();
@@ -608,10 +617,14 @@ const server = createServer(guarded("tni", async (req, res) => {
       .end(castWithHd(readFileSync(join(WEB, "cast", "colony.json"), "utf8"), hasHd));
   } else await sendFile(req, res, WEB, path === "/" ? "/index.html" : path);
 }, console.error));
+// THE SAME PAGE ON ONE ADDRESS OF YOUR OWN NETWORK, TO LOOK AT ONLY (./lan.ts `lanListener`): asked for with TNI_LAN, never
+// on a demo. A listener of its own, in front of this one's routes: what it refuses never reaches them
+const LAN = DEMO ? null : (() => { try { return lanAddress(); } catch (e) { console.error(`tni: ${(e as Error).message}`); return process.exit(2); } })();
 // (`--port 0`: a port the system picks, named in the start line, as the gatherer's TNI_AGENTS_PORT=0)
 server.listen(port, "127.0.0.1", () => {
   const bound = (server.address() as AddressInfo).port;   // (the port bound, not the one asked: --port 0 binds a free one)
   hosts = allowedHosts(bound, (process.env.TNI_ALLOW_HOSTS ?? "").split(","));
+  if (LAN) lanListener(server, LAN, bound, join(dirname(agentStatePath()), "tni-lan-token"), console.error, (own) => hosts.add(own));
   console.log(`http://127.0.0.1:${bound}/`);
   console.error(listenLine(T0, Date.now(), bound));
   // THE READER WARMS AFTER THE BIND, A SLICE AT A TIME (restarts: 9.6-17.5 s between node up and listening,

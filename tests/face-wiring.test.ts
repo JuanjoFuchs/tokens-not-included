@@ -73,7 +73,8 @@ describe("colony.ts asks for an agent's art by its character", () => {
     expect(artsFrom(src, "ensureWorker")).toEqual(["characterOf(w)"]);
   });
   it("a sheet that lands late goes to whoever is drawn as that character, and a changed face is a body made again", () => {
-    expect(src).toMatch(/for \(const o of workers\.values\(\)\) \{\s*if \(o\.art !== lane \|\| !o\.own\) continue;/);
+    // (whoever is drawn as that character, its own art: load-order.ts drawnAs, its filter tested in phone-stills.test.ts)
+    expect(src).toMatch(/for \(const o of drawnAs\(workers\.values\(\), lane\)\)/);
     expect(src).toMatch(/if \(o && o\.art !== art\) \{ dropWorker\(w\.lane, o\); o = undefined; \}/);
   });
 });

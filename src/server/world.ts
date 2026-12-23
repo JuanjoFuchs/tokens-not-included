@@ -784,6 +784,8 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
   const model = toModel({ now, floors, workers, meets, voice: voiceOf(cur, mem.leads) }, undefined, now, Object.fromEntries(roster.map((l) => [l, colorOf(l)])), mem.model);
   mem.thinking = new Map(workers.map((w) => [w.id, w.thinking]));
 
+  // (where a place is, its pose aside: a host that only changes its pose at the same station has not moved)
+  const whereOf = (p: Place) => (typeof p === "object" && "station" in p ? `${p.floor}|${p.station}` : JSON.stringify(p));
   const place = (p: ModelAt): Place => (p.room === "floor" ? { floor: p.floor, station: p.thing, pose: p.pose } : p.room === "cafe" ? "cafe" : { bed: p.bed });
   const firstSince = new Map(doc.agents.map((a) => [a.lane, a.since]));
   const fill = new Map(doc.agents.map((a) => [a.lane, contextFill(a.context)]));
@@ -834,7 +836,17 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     const host = w.meet?.side === 0 ? model.workers.find((x) => x.lane === w.meet!.with) : undefined;
     let beside: string | undefined;
     if (host) {
-      if (!mem.walked.has(w.lane)) { const to = place(host.at); arrive = Math.max(arrive, now, mem.arrive.get(host.lane) ?? -Infinity) + moveS(p, to, spot); mem.walked.set(w.lane, to); }
+      const to = place(host.at), was = mem.walked.get(w.lane);
+      if (!was) { arrive = Math.max(arrive, now, mem.arrive.get(host.lane) ?? -Infinity) + moveS(p, to, spot); mem.walked.set(w.lane, to); }
+      // (A HOST THAT MOVED WHILE ITS WALKER STOOD BESIDE IT, the user speaking to the walker, is walked to again when the
+      // meeting resumes: from where it stood to the host's new place, timed and after the host's own arrival. Kept as the
+      // first walk's, the walker's arrival was already past, and the page walked it there untimed. While the meeting is
+      // on, the host is held still (`toModel`, meetings held still), so only a host that moved while the meeting was cut is
+      // ever somewhere new here)
+      else if (whereOf(was) !== whereOf(to)) {
+        arrive = Math.max(arrive, now, mem.arrive.get(host.lane) ?? -Infinity) + moveS(was, to, spot);
+        mem.walked.set(w.lane, to);
+      }
       mem.walkedTo.set(w.lane, host.lane);
       mem.back.set(w.lane, moveS(mem.walked.get(w.lane)!, p, spot));
     } else if (mem.walked.has(w.lane)) {
@@ -935,7 +947,9 @@ export const stayStation = (a: WorldAgent, idle: ReadonlySet<string>, now: numbe
 /** An agent's stay at one station: its seconds worked there before now (`worked`), and since when it has been working again
  *  (`from`, document time), or null while it thinks between its calls or is paused (`paused`: a radio, a meeting, a hand
  *  up or idle, at the same station). */
-export interface Stay { station: string; worked: number; from: number | null; paused: boolean }
+export interface Stay { station: string; worked: number; from: number | null; paused: boolean; stopped?: number }
+// (`stopped`: when its work last stopped, document time, while it doesn't work: a call that began before then is already in
+// `worked` up to that moment, so the clock adds only the work before the call, `clocksOf`)
 
 /** EACH AGENT'S STAY, AND HOW LONG IT HAS WORKED IN IT: the clock counts only while a call runs at the station and holds
  * still between calls, never reset mid-stay (JJ: "even when agents are not interacting with the station, I see the clocks
@@ -955,12 +969,16 @@ export function staysAtWork(agents: readonly WorldAgent[], idle: ReadonlySet<str
   for (const a of agents) {
     const here = typeof a.at === "object" && "station" in a.at ? a.at.station : null;
     const station = stayStation(a, idle, now), prev = mem.stays.get(a.lane), same = !!prev && prev.station === here;
-    let worked = same ? prev.worked : 0, from = same ? prev.from : null;
+    let worked = same ? prev.worked : 0, from = same ? prev.from : null, stopped = same ? prev.stopped : undefined;
     const working = !!station && !a.thinking;
-    if (working && from === null) from = same ? now : Math.max(a.arrive, mem.seen?.get(a.lane) ?? -Infinity);
-    else if (!working && from !== null) { worked += now - from; from = null; }
-    if (station) next.set(a.lane, { station, worked, from, paused: false });
-    else if (here && (same || a.arrive <= now)) next.set(a.lane, { station: here, worked, from: null, paused: true });
+    // (a stay that begins with its call already running counts from that call's start, not the arrival after the walk: the
+    // clock reads the call's start while it runs, and its result must not drop it to the arrival with the agent still there)
+    const begun = a.run && !a.run.job ? Math.min(a.arrive, a.run.since) : a.arrive;
+    if (working && from === null) { from = same ? now : Math.max(begun, mem.seen?.get(a.lane) ?? -Infinity); stopped = undefined; }
+    else if (!working && from !== null) { worked += now - from; from = null; stopped = now; }
+    const when = stopped === undefined ? {} : { stopped };
+    if (station) next.set(a.lane, { station, worked, from, paused: false, ...(from === null ? when : {}) });
+    else if (here && (same || a.arrive <= now)) next.set(a.lane, { station: here, worked, from: null, paused: true, ...when });
   }
   mem.stays = next;
   return next;
@@ -989,7 +1007,12 @@ export function clocksOf(agents: readonly WorldAgent[], jobs: readonly { lane: s
       if (stay.from !== null && stay.from <= now) run(stay.station, stay.from - stay.worked);
       else if (stay.from === null && stay.worked > 0) { const c = of(stay.station); c.held = Math.max(c.held, stay.worked); }
     }
-    if (a.run && !a.run.job) run(a.at.station, a.run.since);
+    // (a call where its stay stands held, thinking or paused, goes on from what the stay had worked, never alone: a 1 s
+    // call read as 1 s beside a stay held at 49 s, then 49 again)
+    // (only the work before the call began: a call already running when the work stopped is in `worked` up to `stopped`)
+    const held = stay && stay.station === a.at.station && stay.from === null && a.run
+      ? Math.max(0, stay.worked - Math.max(0, (stay.stopped ?? -Infinity) - a.run.since)) : 0;
+    if (a.run && !a.run.job) run(a.at.station, a.run.since - held);
   }
   for (const j of jobs) {
     const c = run(j.station, j.t);

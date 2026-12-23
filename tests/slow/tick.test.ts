@@ -2,7 +2,7 @@
 // fresh, a throwaway home with one session, no herdr and no Command Bridge, on a port the system picks. TNI_STALL makes one
 // loop's first pass block its thread (a disk or antivirus stall, a long replay at a start); the other must not notice.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { findServer, readStatus } from "../../src/server/voice";
 import { bridgeStandIn, childEnv, childPath, hungStandIn, standIn } from "../child-env";
+// @ts-ignore (a plain module the browser check runs with node too, no types of its own)
+import { herdrStandIn } from "../../scripts/herdr_standin.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 mkdirSync(join(REPO, ".vitest", "tmp"), { recursive: true });
@@ -143,24 +145,12 @@ describe("the agent-state document's tick is apart from the stream", () => {
   }, 120_000);
 
   it("a slow herdr doesn't hold the first document either: herdr and Command Bridge together, at most a second", async () => {
-    // (herdr is run without a shell, so on Windows the stand-in is an .exe: node's own, which a preload makes answer only
-    // after 6 s when it runs as herdr, and leaves alone as anything else. A hard link, on node's own volume, not a copy: a
-    // new 80 MB executable is scanned by Windows as it starts, which blocked the gatherer's thread for seconds and timed the
-    // scan. Elsewhere a script with its own first line runs without a shell, so the stand-in is one that waits the 6 s)
-    const bin = mkdtempSync(join(tmpdir(), "slow-herdr-")), hang = join(bin, "hang.cjs");
+    // (the stand-in herdr, scripts/herdr_standin.mjs, answers only after 6 s)
+    const bin = mkdtempSync(join(tmpdir(), "slow-herdr-"));
     links.push(bin);
     const wait = `Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 6000); require("fs").writeSync(1, "{}"); process.exit(0);`;
     // (herdr asked though the home is made up: a gatherer on one asks it only when told, herdr.ts)
-    let extra: Record<string, string> = { TNI_HERDR: "on" };
-    if (process.platform === "win32") {
-      try { linkSync(process.execPath, join(bin, "herdr.exe")); } catch { copyFileSync(process.execPath, join(bin, "herdr.exe")); }
-      // (blocking, before node goes on to load `pane` as a script)
-      writeFileSync(hang, `if (require("path").basename(process.execPath).toLowerCase() === "herdr.exe") { ${wait} }\n`);
-      extra = { ...extra, NODE_OPTIONS: `--require=${hang.replaceAll("\\", "/")}` };
-    } else {
-      writeFileSync(hang, `${wait}\n`);
-      standIn(bin, "herdr", hang);
-    }
+    const extra: Record<string, string> = { TNI_HERDR: "on", ...herdrStandIn(bin, wait).env };
     const g = start("", bin, extra);
     // IN THE GATHERER'S OWN WORD, NOT IN MILLISECONDS (under 2000 ms from its start line to the first document, on this
     // test's clock, was the machine's pace: 2032 ms under the slow tier's own load, with the gatherer right): it says which
@@ -177,19 +167,10 @@ describe("the agent-state document's tick is apart from the stream", () => {
   // into its world)
   it("a gatherer on a made-up home never runs herdr, though one is on its PATH, and says herdr was not asked", async () => {
     // (the same stand-in as the slow herdr's above, which TNI_HERDR=on reaches: this one leaves a mark when it runs)
-    const bin = mkdtempSync(join(tmpdir(), "rig-herdr-")), tell = join(bin, "tell.cjs"), mark = join(bin, "ran");
+    const bin = mkdtempSync(join(tmpdir(), "rig-herdr-")), mark = join(bin, "ran");
     links.push(bin);
     const leave = `require("fs").writeFileSync(${JSON.stringify(mark)}, "ran"); require("fs").writeSync(1, "{}"); process.exit(0);`;
-    let extra: Record<string, string> = {};
-    if (process.platform === "win32") {
-      try { linkSync(process.execPath, join(bin, "herdr.exe")); } catch { copyFileSync(process.execPath, join(bin, "herdr.exe")); }
-      writeFileSync(tell, `if (require("path").basename(process.execPath).toLowerCase() === "herdr.exe") { ${leave} }\n`);
-      extra = { NODE_OPTIONS: `--require=${tell.replaceAll("\\", "/")}` };
-    } else {
-      writeFileSync(tell, `${leave}\n`);
-      standIn(bin, "herdr", tell);
-    }
-    const g = start("", bin, extra);
+    const g = start("", bin, herdrStandIn(bin, leave).env);
     await until(() => /the first document's wait is over/.test(g.err()), 60_000);
     expect(g.err()).toMatch(/the first document's wait is over \(at most 1000 ms\): herdr not asked, Command Bridge not asked\n/);
     // (past the first document by more than herdr's answer lives, HERDR_TTL_S 5 s, in the documents' own time: herdr is read

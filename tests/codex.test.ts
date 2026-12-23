@@ -35,6 +35,8 @@ it("reads registered rollouts beside Claude, counts responses once, and resumes 
       line("response_item", { type: "message", role: "user", content: [{ text: secret }] }),
       line("response_item", { type: "function_call", name: "exec_command", call_id: "c1", arguments: JSON.stringify({ cmd: "git status" }) }),
       line("response_item", { type: "function_call_output", call_id: "c1", output: secret }),
+      // (a compaction in a log whose holdings aren't followed says nothing of what is held: no `held`, not null)
+      line("compacted", {}),
       response("first"), mirror, response("first"), response("second"), end.slice(0, -2),
     ].join("\n"));
     const options = { configDirs: [dir], codexDirs: [dir], stateDir: join(dir, "state"), since: 0 };
@@ -49,6 +51,7 @@ it("reads registered rollouts beside Claude, counts responses once, and resumes 
     expect(own.filter(e => e.kind === "message").map(e => e.channel)).toEqual(["prompt"]);
     expect(own.find(e => e.kind === "call")).toMatchObject({ call: "c1", cmd: "git", sub: "status" });
     expect(own.find(e => e.kind === "result")).toMatchObject({ call: "c1" });
+    expect(own.filter(e => e.kind === "compact").map(e => "held" in e)).toEqual([false]);
     expect(g.entities(now / 1000).agents.find(a => a.id === id)?.context).toMatchObject({ used: 15, model: "sample-model" });
     appendFileSync(log, end.slice(-2) + "\n");
     const reader = new Reader([dir], undefined, [dir]);

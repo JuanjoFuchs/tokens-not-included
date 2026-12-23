@@ -59,7 +59,7 @@ export function unbranched(file: string, text: string): string[] {
   }).filter((i) => i >= 0);
   const out: string[] = [];
   lines.forEach((line, i) => {
-    if (!WINDOWS_ONLY.test(line)) return;
+    if (!WINDOWS_ONLY.test(line) || /^import .* from /.test(line)) return;   // (an import starts nothing: its use is read where it stands)
     const from = Math.max(0, ...starts.filter((s) => s <= i)), to = starts.find((s) => s > i) ?? lines.length;
     if (!READS_PLATFORM.test(lines.slice(from, to).join("\n"))) out.push(`${file}:${i + 1}`);
   });

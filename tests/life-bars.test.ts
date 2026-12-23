@@ -2,8 +2,9 @@
 // the world carries (AC2, the transform's seam). Expected numbers are worked by hand from the records below, which have the
 // shape this machine's logs have: an assistant record's `message.model` and `message.usage`, and the harness's
 // `system` / `compact_boundary` with its `compactMetadata`.
-import { describe, expect, it } from "vitest";
-import { gather, type AgentRecord } from "../src/server/agents";
+import { describe, expect, it, vi } from "vitest";
+import { gather, MODEL_WINDOWS, windowOf, type AgentRecord } from "../src/server/agents";
+import { PRICES, priceOf } from "../src/server/attribution";
 import { newSession, readLine } from "../src/server/reader";
 import { transform } from "../src/server/world";
 import { layoutRow, plateH } from "../src/web/layout";
@@ -40,10 +41,33 @@ describe("the gatherer's context per agent (spec 004 AC1)", () => {
   });
   it("takes its window from the table, a [1m] id, or the 200k default", () => {
     expect(context([said(NOW - 3, "claude-opus-5-5[1m]", 1, 1000, 0)])!.window).toBe(1000000);
-    expect(context([said(NOW - 3, "claude-sonnet-5-5", 1, 1000, 0)])!.window).toBe(200000);
+    expect(context([said(NOW - 3, "claude-haiku-4-5-20251001", 1, 1000, 0)])!.window).toBe(200000);
+  });
+  // (the published table's current models: one missing here read as 200k, so an agent at 117,000 of a million showed 58% full)
+  it.each(["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"])("holds the current model %s at its published million", (model) => {
+    expect(context([said(NOW - 3, model, 1, 116999, 0)])).toEqual({ used: 117000, window: 1000000 });
+  });
+  // (two tables, one list of models: the prices lacked the models the windows lacked, so their spend read as unpriced)
+  it("and the prices hold the same models, a dated id priced as its model", () => {
+    expect(Object.keys(PRICES).sort()).toEqual(Object.keys(MODEL_WINDOWS).sort());
+    const each = { input: 1e6, output: 1e6, cache_read: 1e6, cache_write_5m: 1e6, cache_write_1h: 1e6 };
+    expect(priceOf("claude-opus-5-6", each)).toBeCloseTo(4 + 20 + 0.2 + 5 + 8, 6);
+    expect(priceOf("claude-haiku-4-5-20251001", each)).toBeCloseTo(1 + 5 + 0.1 + 1.25 + 2, 6);
+    expect(priceOf("claude-new-9", each)).toBeNull();
+  });
+  it("says a model the table lacks once in the log, by name, and never one it holds", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      for (const m of [...Object.keys(MODEL_WINDOWS), "claude-haiku-4-5-20251001", "claude-opus-5-5[1m]", "claude-new-9[1m]", null]) windowOf(m, 1000, null);
+      expect(log).not.toHaveBeenCalled();
+      expect(windowOf("claude-new-9", 1000, null)).toBe(200000);
+      windowOf("claude-new-9", 2000, null);
+      windowOf("claude-new-10", 1000, 150000);
+      expect(log.mock.calls.map(([l]) => String(l))).toEqual([expect.stringContaining("claude-new-9 "), expect.stringContaining("claude-new-10 ")]);
+    } finally { log.mockRestore(); }
   });
   it("trusts what its own log shows over the table: past 200k is the 1M window, an automatic compaction under 200k the 200k one", () => {
-    expect(context([said(NOW - 3, "claude-sonnet-5-5", 1, 250000, 0)])).toEqual({ used: 250001, window: 1000000 });
+    expect(context([said(NOW - 3, "claude-haiku-4-5-20251001", 1, 250000, 0)])).toEqual({ used: 250001, window: 1000000 });
     expect(context([said(NOW - 30, "claude-opus-5-5", 1, 154000, 0), compacted(NOW - 20, "auto", 155163, 15399), said(NOW - 10, "claude-opus-5-5", 1, 16000, 300)]))
       .toEqual({ used: 16301, window: 200000 });
     expect(context([said(NOW - 30, "claude-opus-5-5", 1, 966000, 0), compacted(NOW - 20, "auto", 968270, 15399)])).toEqual({ used: 15399, window: 1000000 });

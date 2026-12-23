@@ -21,7 +21,7 @@
       { "type": "string", "description": "An agent's or sub-agent's id, or person." },
       { "type": "object", "additionalProperties": false, "required": ["kind", "value"],
         "properties": { "kind": { "const": "address" }, "value": { "type": "string" } },
-        "description": "What the sender named when no agent in the stream goes by it (yet): a name, a mailbox address." } ] },
+        "description": "What the sender named when no agent in the stream goes by it (yet): a name, a mailbox address. As a message's `from`: the address another session's message came from (its desktop session id or messaging address) when which session sent it can't be told for sure." } ] },
     "run": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": ["string", "null"] }], "items": false, "minItems": 2,
              "description": "A program and its first subcommand word (null when it has none)." },
 
@@ -48,6 +48,7 @@
             "tails":{ "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1, "description": "A shell call with a pipe: the indexes into runs of a pipe's later stages, each a program after a | that follows one of its own pipe's runs (runs drops a stage that only looks, so a pipe's first run is never a tail). Present only then. A consumer reads each run that isn't a tail as a pipe's start, its tails after it, and places the call at each pipe's first stage that does the work. Additive in schema 1." },
             "ecos":{ "type": "array", "minItems": 1, "items": { "oneOf": [ { "type": "null" }, { "type": "object", "required": ["eco", "tool"], "additionalProperties": false, "properties": { "eco": { "enum": ["python", "node"] }, "tool": { "type": "string", "minLength": 1 }, "sub": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A script's own subcommand: the plain lowercase word right after the script (python tools/notes.py search is notes.py's search). Present only then. Additive in schema 1." } } } ] }, "description": "A shell call that runs a Python or Node tool: each run's tool and its ecosystem, by the same index as runs, null for a run of neither: a launcher read through to what it launches (npx vitest is vitest, npm run build is build, uv run pytest is pytest), Python code run inline or from stdin is inline, a script its file name; only canonical public tools. Present only when one has one. Where the call is drawn reads it; the totals read runs. Additive in schema 1." },
             "searches": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "A shell call that searches: each search a pipeline stage runs (rg, grep, find, findstr, select-string; after a pipe only select-string, a filter of another command's output otherwise). Present only then. Additive in schema 1." },
+            "reads": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true, "description": "A shell call whose looking commands (cat, head, grep, Get-Content and the rest) name files that were there: each such file's whole path, once, whatever else the line runs. Present only then; where the call is placed stays path. Whether a file was there is asked when the gatherer reads the line, so a log read again later may name fewer or more. Additive in schema 1." },
             "subagent_type": { "type": "string", "description": "A sub-agent launch (Agent, Task): the type its input asks for, never its description. Present only when it names one. Additive in schema 1." },
             "commit": { "const": true, "description": "A run that records work, a version-control commit. Present only then; its op stays run." },
             "commit_dirs": { "type": "array", "items": { "$ref": "#/$defs/maybeString" }, "minItems": 1, "description": "With commit: the directory each commit in the line ran in, one per commit, in order (a git -C one's, else where the line stood), raw; null where none is known. Additive in schema 1: a commit event without it is one commit, nowhere known." }
@@ -88,7 +89,8 @@
             "kind": { "const": "compact" },
             "trigger": { "enum": ["auto", "manual", null], "description": "What compacted it: the harness on its own (auto) or asked to (manual). Absent on events made before this field." },
             "pre": { "$ref": "#/$defs/maybeInt", "description": "Tokens before the compaction." },
-            "post": { "$ref": "#/$defs/maybeInt", "description": "Tokens it kept: what its model sees next, until its next usage." }
+            "post": { "$ref": "#/$defs/maybeInt", "description": "Tokens it kept: what its model sees next, until its next usage." },
+            "held": { "$ref": "#/$defs/held", "description": "The files its agent holds right after it, from the rows it kept (the entities' held); null when it doesn't say what it kept. Absent where holdings aren't followed. Additive in schema 1." }
           } },
         { "type": "object", "additionalProperties": false,
           "required": ["seq", "t", "harness", "schema", "agent", "name", "parent", "kind", "msg", "model", "tokens"],

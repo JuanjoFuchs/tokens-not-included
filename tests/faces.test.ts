@@ -2,7 +2,7 @@
 // was all generic workers. The world gives each such agent a cast character to be drawn as, the same one every time, the HD
 // ones first, nobody's twice, and a character's own agent before anyone who wears it.
 import { describe, expect, it } from "vitest";
-import { assignFaces, castFrom, faceOrder, NO_CAST, type Cast } from "../src/server/faces";
+import { agentName, assignFaces, castFrom, faceOrder, NO_CAST, type Cast } from "../src/server/faces";
 import { newWorldMemory, restored, snapshotOf, step } from "../src/server/world";
 import { RETAIN_S } from "../src/server/kinds";
 import type { AgentState } from "../src/server/agents";
@@ -89,6 +89,62 @@ describe("the faces after a document", () => {
   });
   it("with no cast there are no faces", () => {
     expect([...faces(["a 1111"], undefined, NO_CAST, new Map([["a 1111", "vega"]]))]).toEqual([]);
+  });
+});
+
+// (a session started for an agent was titled with its name and its task; taken whole, the title was a stranger, drawn as
+// another character, and as yet another with the next task)
+describe("a session titled for an agent is that agent, whatever its task", () => {
+  it("the agent's name is the one word before the title's first colon, in small letters; any other lane is its own", () => {
+    expect(agentName("Vega: fix the bunks")).toBe("vega");
+    expect(agentName("vega : the release: part 2")).toBe("vega");
+    expect(agentName("vega")).toBe("vega");
+    expect(agentName("shop-API a1b2")).toBe("shop-API a1b2");
+    expect(agentName("Fix the login: part 2")).toBe("Fix the login: part 2");
+    expect(agentName(": odd")).toBe(": odd");
+  });
+  it("titled for a character: drawn as that character, and its title does not change it", () => {
+    for (const title of ["Vega: fix the bunks", "Vega: the release", "vega: x", "VEGA:y"]) expect(faces([title]).get(title), title).toBe("vega");
+  });
+  it("a new task is the same character: the session before it gone, the next one titled anew", () => {
+    const held = faces(["Vega: fix the bunks", "a 1111"]);
+    held.delete("Vega: fix the bunks");                       // (the world forgot it: forgetLanes)
+    faces(["Vega: the release", "a 1111"], undefined, CAST, held);
+    expect(held.get("Vega: the release")).toBe("vega");
+  });
+  it("titled for an agent with no character: one order of the cast, its name's, so one face for every task", () => {
+    expect(faceOrder("Tester: check the build", CAST)).toEqual(faceOrder("tester", CAST));
+    expect(faceOrder("Tester: the next check", CAST)).toEqual(faceOrder("tester", CAST));
+    expect(faces(["Tester: check the build"]).get("Tester: check the build")).toBe(faces(["Tester: the next check"]).get("Tester: the next check"));
+  });
+  it("whoever wore the character's face moves to its next free one when the titled session comes", () => {
+    const held = faces(["a 1111"]);
+    const worn = held.get("a 1111")!, title = `${worn[0].toUpperCase()}${worn.slice(1)}: its own task`;
+    faces(["a 1111", title], undefined, CAST, held);
+    expect(held.get(title)).toBe(worn);
+    expect(held.get("a 1111")).toBe(faceOrder("a 1111", CAST).find((f) => f !== worn));
+  });
+  it("the agent of that very name comes first, here or asleep on the roster: the titled session takes another face", () => {
+    const here = faces(["vega", "Vega: fix the bunks"]);
+    expect(here.has("vega")).toBe(false);
+    expect(here.get("Vega: fix the bunks")).not.toBe("vega");
+    expect(faces(["Vega: fix the bunks"], ["Vega: fix the bunks", "vega"]).get("Vega: fix the bunks")).not.toBe("vega");
+    // (and one that was the character gives it up when its owner comes)
+    const held = faces(["Vega: fix the bunks"]);
+    faces(["Vega: fix the bunks", "vega"], undefined, CAST, held);
+    expect(held.get("Vega: fix the bunks")).not.toBe("vega");
+  });
+  it("two sessions titled for one character: the first by name is it, the other takes a face of its own, none twice", () => {
+    const held = faces(["Vega: b", "Vega: a"]);
+    expect(held.get("Vega: a")).toBe("vega");
+    expect(held.get("Vega: b")).not.toBe("vega");
+    expect(CAST.names).toContain(held.get("Vega: b"));
+  });
+  it("the world's agent carries it as its face, its name still its title", () => {
+    const w = step(newWorldMemory(), doc(100, ["Vega: fix the bunks", "lyra"]), [], CAST);
+    const by = Object.fromEntries(w.agents.map((a) => [a.lane, a]));
+    expect(by["Vega: fix the bunks"].face).toBe("vega");
+    expect("face" in by.lyra).toBe(false);
   });
 });
 

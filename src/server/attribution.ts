@@ -45,7 +45,7 @@ export const PRICES: Record<string, Rates & { long?: Rates & { over: number } }>
 /** A message's cost, dollars, at its model's list price (a long prompt's, where the model prices one apart); null for a
  * model the table doesn't price. */
 export function priceOf(model: string | null | undefined, t: Tokens): number | null {
-  const m = model ? PRICES[model] : undefined;
+  const m = model ? PRICES[model.replace(/-\d{8}$/, "")] : undefined;   // (a dated id is its model)
   if (!m) return null;
   const r = m.long && t.input + t.cache_read + t.cache_write_5m + t.cache_write_1h > m.long.over ? m.long : m;
   return (t.input * r.input + t.output * r.output + t.cache_read * r.cache_read + t.cache_write_5m * r.cache_write_5m + t.cache_write_1h * r.cache_write_1h) / 1e6;

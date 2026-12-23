@@ -5,6 +5,7 @@ import { startFrames } from "./frames";
 import { hintFor, isLive } from "./hint";
 import { barPlace, followPlace, NO_INSETS, parseInsets, type Insets } from "./insets";
 import { Latest, Stopped } from "./latest";
+import { phoneStills } from "./load-order";
 import { mark } from "./marks";
 import { mountRoster } from "./roster";
 import { due, parseWorld, sequence, worldModel, type World } from "./world";
@@ -66,11 +67,13 @@ document.addEventListener("visibilitychange", rest);
 rest();
 
 // THE BAR COMES FIRST: who's here shouldn't wait for the colony's art
-const [own, hues]: [{ characters?: string[] } | null, Record<string, string>] = await Promise.all([
+const [own, hues]: [{ characters?: string[]; phone?: string[] } | null, Record<string, string>] = await Promise.all([
   fetch("./cast/colony.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   fetch("./cast/roster.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
 ]);
-const roster = mountRoster({ follow: (lane) => view?.follow(lane), following: () => view?.following() ?? null }, new Set<string>(own?.characters ?? []));
+// (a narrow frame's stills at half size, decided once here, so the bar and the colony fetch the one file: ./load-order.ts)
+const phone = phoneStills(innerWidth, innerHeight, own?.phone ?? []);
+const roster = mountRoster({ follow: (lane) => view?.follow(lane), following: () => view?.following() ?? null }, new Set<string>(own?.characters ?? []), phone);
 mark("bar");
 let leaving = false;     // a reload aborts the poll in flight, which is no error (e2e, 2 runs of 3)
 addEventListener("pagehide", () => { leaving = true; });
@@ -195,7 +198,7 @@ const firstPoll = poll();
 
 // (no wait for the faces: the colony's art no longer holds this thread as it loads, so the bar fills beside it; and the
 // private colony.json read above is handed over, not asked for again, as the art's is from the boot)
-view = await mount(document.getElementById("colony")!, own, boot);
+view = await mount(document.getElementById("colony")!, own && { ...own, phone_now: [...phone] }, boot);
 await firstPoll;
 view.setInsets(glass); placeBar();   // (the glass posted while it loaded, and the bar's height, before the first fit is kept)
 mark("mounted");

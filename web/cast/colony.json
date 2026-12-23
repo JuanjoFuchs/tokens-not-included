@@ -1,6 +1,7 @@
 {
  "characters": [
   "altair",
+  "arcturus",
   "atlas",
   "bellatrix",
   "capella",
@@ -26,6 +27,7 @@
  ],
  "acts": [
   "altair",
+  "arcturus",
   "atlas",
   "bellatrix",
   "capella",
@@ -68,6 +70,23 @@
  ],
  "act_have": {
   "altair": [
+   "talk",
+   "nod",
+   "listen",
+   "speak",
+   "post",
+   "draw",
+   "photograph",
+   "aim",
+   "read",
+   "crank",
+   "radio_listen",
+   "radio_talk",
+   "think",
+   "vread",
+   "vwrite"
+  ],
+  "arcturus": [
    "talk",
    "nod",
    "listen",
@@ -461,6 +480,7 @@
  },
  "hd": [
   "altair",
+  "arcturus",
   "atlas",
   "bellatrix",
   "capella",
@@ -485,6 +505,7 @@
   "vela"
  ],
  "keep_magenta": [
+  "arcturus",
   "bellatrix",
   "capella",
   "deneb",
@@ -582,6 +603,36 @@
   "vela": [
    1.05,
    1.05
+  ],
+  "arcturus": [
+   1.0,
+   1.05
   ]
- }
+ },
+ "phone": [
+  "altair",
+  "arcturus",
+  "atlas",
+  "bellatrix",
+  "capella",
+  "castor",
+  "deneb",
+  "dexter",
+  "draco",
+  "genie",
+  "hubble",
+  "kepler",
+  "lyra",
+  "magnus",
+  "mira",
+  "nova",
+  "orion",
+  "phoenix",
+  "polaris",
+  "pollux",
+  "rigel",
+  "sirius",
+  "vega",
+  "vela"
+ ]
 }

@@ -61,12 +61,12 @@ describe("the agent-state document (AC1)", () => {
           doing: { tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1584783995.0, open: true },
           recent: [{ tool: "Edit", target: "D:/repo/src/app.ts", repo: "repo", note: null, command: null, sub: null, op: "write", t: 1584783995.0, open: true },
             { tool: "Bash", target: null, repo: null, note: null, command: "command-bridge", sub: "brief", op: null, t: 1584783980.0, open: false }],
-          voice: null, briefing: { with: "worker-b", dir: "to", t: 1584783980.0, said: 1584783980.0 }, jobs: [], context: null,
+          voice: null, briefing: { with: "worker-b", dir: "to", t: 1584783980.0, said: 1584783980.0 }, jobs: [], waits: [], context: null,
           // (no sub-agent in it: its own session is the lane's word, and it has no copies)
           own: { activity: "working", since: 1584783990.0 }, subs: [] },
         { lane: "worker-b", up: true, lead: null, leads: true, activity: "idle", since: 1584783900.0, doing: null, recent: [],
-          voice: "listening", briefing: { with: "worker-a", dir: "from", t: 1584783980.0 }, jobs: [], context: null, own: { activity: "idle", since: 1584783900.0 }, subs: [] },
-        { lane: "worker-c", up: false, lead: "worker-b", leads: false, activity: "idle", since: 1584774000.0, doing: null, recent: [], voice: null, briefing: null, jobs: [], context: null,
+          voice: "listening", briefing: { with: "worker-a", dir: "from", t: 1584783980.0 }, jobs: [], waits: [], context: null, own: { activity: "idle", since: 1584783900.0 }, subs: [] },
+        { lane: "worker-c", up: false, lead: "worker-b", leads: false, activity: "idle", since: 1584774000.0, doing: null, recent: [], voice: null, briefing: null, jobs: [], waits: [], context: null,
           own: { activity: "idle", since: 1584774000.0 }, subs: [] },
       ],
     });
@@ -81,11 +81,11 @@ describe("the agent-state document (AC1)", () => {
   });
 
   it("carries every field and nothing of TNI: no floor, station, art or pose", () => {
-    const allowed = new Set(["t", "agents", "lane", "up", "lead", "leads", "activity", "since", "doing", "recent", "voice", "briefing", "jobs", "context",
+    const allowed = new Set(["t", "agents", "lane", "up", "lead", "leads", "activity", "since", "doing", "recent", "voice", "briefing", "jobs", "waits", "context",
       "tool", "target", "repo", "note", "command", "sub", "op", "open", "with", "dir", "said", "own", "subs", "id", "started"]);
     const keys = (o: unknown): string[] => (o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => [...(Array.isArray(o) ? [] : [k]), ...keys(v)]) : []);
     expect(keys(doc).filter((k) => !allowed.has(k))).toEqual([]);
-    for (const rec of doc.agents) expect(Object.keys(rec).sort()).toEqual(["activity", "briefing", "context", "doing", "jobs", "lane", "lead", "leads", "own", "recent", "since", "subs", "up", "voice"]);
+    for (const rec of doc.agents) expect(Object.keys(rec).sort()).toEqual(["activity", "briefing", "context", "doing", "jobs", "lane", "lead", "leads", "own", "recent", "since", "subs", "up", "voice", "waits"]);
     for (const d of [doc.agents[0].doing!, ...doc.agents[0].recent]) expect(Object.keys(d).sort()).toEqual(["command", "note", "op", "open", "repo", "sub", "t", "target", "tool"]);
   });
 
@@ -234,6 +234,42 @@ describe("listeners are not work (test_fleet_work.py)", () => {
   });
   // test_a_listener_stays_excluded_inside_the_six_hours
   it("a listener stays excluded inside the six hours", () => expect(activity(bg("toolu_H3", "tail -f /tmp/build.log", NOW - 3 * 3600), "done")).toBe("idle"));
+});
+
+// ITS OPEN BACKGROUND WAITS: a lane whose only background calls wait (a voice watch, a server) shows no job, so a reader of
+// the document could not tell it listening from gone quiet. Each is listed beside the jobs, shaped as one, until the
+// harness ends it, and is never work
+describe("open background waits, beside the jobs", () => {
+  const watch = bg("toolu_W1", "command-bridge watch --lane kepler --context --background", NOW - 600);
+  const waits = (lines: string[], herdr: Record<string, string> = { kepler: "idle" }) => lane(session("kepler", lines), herdr, NOW, ROSTER);
+  it("a background watch is an open wait, no job, and no work", () =>
+    expect(waits(watch)).toMatchObject({ activity: "idle", jobs: [], waits: [{ tool: "Bash", command: "command-bridge", sub: "watch", t: NOW - 600 }] }));
+  it("a background server that only serves is one too", () =>
+    expect(waits(bg("toolu_W2", "python -m http.server 8000", NOW - 300)).waits).toEqual([{ tool: "Bash", command: "http.server", sub: null, t: NOW - 300 }]));
+  it("a Monitor is one too, with no background flag, until its notice", () => {
+    const mon = [use("toolu_M1", "Monitor", { command: "tail -f build.log" }, NOW - 120), result("toolu_M1", NOW - 119, "Monitor started with ID: b1.")];
+    expect([waits(mon).waits, waits([...mon, notified("toolu_M1", NOW - 5)]).waits]).toEqual([[{ tool: "Monitor", command: null, sub: null, t: NOW - 120 }], []]);
+  });
+  it("a background job that works is a job, never a wait", () =>
+    expect(waits(bg("toolu_W3", "python long_eval.py", NOW - 60), { kepler: "done" })).toMatchObject({ jobs: [{ command: "long_eval.py" }], waits: [] }));
+  it("a foreground watch is no background wait", () =>
+    expect(waits([use("toolu_W4", "Bash", { command: "command-bridge watch --lane kepler" }, NOW - 30)]).waits).toEqual([]));
+  it("ends at its notice, by its call or by its task id", () => {
+    const byTask = JSON.stringify({ type: "user", timestamp: iso(NOW - 5), message: { content: "<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n</task-notification>" } });
+    expect([waits([...watch, notified("toolu_W1", NOW - 5)]).waits, waits([...watch, byTask]).waits]).toEqual([[], []]);
+  });
+  it("ends at a TaskStop of it", () =>
+    expect(waits([...watch, use("toolu_S1", "TaskStop", { task_id: "b1" }, NOW - 9), result("toolu_S1", NOW - 8)]).waits).toEqual([]));
+  it("ends when its harness exits", () =>
+    expect(waits([...watch, JSON.stringify({ type: "cost-state", sessionId: "s1" })]).waits).toEqual([]));
+  it("is listed only while its pane is up, and only inside the job window", () => {
+    expect(waits(watch, { magnus: "working" })).toMatchObject({ up: false, waits: [] });
+    expect(waits(bg("toolu_W5", "command-bridge watch --lane kepler", NOW - 21601)).waits).toEqual([]);
+  });
+  it("lets no command text out: its program and subcommand only", () => {
+    const out = gather({ now: NOW, sessions: [session("kepler", bg("toolu_W6", "command-bridge watch --lane SECRETWORD", NOW - 60))], herdr: { kepler: "idle" }, bridge: ROSTER });
+    expect(JSON.stringify(out)).not.toContain("SECRETWORD");
+  });
 });
 
 describe("background jobs (test_fleet_work.py)", () => {
@@ -396,9 +432,12 @@ describe("watching is waiting, every other call and result is work (test_fleet_w
     expect(magnus(6, t + 10)).toBe("working");                  // mid-turn, the watch already running: herdr's working stands
     const woken = [...lines, notice("toolu_9UQsJq", "b0000job2", NOW)];   // the watch returns: a turn handed back
     expect(lane(session("magnus", woken, [], true), { magnus: "working" }, NOW + 1, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
-    // answered with no new watch: the ended watch parks nothing, and herdr's working stands
+    // answering, with no new watch: the ended watch parks nothing, and herdr's working stands while its turn is open
+    const answering = [...woken, said(NOW + 2, "tool_use", [{ type: "text", text: "…" }])];
+    expect(lane(session("magnus", answering, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
+    // (its reply ending the turn is the turn over, with or without the harness's `turn_duration` after it: idle)
     const answered = [...woken, said(NOW + 2, "end_turn", [{ type: "text", text: "…" }])];
-    expect(lane(session("magnus", answered, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("working");
+    expect(lane(session("magnus", answered, [], true), { magnus: "working" }, NOW + 3, parseBridge({ lanes: ["magnus"] })).activity).toBe("idle");
   });
   it("the watch result does not count as work", () => expect(activity([watch, result("toolu_w1", NOW - 1)], null)).toBe("idle"));
   // Two rules: a turn open in its own log is working even when herdr has called it over,

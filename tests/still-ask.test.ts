@@ -28,12 +28,15 @@ describe("one download per art file", () => {
 
 describe("the roster asks for the stills on the first world, and the colony's load is the same file", () => {
   it("the roster's face asks for the lane's still through artBlob, at high priority", () => {
-    expect(src("roster.ts")).toContain("artBlob(own ? `./cast/char-${lane}.webp` : `./art/workers-${look}.webp`, \"high\")");
+    expect(src("roster.ts")).toContain("artBlob(p.file, \"high\")");
+    expect(src("agent-bar.ts")).toContain("own ? { file: `./cast/${still(`char-${character}.webp`)}`");
   });
+  // (both name the file through stillFile with the one phone set main.ts decides, so on a narrow frame they share the
+  // phone still's download and elsewhere the full one's)
   it("the colony loads a character's still from ./cast/ under the same name, so art.ts shares the one download", () => {
     const colony = src("colony.ts"), clock = src("clock.ts");
     expect(colony).toContain('const BASE = "./art/", PRIVATE = "./cast/";');
-    expect(colony).toContain("spriteTexture((ownArt(n) ? PRIVATE : BASE) + n,");
+    expect(colony).toContain("spriteTexture(ownArt(n) ? PRIVATE + (file ?? stillFile(n, phone)) : BASE + n,");
     expect(colony).toMatch(/const bitmapOf = \(url, upsideDown\) => \{[^\n]*\r?\n\s*return artBlob\(url\)/);
     expect(clock).toContain("[`c-${lane}`, `char-${lane}.webp`]");
   });

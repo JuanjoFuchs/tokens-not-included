@@ -1,5 +1,6 @@
 import { configDefaults, defineConfig } from "vitest/config";
 import { pythonFiles } from "./tests/python-tier";
+import { LOCAL_DRIVES } from "./tests/drive-table";
 
 // THE FAST TIER'S TIME LIMIT CATCHES A HANG, NOTHING ELSE (load timeouts were every one fixed work, none a hang): its tests do a set amount of work on fixtures and wait on no clock, so vitest's 5 s default only
 // ever said the machine was busy (hooks at below-normal priority while the machine was in use). 30 s still catches a hang. A test that
@@ -11,5 +12,5 @@ import { pythonFiles } from "./tests/python-tier";
 // node_modules/.vitest-cache, so worktrees that share one node_modules shared one cache too, grown by every branch and never
 // pruned (2.34 GB, 63 thousand files). In the checkout, gitignored, it goes with the checkout
 export default defineConfig({ test: { include: ["tests/*.test.ts"], exclude: [...configDefaults.exclude, ...pythonFiles(import.meta.dirname)],
-  globalSetup: ["tests/temp-root.ts"], setupFiles: ["tests/no-network.ts"], testTimeout: 30_000, env: { TNI_TOOLS: "none" },
+  globalSetup: ["tests/temp-root.ts"], setupFiles: ["tests/no-network.ts"], testTimeout: 30_000, env: { TNI_TOOLS: "none", TNI_DRIVE_TYPES: LOCAL_DRIVES },
   fsModuleCachePath: `${import.meta.dirname}/.vitest-cache` } });

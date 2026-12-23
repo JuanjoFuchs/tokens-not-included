@@ -12,8 +12,83 @@
 /** One bin: its start (epoch s), lines added, lines removed, commits. */
 export type GitBin = [number, number, number, number];
 export interface GitFloor { bins: GitBin[]; commits: number; added: number; removed: number }
-/** What /world sends: `now` the time the bins were read at; `big` the shared scale. */
-export interface PageGit { now: number; bin_s: number; span_s: number; big: number; floors: Record<string, GitFloor> }
+/** A repo floor's state (src/server/gitstate.ts): dirty files over its met worktrees, its branches' commits not pushed and
+ *  not pulled (as of the last fetch), conflicts, a merge or rebase under way. */
+export interface GitFloorState { modified: number; untracked: number; conflicts: number; ahead: number; behind: number; op: "merge" | "rebase" | null }
+export type GitMark = "conflict" | "modified" | "untracked";
+export interface PageGitState { floors: Record<string, GitFloorState>; stations: Record<string, GitMark> }
+/** What /world sends: `now` the time the bins were read at; `big` the shared scale; `state` each repo floor's state and its
+ *  stations' marks (live only: a contract scene has none). */
+export interface PageGit { now: number; bin_s: number; span_s: number; big: number; floors: Record<string, GitFloor>; state?: PageGitState }
+
+// THE REPO STATE BESIDE THE CHART (JJ: "in the stations that represent files [there] should have somehow a way to ...
+// understand if they are uncommitted" · "in the repo floors I'd like to understand how many files in total are dirty? ...
+// How many commits are unpushed? ... upstream commits that haven't come, if there are conflicts, all of those stats" ·
+// "Those stats should live in the git overlay"): a mark on each dirty station, and a row of the floor's numbers.
+/** A dirty station's mark: amber for a change, slate for an untracked file, the chart's red for a conflict. */
+export const MARK_COLOR: Record<GitMark, string> = { modified: "#fbbf24", untracked: "#94a3b8", conflict: "#f43f5e" };   // (the chart's RED)
+/** A mark's side, world px, and how far in from its station's top-right corner it sits. */
+export const MARK_PX = 18, MARK_INSET = 6;
+
+/** The stations to mark: each drawn one (`drawn`, the page's spots) the state marks, with its colour. */
+export const stationMarks = (state: PageGitState | undefined, drawn: (key: string) => boolean) =>
+  Object.entries(state?.stations ?? {}).filter(([k]) => drawn(k)).map(([key, mark]) => ({ key, mark, color: MARK_COLOR[mark] }));
+
+/** A floor's row of numbers on the overlay: dirty files (changed and untracked together), unpushed, unpulled, conflicts, and
+ *  a merge or rebase under way. Every number shown, a zero too, so a clean floor reads as clean. */
+export const stateRow = (s: GitFloorState) =>
+  [`${s.modified + s.untracked} dirty`, `↑${s.ahead} unpushed`, `↓${s.behind} unpulled`, `${s.conflicts} conflict${s.conflicts === 1 ? "" : "s"}`,
+    ...(s.op ? [`${s.op} under way`] : [])].join(" · ");
+
+/** The row in short, for a room too narrow for the words: the same numbers, the words on the hover (`floorText`). */
+export const stateRowShort = (s: GitFloorState) =>
+  [`${s.modified + s.untracked} dirty`, `↑${s.ahead}`, `↓${s.behind}`, `${s.conflicts}✕`, ...(s.op ? [s.op] : [])].join(" ");
+
+// AT ANY ZOOM, READ ON A PHONE (the 390-wide shot: zoomed out, the row's letters were 4 px and the marks too small to see,
+// as overlay 8's plates once were, ./power.ts powerSizes): the row's line and the marks keep a floor in screen px, and
+// a room too narrow for the full row shows it short, its words on the hover.
+/** The row's height and the marks' side in world units at their own size; the row's canvas is drawn at ROW_PX tall. */
+export const ROW_WORLD = 36, ROW_PX = 36, MARK_MIN_PX = 12;
+/** A row's width in world units for `chars` letters at height `h`: its canvas is 15 px a letter and 24 more, ROW_PX tall. */
+export const rowWidth = (chars: number, h: number) => (h * (chars * 15 + 24)) / ROW_PX;
+export interface GitStateSizes { rowH: number; mark: number; drop: number }
+/** Overlay 9's state sizes in world units at `k` screen px a world unit: each its world size, or its floor in px when that
+ *  is bigger (`rowMinPx`, the page's label line, as overlay 8's plates take it); and how far under the room's ceiling the
+ *  row's top sits, below the floor's name plate, which grows to the same line floor. */
+export function gitStateSizes(k: number, rowMinPx: number): GitStateSizes {
+  const at = (world: number, px: number) => Math.max(world, px / k);
+  return { rowH: at(ROW_WORLD, rowMinPx), mark: at(MARK_PX, MARK_MIN_PX), drop: at(62, 2.4 * rowMinPx) };
+}
+/** Whether a zoom has moved those sizes by more than 5%, so the state is drawn again (as `powerResized` does for 8). */
+export function gitStateResized(drawn: GitStateSizes | null, k: number, rowMinPx: number): boolean {
+  if (!drawn) return false;
+  const now = gitStateSizes(k, rowMinPx);
+  return (Object.keys(now) as (keyof GitStateSizes)[]).some((p) => Math.abs(now[p] - drawn[p]) > 0.05 * drawn[p]);
+}
+/** WHERE THE ROW'S RIGHT EDGE STANDS, world x: in from the room's right wall, or in from the screen's right edge when the
+ *  wall is off screen (a phone's view centres on the ladder, and the floor's name plate is kept on screen the same way), so
+ *  the row is never cut off. Set each frame, as the view pans. */
+export const rowRightX = (roomRight: number, viewRight: number, margin: number) => Math.min(roomRight - 40, viewRight - margin);
+
+/** The width the row has, world units: from past the wing's last station (`stationRights`, each station's right edge; the
+ *  ladder's side, `wingLeft`, with none) to the row's own right edge (`rightX`, rowRightX: the wall, or the screen's edge on
+ *  a phone). The row is never laid across a station. */
+export const rowRoom = (rightX: number, wingLeft: number, stationRights: readonly number[]) =>
+  rightX - Math.max(wingLeft + 14, ...stationRights.map((r) => r + 12));
+
+/** The row with its numbers only, for the narrowest room: dirty files, unpushed, unpulled, conflicts. */
+export const stateRowCounts = (s: GitFloorState) => `${s.modified + s.untracked} ↑${s.ahead} ↓${s.behind} ${s.conflicts}✕`;
+
+/** THE ROW A ROOM SHOWS, AND ONLY ONE THAT FITS (at 390 px wide, zoomed: the short row, chosen because the full one
+ *  didn't fit, was never asked whether it did, and crossed the last station by 18 px): in full, else short, else its
+ *  numbers alone, the first that fits `avail` world units at height `h`; none when even those don't, the floor's state then
+ *  on its hover and its stations' marks. */
+export const stateRowFor = (s: GitFloorState, avail: number, h: number): string | null =>
+  [stateRow(s), stateRowShort(s), stateRowCounts(s)].find((t) => rowWidth(t.length, h) <= avail) ?? null;
+
+/** The floors overlay 9 draws on: those with a chart and those with a state, each once, the chart's first. */
+export const gitFloors = (git: Pick<PageGit, "floors" | "state">, hasRoom: (key: string) => boolean) =>
+  [...new Set([...Object.keys(git.floors), ...Object.keys(git.state?.floors ?? {})])].filter(hasRoom);
 
 /** A bar's share of its bin's width: thin, the rest the gap (JJ "the bars should be thinner"). */
 export const BAR_K = 0.3;
@@ -103,6 +178,11 @@ export const chartFloors = (git: Pick<PageGit, "floors">, hasRoom: (key: string)
 /** The repo floor at a height (W6): the one whose room spans `y`, between its floor and its ceiling; null between rooms. */
 export const floorAtY = (y: number, rooms: readonly { key: string; bottom: number; top: number }[]) => rooms.find((r) => y >= r.bottom && y <= r.top)?.key ?? null;
 
-/** A floor's hover: its name and its last 8 h. */
-export const floorText = (name: string, f: GitFloor, spanS = 8 * 3600) =>
-  `${name} · last ${Math.round(spanS / 3600)} h: ${f.commits} commit${f.commits === 1 ? "" : "s"} +${f.added.toLocaleString("en-US")} −${f.removed.toLocaleString("en-US")}`;
+/** A floor's hover: its name and its last 8 h; with its state, its dirty files split into changed and untracked, and
+ *  "unpulled" said to be as of the last fetch (nothing here fetches). A floor with a state and no chart says no commits. */
+export const floorText = (name: string, f: GitFloor | undefined, spanS = 8 * 3600, s?: GitFloorState) => {
+  const c = f ?? { commits: 0, added: 0, removed: 0 };
+  const chart = `${name} · last ${Math.round(spanS / 3600)} h: ${c.commits} commit${c.commits === 1 ? "" : "s"} +${c.added.toLocaleString("en-US")} −${c.removed.toLocaleString("en-US")}`;
+  if (!s) return chart;
+  return `${chart}\n${s.modified} changed · ${s.untracked} untracked · ${s.ahead} unpushed · ${s.behind} unpulled (as of the last fetch) · ${s.conflicts} conflict${s.conflicts === 1 ? "" : "s"}${s.op ? ` · a ${s.op} under way` : ""}`;
+};

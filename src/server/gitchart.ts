@@ -3,6 +3,7 @@
 // slower, 5-minute bars, 8 h across). Each repo floor's commits in the last 8 h, in 5-minute bins of lines added, lines
 // removed and commits, read from `git log --numstat` off the request path; the page only draws them (src/web/gitchart.ts).
 // Merge commits carry no numstat in git's log, so they count as commits with no lines, and no line is counted twice.
+import { gitRoot, runGit } from "./gitguard.js";
 
 /** The chart's span and its bars, seconds. */
 export const SPAN_S = 8 * 3600, BIN_S = 300;
@@ -69,12 +70,15 @@ export function charted<W extends { floors: readonly { key: string }[] }>(world:
 export const REFRESH_S = 60;
 
 /** A repo's log since `since` (epoch s), every branch (--all, each commit once by hash, so work shows
- * when committed), in LOG_FORMAT; run with no GIT_* of a hook's in its env, so it reads its own repo. */
+ * when committed), in LOG_FORMAT; run with no GIT_* of a hook's in its env, so it reads its own repo. Empty, and git never
+ * run, for a repo that is on a share, leads to one, or has a setting that isn't known (gitguard.ts). No signature is
+ * checked and no mailmap is read. */
 export async function gitLog(root: string, since: number): Promise<string> {
-  const { execFile } = await import("node:child_process");
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
-  return new Promise((ok) => execFile("git", ["-C", root, "log", "--all", "--numstat", LOG_FORMAT, `--since=@${Math.floor(since)}`],
-    { env, maxBuffer: 64 * 1024 * 1024, windowsHide: true }, (err, out) => ok(err ? "" : out)));
+  const at = await gitRoot(root);
+  if (at === null) return "";
+  // (0: no time limit; a big repository's first log can take long, and one is read at a time)
+  const log = await runGit(at, ["-C", at, "log", "--all", "--numstat", "--no-show-signature", "--no-mailmap", LOG_FORMAT, `--since=@${Math.floor(since)}`], {}, 0);
+  return log.code === 0 ? log.out : "";
 }
 
 /**

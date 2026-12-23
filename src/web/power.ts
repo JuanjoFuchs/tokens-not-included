@@ -307,7 +307,19 @@ export const perHour = (usd: number, windowS: number) => (windowS > 0 ? (usd * 3
 export const perHourLabel = (perH: number) => `$${perH.toFixed(2)}/h`;
 
 /** The power the page is sent: each drawn station's spend over `window_s`. */
-export interface PagePower { window_s: number; stations: Record<string, { usd: number; calls: number; by: Record<string, number> }> }
+/** `unpriced`: the new tokens of models with no list price, by model; absent from an older server or a fixture. */
+export interface PagePower { window_s: number; stations: Record<string, { usd: number; calls: number; by: Record<string, number> }>; unpriced?: Record<string, number> }
+
+const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e5 ? `${Math.round(n / 1e3)}k` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : `${Math.round(n)}`);
+/** WHAT OVERLAY 8's FIGURES LEAVE OUT, in one line: the tokens of models with no price, the biggest two named; null when there
+ *  are none. A price is never guessed, so without this line the figures would just read low. */
+export function unpricedLine(power: Pick<PagePower, "unpriced"> | null | undefined): string | null {
+  const by = Object.entries(power?.unpriced ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  if (!by.length) return null;
+  const names = by.map(([m]) => m), rest = names.length - 2;
+  const who = rest > 0 ? `${names[0]}, ${names[1]} and ${rest} more` : names.join(" and ");
+  return `Not in these figures: ${short(by.reduce((s, [, n]) => s + n, 0))} tokens of ${who}, which ${by.length > 1 ? "have" : "has"} no price yet`;
+}
 
 export interface CableStop { x: number; color: string }
 export interface Drop { key: string; x: number; perH: number; color: string; label: string }

@@ -79,8 +79,9 @@ describe("overlay 9 on the page", () => {
     // (the axis's own group shown only with the chart's)
     expect(src).toMatch(/function placeGitAxis\(\) \{\r?\n    gitAxisG\.visible = gitG\.visible;/);
     expect(src).toMatch(/function sprite\(tex, w, h, x, yBase, z = STATION_Z\)/);
-    expect(src).toMatch(/const gitFloorAt = \(p\) => floorAtY\(p\.y, chartFloors\(/);
-    expect(src).toMatch(/card\.textContent = floorText\(k, f, model\.git\.span_s\)/);
+    // (its hover over a floor with a chart or a state, the state's numbers in it)
+    expect(src).toMatch(/const gitFloorAt = \(p\) => floorAtY\(p\.y, gitFloors\(/);
+    expect(src).toMatch(/card\.textContent = floorText\(k, f \|\| undefined, model\.git\.span_s, s \|\| undefined\)/);
     expect(src).toMatch(/if \(overlayView\(overlay, model\.power, model\.git\)\.git\) \{ showFloor\(px, py\); return; \}/);
   });
 

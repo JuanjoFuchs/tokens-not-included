@@ -8,8 +8,10 @@ import CHANNELS from "./channels.json";
 import type { Channel, Draft, Op, Outcome, Party, Waits } from "./contract.js";
 import { personDecided } from "./permission.js";
 import { fileAt, listens, parseCommand, ranFile, ransOf, unnamed } from "./reader.js";
-import { canonPath, cpLen, gitSubIn, inputLen, lookedPaths, normalizeStages, pyJsonLen, resultLen, shellSearches } from "./shell.js";
+import { canonPath, cpLen, gitSubIn, inputLen, lookedPaths, normalizeStages, pyJsonLen, readPaths, resultLen, shellSearches } from "./shell.js";
+import { declaresIn } from "./declared.js";
 import { TASK_OUTPUT } from "./kinds.js";
+import { peerOf } from "./peer.js";
 import { TOOLS } from "./tools.js";
 
 export const HARNESS = "claude-code";
@@ -328,7 +330,7 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   const t = Date.parse(o.timestamp) / 1000;
   if (!Number.isFinite(t)) return [];
   const out: Draft[] = [];
-  const message = (from: string, to: Party[], channel: Channel, chars: number | null): Draft => ({ ...base(t, "message"), from, to, channel, chars });
+  const message = (from: Party, to: Party[], channel: Channel, chars: number | null): Draft => ({ ...base(t, "message"), from, to, channel, chars });
   // its first record, or the first after its harness came back
   if (o.type !== "queue-operation" && (!st.started || st.down)) {
     st.started = true; st.down = false;
@@ -389,7 +391,8 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
       const name = String(b.name), inp = b.input && typeof b.input === "object" ? b.input : {}, id: string | null = b.id ?? null;
       const shell = SHELLS.has(name), command = shell ? String(inp.command ?? "") : "";
       const file = FILE_TOOLS[name], raw = file ? inp[file.key] : null;
-      const { runs, tails, ecos } = shell ? normalizeStages(command) : { runs: [], tails: [], ecos: [] };
+      // (a script's subcommand only when the script, found from the call's folder, declares it: declared.ts)
+      const { runs, tails, ecos } = shell ? normalizeStages(command, declaresIn(typeof o.cwd === "string" ? o.cwd : null)) : { runs: [], tails: [], ecos: [] };
       const rows = rowsOf(name, runs);
       // (an Agent call's flag is the string; a Monitor runs in the background with no flag, tests/monitor-waits.test.ts)
       const bg = inp.run_in_background === true || inp.run_in_background === "true" || BACKGROUND_TOOLS.has(name);
@@ -415,6 +418,17 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
         const f = fileAt(inp.path);
         if (f) { call.path = canonPath(f); call.op = "read"; }
       }
+      // EVERY FILE A SHELL LINE LOOKS AT REACHES THE STREAM (one stream feeds every view): each file its looking
+      // commands name that is there, whole, once, beside whatever else the line runs. Where the agent stands is still `path`,
+      // the first file of a line that does nothing but look; a pipe's later stage reads the stage before it, no file; and a
+      // background job's output file is that job's, never a read of its own, whatever else the line runs (shell.ts readPaths
+      // leaves out a redirect's target, an in-place edit and a search's pattern)
+      const ownOutput = (p: string) => { const k = TASK_OUTPUT.exec(p)?.[1]; return !!k && !!st.outputs?.[k]; };
+      // (once each: a Windows path by its letters whatever their case, as that system names one file so)
+      const once = new Set<string>();
+      const reads = shell ? readPaths(command, cwd0).filter((p) => !ownOutput(p)).map(fileAt).filter((f): f is string => !!f).map(canonPath)
+        .filter((p) => { const k = /^[A-Za-z]:/.test(p) ? p.toLowerCase() : p; if (once.has(k)) return false; once.add(k); return true; }) : [];
+      if (reads.length) call.reads = reads;
       if (tails.length) call.tails = tails;
       // THE TOOL EACH RUN STARTED, BY ITS ECOSYSTEM (shell.ts ecoTool): where Python's and Node's tools stand, for display;
       // only when one has one, by each run's index (`runs` stay fleet.py's)
@@ -553,14 +567,16 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   const results = Array.isArray(content) ? content.filter((b: any) => b?.type === "tool_result") : [];
   for (const b of results) {
     const id: string | null = b.tool_use_id ?? null, c = id ? st.calls[id] : undefined, chars = resultLen(b.content), text = textOf(b.content);
+    // A CALL ITS SESSION'S EXIT ALREADY ENDED: its late result is where the state forgets it (`abandoned` is deleted only
+    // here and by its seven-day trim), and it is kept neither as a second end (`closed` would drop that in the stream too)
+    // nor as a result read before its call (`early`: its call is gone, so it would wait there for nothing)
+    if (id && st.abandoned?.[id] !== undefined) { delete st.abandoned[id]; continue; }
     // (a background receipt is the harness's own result, which begins with it: a foreground command's output that only
     // quotes one, a log grep, is no receipt; read as one, its call stayed open for a notice that never came. And
     // only on a call launched in the background: output that begins with those words, a `cat` of one, is none either.
     // Every receipt in the live logs read was on a background call. A call not read, from before the window, goes by the text)
     const job = !c || c.bg ? /^\s*Command running in background with ID: (\w+)/.exec(text)?.[1] : undefined;
     const child = c && LAUNCHERS.has(c.tool) ? /agentId: (\w+)/.exec(text)?.[1] : undefined;
-    // a call its session's exit already ended: the harness's own result on its return is no second end, and no output
-    if (id && st.abandoned?.[id] !== undefined) { delete st.abandoned[id]; continue; }
     if (job && id) {
       st.jobs[job] = id;
       // (its output file is its own, after it ends too: a read of it is placed at this call, `output_of`)
@@ -595,6 +611,10 @@ function adaptOne(st: LogState, o: any, table: ChannelTable): Draft[] {
   }
   // WHAT A PERSON TYPED (or pasted): never a harness notice or a local command's echo, an interrupt or a meta record. A
   // sub-agent's prompts are its parent's (`spawn`, a `note`)
+  // ANOTHER SESSION'S MESSAGE, AS IT ARRIVED (peer.ts): a note to it from the sender's address, which the gatherer resolves
+  // to a session; who and when only, its words stay in the log
+  const peer = st.sub ? null : peerOf(o);
+  if (peer) out.push(message({ kind: "address", value: peer.from, ...(peer.name ? { name: peer.name } : {}), ...(peer.session ? { session: peer.session } : {}) }, [st.agent], "note", null));
   if (!results.length && !st.sub && !o.isMeta && !o.isCompactSummary) {
     const text = textOf(content);
     if (text && !HARNESS_TAG.test(text.trimStart()) && !text.includes("[Request interrupted by user")) out.push(message("person", [st.agent], "prompt", cpLen(text)));

@@ -65,8 +65,9 @@ describe("the loop", () => {
 describe("every step the frame draws, reported", () => {
   const frame = fn("frame");
   it("each sprite frame worked out from the clock asks for its next one, in the same block", () => {
+    // (the run and the climb are framed by the way moved, ./gait.ts: drawn every frame while they move, no clock to report)
     const steps = calls(frame, "Math.floor").filter(({ n }) => /\(now \+ o\.t0\)/.test(text(n)));
-    expect(steps.length).toBeGreaterThanOrEqual(4);
+    expect(steps.length).toBeGreaterThanOrEqual(3);
     for (const { n, up } of steps) {
       const reports = calls(block(up), "pace.at").filter(({ n: c }) => /^nextStep\(now \+ o\.t0, /.test(text(c.arguments[0])));
       expect(reports.length, `no report beside ${text(n)}`).toBeGreaterThan(0);
@@ -100,16 +101,26 @@ describe("every step the frame draws, reported", () => {
   });
 });
 
-describe("what moves smoothly draws every frame", () => {
-  const always = (outer: Node) => inside(outer).filter(({ n }) => n.type === "IfStatement" && calls(n.consequent, "pace.always").length).map(({ n }) => text(n.test));
-  it("a walk, a staged scene or a boot, the camera easing, the worm layer", () => {
-    const tests = always(fn("frame"));
-    for (const t of ["o.path.length", "staged || !w_.__ready", "Math.hypot(gx, gy) * view.k > 0.1", "wormG.visible"]) expect(tests).toContain(t);
+describe("what moves smoothly draws at the smooth rate, a staged scene every refresh", () => {
+  const marks = (outer: Node, callee: string) => inside(outer).filter(({ n }) => n.type === "IfStatement" && calls(n.consequent, callee).length).map(({ n }) => text(n.test));
+  it("a walk, the camera easing, the worm layer", () => {
+    const tests = marks(fn("frame"), "pace.always");
+    for (const t of ["o.path.length", "Math.hypot(gx, gy) * view.k > 0.1", "wormG.visible"]) expect(tests).toContain(t);
+  });
+  it("a staged scene or a boot keeps every refresh: it runs on its own clock", () => {
+    expect(marks(fn("frame"), "pace.everyRefresh")).toEqual(["staged || !w_.__ready"]);
   });
   it("a walk is judged after the frame's step, so an arrival that set off the next walk keeps walking", () => {
     const frame = fn("frame"), step = inside(frame).find(({ n }) => n.type === "IfStatement" && text(n.test) === "o.path.length" && !calls(n.consequent, "pace.always").length)!;
     const mark = inside(frame).find(({ n }) => n.type === "IfStatement" && text(n.test) === "o.path.length" && calls(n.consequent, "pace.always").length)!;
     expect(mark.n.start).toBeGreaterThan(step.n.end);
+  });
+});
+
+describe("the renderer's buffer", () => {
+  it("is one pixel per CSS pixel, whatever the screen's density", () => {
+    const set = calls({ start: 0, end: SRC.length } as Node, "renderer.setPixelRatio").map(({ n }) => text(n));
+    expect(set).toEqual(["renderer.setPixelRatio(1)"]);
   });
 });
 

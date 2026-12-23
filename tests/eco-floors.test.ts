@@ -3,8 +3,12 @@
 // showing (with one, it is a station on `$ commands`, as any command is); a script in a repository stays on that
 // repository's floor; anything else as before. Both readers carry the tool, and
 // `runs` (the totals) don't move.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gather, type AgentRecord, type Doing } from "../src/server/agents";
+import { declaresIn } from "../src/server/declared";
 import { doingOf } from "../src/server/builder";
 import { adaptLine, newLogState } from "../src/server/claude-code";
 import { newSession, parseCommand, readLine } from "../src/server/reader";
@@ -53,16 +57,25 @@ describe("where a Python or Node tool stands", () => {
   });
 });
 
-// THE THIRD LEVEL (JJ: "two, three levels deep"): a script's own subcommand, the plain word right after it, and only there
+// THE THIRD LEVEL (JJ: "two, three levels deep"): a script's own subcommand, the plain word right after it, and only there,
+// and only a verb the script declares (script-subs.test.ts holds that a typed word never leaves)
 describe("a script's own subcommand", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tni-eco-subs-"));
+  mkdirSync(join(dir, "tools"));
+  writeFileSync(join(dir, "tools", "notes.py"), "import argparse\ns = argparse.ArgumentParser().add_subparsers()\ns.add_parser('search')\ns.add_parser('graph')\n");
+  writeFileSync(join(dir, "tools", "x.js"), "switch (process.argv[2]) {\n  case \"build\": break;\n}\n");
+  const ok = declaresIn(dir);
   it("is the word right after the script: python tools/notes.py search is notes.py's search, node tools/x.js build is x.js's build", () => {
-    expect(normalizeStages("python tools/notes.py search \"floors\"").ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "search" });
-    expect(normalizeStages("node tools/x.js build --fast").ecos[0]).toEqual({ eco: "node", tool: "x.js", sub: "build" });
+    expect(normalizeStages("python tools/notes.py search \"floors\"", ok).ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "search" });
+    expect(normalizeStages("node tools/x.js build --fast", ok).ecos[0]).toEqual({ eco: "node", tool: "x.js", sub: "build" });
   });
   it("is never a path, a flag or a flag's value, nor anything deeper", () => {
     for (const line of ["python scripts/plant.py ../_plants/x.json", "python scripts/cloud_run.py --branch main", "python notes.py", "python notes.py Search", "python -m pytest tests"])
-      expect(normalizeStages(line).ecos[0]?.sub, line).toBeUndefined();
-    expect(normalizeStages("python tools/notes.py graph hubs").ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "graph" });
+      expect(normalizeStages(line, ok).ecos[0]?.sub, line).toBeUndefined();
+    expect(normalizeStages("python tools/notes.py graph hubs", ok).ecos[0]).toEqual({ eco: "python", tool: "notes.py", sub: "graph" });
+  });
+  it("is never a word the script doesn't declare", () => {
+    expect(normalizeStages("python tools/notes.py status", ok).ecos[0]).toEqual({ eco: "python", tool: "notes.py" });
   });
 });
 

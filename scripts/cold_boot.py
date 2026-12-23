@@ -26,12 +26,12 @@ Usage: python scripts/cold_boot.py [--checkout <dir>] [--runs 5] [--port 8788] [
        each at one of the cast's own calls in turn, so a world of twenty or so drawn agents can be timed
        --idle: the live page with no session at all, once its floors are in and it has settled: the whole browser's memory
        (USS) and CPU, and the workers the page runs (`idle_runs`), to weigh what a page that draws nobody pays
-       --phone: each run on a phone-like link and CPU (Lighthouse mobile: 150 ms RTT, 1.6 Mbit/s down, 750 kbit/s up,
-       CPU 4x slower), set through CDP on its fresh context; on a local link bandwidth costs nothing, so a saving in
-       bytes only shows here
+       --phone: each run on a phone-sized page (390x844) and a phone-like link and CPU (Lighthouse mobile: 150 ms RTT,
+       1.6 Mbit/s down, 750 kbit/s up, CPU 4x slower), set through CDP on its fresh context; on a local link bandwidth
+       costs nothing, so a saving in bytes only shows here
        --cpu-only: the phone's 4x CPU on an unthrottled link
        --trace <file> [--trace-tail <s>]: the first run's Chromium trace, kept <s> past the last agent; read it with
-       scripts/trace_readbacks.py (on readback-fix) for what read pixels back from the GPU
+       scripts/trace_readbacks.py for what read pixels back from the GPU
        --tail <s>: every run waits that long past its last agent before it is read
        --help: this text, and nothing run; any flag not named here is refused with it, nothing run either
        (the checkout must be built: npm run build there first; the script refuses a stale build)
@@ -103,6 +103,9 @@ PHONE = "--phone" in sys.argv
 # that load is not timed and not in the medians)
 STILLS, STILLS_DIR = int(arg("--stills", 0)), arg("--stills-dir", "")
 STILLS_SIZE = {"width": 390, "height": 844}
+# (each timed run's page: a phone run on a phone-sized page too, so it is fitted, and asks for its art, as a phone's is: the
+# link and CPU alone on a desktop-sized page asked for the full stills, never the phone's)
+RUN_SIZE = STILLS_SIZE if PHONE else {"width": 1920, "height": 1080}
 
 
 def still_paths(folder: str, label: str, n: int) -> list[tuple[int, str]]:
@@ -319,6 +322,14 @@ def stale(checkout):
     return f"the build is older than {len(newer)} source file(s)" if newer else None
 
 
+def rig_env(tmp, base):
+    """The environment the rig's server and gatherer run in: its own home and logs, its own gatherer port, and no herdr or
+    Command Bridge of the machine's. A RIG NEVER TOUCHES A LIVE SERVER: `TNI_BRIDGE` is `off` whatever the shell
+    says, so no running Command Bridge is asked."""
+    return {**base, "TNI_CLAUDE_DIRS": str(pathlib.Path(tmp) / "cfg"), "USERPROFILE": str(tmp), "HOME": str(tmp),
+            "TNI_AGENTS_PORT": str(APORT), "TNI_HERDR": "off", "TNI_BRIDGE": "off"}
+
+
 def main():
     why = stale(CHECKOUT)
     if why:
@@ -336,7 +347,7 @@ def main():
         (tmp / "cfg" / "projects" / "p").mkdir()
         for name, recs in logs.items():
             (tmp / "cfg" / "projects" / "p" / name).write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
-    env = {**os.environ, "TNI_CLAUDE_DIRS": str(tmp / "cfg"), "USERPROFILE": str(tmp), "HOME": str(tmp), "TNI_AGENTS_PORT": str(APORT), "TNI_HERDR": "off"}
+    env = rig_env(tmp, os.environ)
     node = shutil.which("node")
     if not node:
         print("refused: no node on PATH", file=sys.stderr)
@@ -375,7 +386,7 @@ def main():
                 still_errors: list[str] = []
                 print(json.dumps({"label": LABEL, "stills": stills_pass(b, url, still_errors), "page_errors": still_errors}), flush=True)
             for i in range(RUNS):
-                ctx = b.new_context(viewport={"width": 1920, "height": 1080})   # (a fresh context: nothing cached)
+                ctx = b.new_context(viewport=RUN_SIZE)   # (a fresh context: nothing cached)
                 page = ctx.new_page()
                 # (the page's own errors: a throw inside a draw skips what comes after it, and the timings alone can't say so)
                 page_errors: list[str] = []

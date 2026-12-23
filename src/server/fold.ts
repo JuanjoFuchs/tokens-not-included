@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import type { CommandTotal, CommitDir, Draft, Entity, EntitiesDoc, EntitiesNoTotalsDoc, EntityNoTotals, FileTotal, GenericEvent, HeldFile, LastCall, OpenCallInfo, PastFile, State, Waits } from "./contract.js";
 import { SCHEMA } from "./contract.js";
+import type { Main } from "./peer.js";
 
 /** Work this recent is working (Command Bridge's laneBusy, spec 002's WORK_RECENT_S). */
 export const WORK_RECENT_S = 20;
@@ -557,6 +558,12 @@ export class Fold {
     let best: Node | null = null;
     for (const n of this.nodes.values()) if (n.e.parent === null && n.e.name === name && (!best || n.e.started > best.e.started)) best = n;
     return best?.e.id ?? null;
+  }
+
+  /** Every main session the stream knows, for telling who sent a peer message (peer.ts `senderOf`): its name, when it last
+   *  did anything the stream saw, and whether it ended. */
+  mains(): Main[] {
+    return [...this.nodes.values()].filter((n) => n.e.parent === null).map((n) => ({ id: n.e.id, name: n.e.name, last: Math.max(n.e.started, n.e.since, n.e.last?.t ?? -Infinity), ended: n.e.ended !== null }));
   }
 
   /** Every main session's id and name. */

@@ -15,9 +15,11 @@ describe("a sheet that hangs degrades like a missing one", () => {
   it("never answers: null after the bound, so ready isn't held", async () => {
     expect(await orNullAfter(new Promise<string>(() => {}), 50)).toBeNull();
   });
-  it("the page's rest-sheet loads go through it (colony.ts)", () => {
+  it("the page's generic looks go through it; its floor sheets wait no longer than that either (colony.ts)", () => {
     const src = readFileSync(join(__dirname, "..", "src", "web", "colony.ts"), "utf8");
-    expect(src).toMatch(/restLoaded = [^\n]*\r?\n\s*\.then\(\(\) => Promise\.all\([^\n]*orNullAfter\(load\(n\), REST_LOAD_MS\)/);
+    expect(src).toMatch(/new LookBook\([^;]*orNullAfter\(load\(n\), REST_LOAD_MS\)/);
+    // (a floor sheet later than the bound is still drawn when it comes: tests/load-order.test.ts)
+    expect(src).toMatch(/restLoaded = [^\n]*\r?\n\s*\.then\(\(\) => Promise\.all\([^\n]*sheetLoad\(\(\) => load\(n\), [^\n]*, REST_LOAD_MS\)/);
   });
 });
 

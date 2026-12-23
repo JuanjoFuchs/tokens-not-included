@@ -67,13 +67,15 @@ tests/*	path=D:\\w	made up for the path readers' tests
 tests/*	path=D:\\work	made up for the path readers' tests
 tests/*	path=D:\\x	made up for the path readers' tests
 tests/*	path=d:\d	made up for the path readers' tests
-tests/*	path=E:/wt	made up for the path readers' tests
-tests/*	path=E:\\wt	made up for the path readers' tests
+tests/*	path=E:/trees	made up for the path readers' tests
+tests/*	path=E:\\trees	made up for the path readers' tests
 tests/*	path=e:\s	made up for the path readers' tests
 tests/*	path=Q:/made	made up for the path readers' tests
 tests/*	path=Q:/somewhere	made up for the path readers' tests
 src/server/reader.ts	path	comments showing the shapes of paths the reader parses, all made up
 src/server/shell.ts	path	comments showing the shapes of paths the shell parser reads, all made up
+src/server/program.ts	path=C:\\Windows	the Windows system folder, the fallback when SystemRoot isn't set
+scripts/colony_cost.py	path=C:\\Windows	the Windows system folder, the fallback when SystemRoot isn't set
 scripts/clone_check.py	path	the Windows system folder, for a plain PATH
 scripts/e2e.py	path	the Windows system folder, for a plain PATH
 scripts/fleet_patches.py	path	a made-up path in a docstring example

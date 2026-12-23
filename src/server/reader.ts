@@ -9,8 +9,12 @@ import type { FsCache } from "./fscache.js";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
-import { herdrHere } from "./herdr.js";
-import { codeOf, ecoTool, isInterpreter, normalizeCommand, openBodies, programOf, type Eco } from "./shell.js";
+import { herdrHere, systemHome } from "./herdr.js";
+import { desktopIds, peerOf, senderOf, type DesktopIds, type Main, type Peer } from "./peer.js";
+import { codeOf, ecoTool, isInterpreter, normalizeCommand, inFolder, openBodies, openShells, unwrapped, programOf, type Eco } from "./shell.js";
+import { declaresIn, isNetworkPath } from "./declared.js";
+import { installed } from "./program.js";
+import { gitdirLine, loggedExists, loggedHead, loggedPath, loggedStat } from "./logged-path.js";
 import { TOOLS, type NoteTyping } from "./tools.js";
 import { ACTIVE_S, AT_MAX_S, CMD_BOXES, MAX_OBJECTS, MAX_SUBS, RETAIN_S, SCRATCH_FLOOR, SCRATCH_PILE, SHARED_FLOOR, SHARED_MAX_SUBS, familyOf, fileKind, isAbsolutePath, scratchId, scratchThings, taskOutputId } from "./kinds.js";
 
@@ -22,6 +26,7 @@ const run = promisify(execFile);
 
 const WINDOW_S = 7 * 24 * 3600;     // what furnishes a floor: the last week's touches
 const PROMPTS_KEPT = 50;
+const PEERS_KEPT = 50;
 // its sub-agents are working when one of them wrote this recently, or its own Agent call is open: it stands at this station
 export const DELEGATE_S = 60;
 const IDLE_S = 180;                // idle only this long after its last work: a coffee grace
@@ -106,13 +111,8 @@ export function follows(command: string): boolean {
 
 /** A script that loops on a clock or forever, sleeping: by its first 8 KB, when it's a whole path that's there. */
 function scriptWaits(script: string): boolean {
-  if (!isAbsolute(script) || !existsSync(script)) return false;
-  try {
-    const fd = openSync(script, "r"), b = Buffer.alloc(8192), n = readSync(fd, b, 0, b.length, 0);
-    closeSync(fd);
-    const text = b.toString("utf8", 0, n);
-    return CLOCK_LOOP.test(text) || POLL_LOOP.test(text);
-  } catch { return false; }
+  const text = isAbsolute(script) ? loggedHead(script, 8192) : null;
+  return text !== null && (CLOCK_LOOP.test(text) || POLL_LOOP.test(text));
 }
 // fleet.py _is_wait: the agent parked in Command Bridge's watch, or a service it keeps up. Neither is work, even in flight
 // A WATCH ON PEOPLE TALKING PARKS: Command Bridge's watch (the user's words), and any watch a user's `TNI_TOOLS` names `park` (a
@@ -180,6 +180,8 @@ export interface Session {
   id: string; log: string; offset: number; name: string | null; cwd: string | null; last: number; tokens: number;
   touches: Record<string, Touch>; machines: Record<string, { n: number; t: number; cmd: string; sub: string; family: string }>; recent: LastTouch[]; lastWork: number; subLast: number;
   noteHold: (LastTouch & { until: number }) | null; brief: { to: string; t0: number; t: number } | null; prompts: number[]; bg: Record<string, number>; bgIds: Record<string, string>;
+  /** Messages other sessions sent it, as they arrived, whose sender isn't told yet (`Reader.heard`): who and when only. */
+  peers: Peer[];
   pending: Record<string, number>; waitOpen: Record<string, number>; agentCalls: Record<string, true>;
   /** Its first look's tail not all read yet: the rest comes out of the next ticks' budget. */
   catchUp?: boolean;
@@ -187,6 +189,9 @@ export interface Session {
   madeUpName?: boolean;
   /** For the gatherer (agents.ts), as fleet.py counts: a result is work too, and a sub-agent's open call is its parent's pending work. */
   lastResult: number; subPending: Record<string, number>; lastCall: Call | null; bgWhat: Record<string, Job>;
+  /** Its background calls that only wait (a watch, a follower, a server), by call id, from their start until the harness
+   *  ends them as it ends a job: no work, but the agent is listening, which a reader that sees only its jobs can't tell. */
+  bgWaits: Record<string, Job & { t: number }>;
   /** Which of its jobs (`bg`) a sub-agent started: while one runs, its sub-agents are at work (`subsAtWork`). */
   subBg: Record<string, true>;
   /** Its open launch calls run in the background: until the receipt, no job and no sub-agent at work (an `agentCalls` subset). */
@@ -284,8 +289,7 @@ export function noteKind(path: string, rel: string, typing: NoteTyping | null = 
   const otherwise = typing.otherwise ?? "note";
   if (typing.daily && DAILY.test(rel)) return typing.daily;
   const tags = typing.tags ?? {};
-  let head = "";
-  try { const fd = openSync(path, "r"), b = Buffer.alloc(1200), n = readSync(fd, b, 0, 1200, 0); closeSync(fd); head = b.toString("utf8", 0, n); } catch { return otherwise; }
+  const head = loggedHead(path, 1200) ?? "";
   if (head.startsWith("---")) {
     const m = /^tags:\s*(\[[^\]\n]*\]|\n(?:\s*-\s*.*\n?)+)/m.exec(head);
     for (const tag of m ? m[1].match(/[\w/-]+/g) ?? [] : []) if (Object.hasOwn(tags, tag)) return tags[tag];
@@ -296,22 +300,24 @@ export function noteKind(path: string, rel: string, typing: NoteTyping | null = 
 const CDS = new Set(["cd", "chdir", "pushd", "set-location", "sl"]);
 const SP = "\u0001";
 /** The file a shell call runs, from the folder its own record was made in, and only if it's there: a script that doesn't
- * exist is no station. Undefined when there's no telling. */
+ * exist is no station, and neither is one on a share, never looked at. Undefined when there's no telling. */
 export function ranFile(ran: string | undefined, cwd: string | null): string | undefined {
-  const path = !ran ? null : isAbsolute(ran) ? ran : cwd ? join(cwd, ran) : null;
-  return path && existsSync(path) ? resolve(path).replaceAll("\\", "/") : undefined;
+  const path = ran ? loggedPath(ran, cwd) : null;
+  return path && loggedExists(path) ? resolve(path).replaceAll("\\", "/") : undefined;
 }
-/** A path, if it names a file there now (never a folder), resolved, with forward slashes. */
+/** A path, if it names a file there now (never a folder, never one on a share), resolved, with forward slashes. */
 export function fileAt(p: string): string | undefined {
-  try { return isAbsolute(p) && statSync(p).isFile() ? resolve(p).replaceAll("\\", "/") : undefined; } catch { return undefined; }
+  return isAbsolute(p) && loggedStat(p)?.isFile() ? resolve(p).replaceAll("\\", "/") : undefined;
 }
-/** A shell line's command, by the first word that isn't plumbing; null for looking around. */
-export const parseCommand = (line: string): Command | null => parseCommands(line)[0] ?? null;
+/** A shell line's command, by the first word that isn't plumbing; null for looking around. `cwd`: the folder it ran in, where a
+ * relative script is found for the verbs it declares (declared.ts); with none, a script has no subcommand. */
+export const parseCommand = (line: string, cwd: string | null = null): Command | null => parseCommands(line, cwd)[0] ?? null;
 
 /** EVERY COMMAND OF A SHELL LINE, IN ORDER, each read as `parseCommand` reads its first (each stage takes
  * its own target): the file a chain's later command runs is its own. */
-export function parseCommands(line: string): Command[] {
+export function parseCommands(line: string, cwd: string | null = null): Command[] {
   const out: Command[] = [];
+  line = openShells(line);     // (a shell given its commands as text runs them: shell.ts, the contract's rule)
   // git's own -c isn't a shell's: splitting there lost the subcommand, and git got a station called "git". What a
   // here-string holds is words, not commands
   // ...and neither does a quoted string's: a line of prose inside quotes made floors called "private" and "sampler", and
@@ -337,13 +343,16 @@ export function parseCommands(line: string): Command[] {
     }
     // (a value's spaces are held as SP already: it was quoted)
     seg = seg.replace(/\$(\w+)/g, (m, n: string) => vars[n.toLowerCase()] ?? m);
-    const toks = seg.replace(/["']/g, " ").trim().split(/\s+/).filter((t) => t && t !== "&");
-    while (toks.length && /^[A-Za-z_]\w*=/.test(toks[0])) toks.shift();
+    const typedWords = seg.replace(/["']/g, " ").trim().split(/\s+/).filter((t) => t && t !== "&");
+    while (typedWords.length && /^[A-Za-z_]\w*=/.test(typedWords[0])) typedWords.shift();
+    // (past timeout, nice, nohup, env and a script that only sets up: shell.ts `unwrapped`, the contract's rule)
+    const { toks, dir: own } = unwrapped(typedWords);
     if (!toks.length || toks[0].startsWith("$")) continue;
     // A CD EARLIER ON THE LINE is where a relative script is (`cd D:/x && python <its relative path>`)
     // (its folder, not its flags: `Set-Location -Path X`, cmd's `cd /d X`)
     if (CDS.has(toks[0].toLowerCase())) { const to = toks.slice(1).find((x) => !/^-\w+$|^\/[a-z]$/i.test(x)); if (to) dir = to.replaceAll(SP, " "); continue; }
     // (a program's own name may have a space: `& 'D:/w/my shop/tools/serve me.ps1'`)
+    const from = inFolder(dir, own?.replaceAll(SP, " ") ?? null);
     const head = basename(toks[0].replaceAll("\\", "/")).toLowerCase().replace(/\.(exe|cmd|bat)$/, "").replaceAll(SP, " ");
     if (NOISE.has(head) || !CMD_NAME.test(head.replaceAll(" ", "-"))) continue;
     if (/[\\/]/.test(toks[0]) && !extname(toks[0]) && !/[\\/]bin[\\/][^\\/]+$/.test(toks[0])) continue;   // a folder, not a program
@@ -355,7 +364,9 @@ export function parseCommands(line: string): Command[] {
     const family = familyOf(cmd, word);
     if (!family) continue;      // shell plumbing (out-null, select-object) is no tool
     const lane = rest.indexOf("--lane");
-    const hasSub = HAS_SUBS.has(cmd) || /\.(py|ps1|js|sh)$/.test(cmd);
+    // (a script's word is its subcommand only when the table names the script or the script declares the word: shell.ts
+    // `scriptSub`, declared.ts; found from a cd earlier on the line, else the folder the call ran in)
+    const declares = declaresIn(from ? (cwd ? resolve(cwd, from) : from) : cwd);
     // THE FILE IT RUNS, AS TYPED (JJ: "commands that belong to a repo, that are files that are being executed from a
     // repo, should show in that repo"): the script, or a program named by its path. An interpreter is only how it runs, and
     // Command Bridge's shim stays its command: its watch station is where a lead listens
@@ -363,10 +374,14 @@ export function parseCommands(line: string): Command[] {
     const file = typed?.replaceAll(SP, " ");
     // (absolute by its own text, on any host: a log written on Windows names `D:/other/b.py`, which node's isAbsolute on
     // Linux or macOS reads as relative and would join onto the cd)
-    const ran = file && dir && !isAbsolutePath(file) ? `${dir.replace(/[\\/]+$/, "")}/${file}` : file;
+    const ran = file && from && !isAbsolutePath(file) ? `${from.replace(/[\\/]+$/, "")}/${file}` : file;
     // (the Python or Node tool it started, by the contract's one rule: shell.ts ecoTool, the words as typed)
-    const eco = ecoTool(head, toks.slice(1).map((t) => t.replaceAll(SP, " ")), inline);
-    out.push({ cmd, family, sub: hasSub && word !== cmd ? word : null, to: family === "bridge" && word === "brief" && lane >= 0 ? rest[lane + 1] ?? null : null, ...(ran ? { ran } : {}), ...(eco ? { eco } : {}) });
+    const eco = ecoTool(head, toks.slice(1).map((t) => t.replaceAll(SP, " ")), inline, declares);
+    // (a script's subcommand is only the word right after it, so a flag's value never is one: shell.ts takes the same)
+    const after = prog.rest[0];
+    const scriptVerb = !HAS_SUBS.has(cmd) && /\.(py|ps1|js|sh)$/.test(cmd) && !!file && after !== undefined && /^[a-z][a-z0-9-]*$/.test(after)
+      && declares(file, after) ? after : null;
+    out.push({ cmd, family, sub: HAS_SUBS.has(cmd) ? (word !== cmd ? word : null) : scriptVerb, to: family === "bridge" && word === "brief" && lane >= 0 ? rest[lane + 1] ?? null : null, ...(ran ? { ran } : {}), ...(eco ? { eco } : {}) });
   }
   return out;
 }
@@ -462,8 +477,8 @@ export function unnamed(cwd: string, id: string): string {
 }
 
 export function newSession(log: string): Session {
-  return { id: basename(log, ".jsonl"), log, offset: 0, name: null, cwd: null, last: 0, tokens: 0, touches: {}, machines: {}, recent: [], lastWork: 0, subLast: 0, noteHold: null, brief: null, prompts: [], bg: {}, bgIds: {}, pending: {}, waitOpen: {}, agentCalls: {},
-           lastResult: 0, subPending: {}, lastCall: null, bgWhat: {}, subBg: {}, bgLaunches: {}, calls: [], listenIds: {}, waitWork: 0, assistantT: 0, userSideT: 0, turnEndT: 0, subEnd: 0, jobEnd: 0, restartT: 0, stopped: {}, context: null,
+  return { id: basename(log, ".jsonl"), log, offset: 0, name: null, cwd: null, last: 0, tokens: 0, touches: {}, machines: {}, recent: [], lastWork: 0, subLast: 0, noteHold: null, brief: null, peers: [], prompts: [], bg: {}, bgIds: {}, pending: {}, waitOpen: {}, agentCalls: {},
+           lastResult: 0, subPending: {}, lastCall: null, bgWhat: {}, bgWaits: {}, subBg: {}, bgLaunches: {}, calls: [], listenIds: {}, waitWork: 0, assistantT: 0, userSideT: 0, turnEndT: 0, subEnd: 0, jobEnd: 0, restartT: 0, stopped: {}, context: null,
            subAgents: {}, ownWork: 0, ownJobEnd: 0 };
 }
 
@@ -492,7 +507,7 @@ export function readLine(s: Session, line: string, now: number, sub: boolean | s
   // A BACKGROUND JOB'S END: the harness names the tool call that started it, or only the job's own task id (an async
   // agent's notice names its agentId, sometimes beside another call's id; a `task_status` record names only `taskId`).
   // The task id comes from the launch receipt (`bgIds`), so any end that names either clears the job
-  const end = (id: string | undefined) => { if (id) { delete s.bg[id]; delete s.bgWhat[id]; delete s.subBg[id]; } };
+  const end = (id: string | undefined) => { if (id) { delete s.bg[id]; delete s.bgWhat[id]; delete s.subBg[id]; delete s.bgWaits[id]; } };
   // A COUNTED JOB'S END IS ITS AGENT'S LAST WORK, for an idle since (AC11 chunk 6): a job is
   // work while it runs, so an agent idle after it is idle from its end. A launch's end is its sub-agent's (`subEnd`)
   const jobOver = (id: string | undefined, t: number) => {
@@ -524,6 +539,7 @@ export function readLine(s: Session, line: string, now: number, sub: boolean | s
       const t = stamp(); if (Number.isFinite(t)) s.restartT = Math.max(s.restartT, t);
     }
     if (s.restartT) for (const [id, t] of Object.entries(s.bg)) if (t <= s.restartT) end(id);
+    if (s.restartT) for (const [id, w] of Object.entries(s.bgWaits)) if (w.t <= s.restartT) end(id);
   }
   if (line.includes("task-notification")) {
     // (a sub-agent's notice is its end: `idleWork`. Its launch was an Agent call; a shell job's notice is no sub-agent's)
@@ -557,6 +573,15 @@ export function readLine(s: Session, line: string, now: number, sub: boolean | s
   if (!sub && line.includes('"turn_duration"') && /"subtype"\s*:\s*"turn_duration"/.test(line)) {
     const t = Date.parse(/"timestamp":\s*"([^"]+)"/.exec(line)?.[1] ?? "") / 1000;
     if (Number.isFinite(t) && now - t <= WINDOW_S) s.turnEndT = Math.max(s.turnEndT, t);
+  }
+  // ...AND ITS REPLY'S OWN STOP, where the harness writes no `turn_duration` (the desktop app seldom does, so a turn of
+  // its sessions would never read as over): an assistant record that stops with `end_turn` ends its turn, as
+  // the contract reads it (claude-code.ts). Parsed, since the words can also stand inside a result's text
+  if (!sub && line.includes('"end_turn"')) {
+    let o: any;
+    try { o = JSON.parse(line); } catch { o = null; }
+    const t = Date.parse(o?.timestamp) / 1000;
+    if (o?.type === "assistant" && o.message?.stop_reason === "end_turn" && !o.isSidechain && Number.isFinite(t) && now - t <= WINDOW_S) s.turnEndT = Math.max(s.turnEndT, t);
   }
   // A COMPACTION LOWERS THE CONTEXT (spec 004 FR1): the harness's `compact_boundary` says what it kept (`postTokens`), until
   // the next assistant message says what the model saw. Its own, never a sub-agent's
@@ -607,6 +632,9 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
   if (o.type === "custom-title" && o.customTitle && !sub) { if (s.name === null || s.madeUpName) { s.name = o.customTitle; s.madeUpName = false; } return; }
   if (!sub && s.name === null && typeof o.cwd === "string" && o.cwd) { s.name = unnamed(o.cwd, s.id); s.madeUpName = true; }
   if (o.type === "user") {
+    // (another session's message, as it arrived: its meeting is its sender's, found at the next look, `Reader.heard`)
+    const peer = sub ? null : peerOf(o);
+    if (peer) { s.peers.push(peer); if (s.peers.length > PEERS_KEPT) s.peers.shift(); }
     let spoke = !sub;
     for (const b of Array.isArray(o.message?.content) ? o.message.content : []) {
       if (b?.type !== "tool_result") continue;
@@ -625,7 +653,7 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
         // (a notice read first ended a sub-agent: its end is the sub-agent's end, as it would have been read in order)
         const at = s.stopped[id];
         if (typeof at === "number" && LAUNCH_TOOLS.has(s.bgWhat[b.tool_use_id]?.tool ?? "") && !sub) s.subEnd = Math.max(s.subEnd, at);
-        delete s.bg[b.tool_use_id]; delete s.bgWhat[b.tool_use_id]; delete s.subBg[b.tool_use_id]; delete s.stopped[id];
+        delete s.bg[b.tool_use_id]; delete s.bgWhat[b.tool_use_id]; delete s.subBg[b.tool_use_id]; delete s.bgWaits[b.tool_use_id]; delete s.stopped[id];
       }
       delete s.agentCalls[b.tool_use_id]; delete s.bgLaunches[b.tool_use_id];
     }
@@ -655,7 +683,7 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
     const inp = b.input ?? {}, given = inp.file_path ?? inp.notebook_path, path = given && canon(String(given));
     const line = SHELLS.has(b.name) ? String(inp.command ?? "") : "";
     if (sub) s.subLast = Math.max(s.subLast, t);
-    const c = SHELLS.has(b.name) ? parseCommand(line) : null;
+    const c = SHELLS.has(b.name) ? parseCommand(line, s.cwd) : null;
     // (from this record's own folder: Claude Code's cd carries to the next call, and the session's newest folder can be another)
     const ran = ranFile(c?.ran, s.cwd);
     // A BACKGROUND CALL THAT ONLY WAITS PLACES NOTHING, the builder's rule too (`onlyWaitsAway`; AC11 chunk 1):
@@ -684,6 +712,13 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
     if (mine && !away) {
       mine.calls.push({ tool: String(b.name), id: b.id ?? null, t, target: FILE_TOOLS[b.name] && path ? path.replaceAll("\\", "/") : null, command: c?.cmd ?? null, sub: c?.sub ?? null, op: FILE_TOOLS[b.name] ?? null, ...(ran ? { ran } : {}), ...(output ? { output: true as const } : {}) });
       if (mine.calls.length > RECENT_CALLS) mine.calls.shift();
+    }
+    // A BACKGROUND CALL THAT ONLY WAITS IS STILL OPEN UNTIL THE HARNESS ENDS IT (a watch, a follower, a server, a Monitor,
+    // which needs no background flag): no job and no work, but the agent is listening, and a reader of the document sees
+    // that only here. Its program and subcommand, never its line, as for a job
+    if (b.id && t > s.restartT && (monitor || (inp.run_in_background && SHELLS.has(b.name) && (isWait(line) || listens(line))))) {
+      if (Object.keys(s.bgWaits).length > 200) s.bgWaits = {};      // a dead session's strays
+      s.bgWaits[b.id] = { tool: String(b.name), command: c?.cmd ?? null, sub: c?.sub ?? null, ...(ran ? { ran } : {}), t };
     }
     // WAITING ISN'T WORKING, BUT A LONG JOB IS (JJ: "I see vela idle" while it ran Codex): fleet.py's _track_work.
     // Every call is work but a wait, and a job left running counts until the harness reports it done
@@ -728,14 +763,15 @@ export function ingest(s: Session, raw: string, now: number, sub: boolean | stri
       const until = t + Math.min(HOLD_MAX_S, HOLD_MIN_S + chars / CHARS_PER_TOKEN / TOKENS_PER_S);
       if (!s.noteHold || until > s.noteHold.until) s.noteHold = { ...lt, until };
     } else if (b.name === "SendMessage" && inp.to) {
-      if (!sub) noteBrief(s, String(inp.to), t);
+      // (handing a message over is its own work; the meeting is drawn once the other session's log shows it, `Reader.heard`)
+      if (!sub) { s.lastWork = Math.max(s.lastWork, t); s.ownWork = Math.max(s.ownWork, t); }
     } else if (b.name === "TaskStop") {
       // a sub-agent's TaskStop ends the job it started, which counts as its parent's (fleet.py merges a sub-agent's jobs)
       // ...and when the parent stops a sub-agent's job, the receipt naming its task id may not be read yet
       const id = String(inp.task_id ?? "");
       // (a stop naming a sub-agent, by its agentId, is its end, whether or not its transcript has been read yet)
       if (s.subAgents[id] || AGENT_ID.test(id)) subOver(s, id, t);
-      if (s.bgIds[id]) { delete s.bg[s.bgIds[id]]; delete s.bgWhat[s.bgIds[id]]; delete s.subBg[s.bgIds[id]]; }
+      if (s.bgIds[id]) { delete s.bg[s.bgIds[id]]; delete s.bgWhat[s.bgIds[id]]; delete s.subBg[s.bgIds[id]]; delete s.bgWaits[s.bgIds[id]]; }
       else if (id) { if (Object.keys(s.stopped).length > 200) s.stopped = {}; s.stopped[id] = true; }
     } else if (SHELLS.has(b.name)) {
       if (!c) continue;
@@ -781,7 +817,7 @@ export function parseHerdr(data: any): Record<string, string> {
  *  not to ask it (herdr.ts herdrHere: a made-up home, other logs, TNI_HERDR=off). */
 export async function herdrPanes(): Promise<Record<string, string>> {
   if (!herdrHere()) return {};
-  try { return parseHerdr(JSON.parse((await run("herdr", ["pane", "list"], { timeout: 3000, windowsHide: true })).stdout)); } catch { return {}; }
+  try { return parseHerdr(JSON.parse((await run(installed("herdr"), ["pane", "list"], { timeout: 3000, windowsHide: true })).stdout)); } catch { return {}; }
 }
 
 /** The Claude Code config folders whose logs are read: TNI_CLAUDE_DIRS when set, else every `~/.claude*` with a projects/
@@ -804,7 +840,29 @@ export class Reader {
 
   private codexLogs = new Map<string, LogState>();
   private codexLabels = new Map<string, string>();
-  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes, private codexDirs: string[] = []) {}
+  constructor(private configDirs: string[] = defaultConfigDirs(), private panes: () => Promise<Record<string, string>> = herdrPanes, private codexDirs: string[] = [],
+              private desktop?: Pick<DesktopIds, "logsOf">) {}
+
+  /** ANOTHER SESSION'S MESSAGE IS A MEETING ONCE IT ARRIVED (peer.ts): each one a receiver's log shows, its sender found by
+   * `senderOf`, starts or extends the sender's brief to the receiver at the time it arrived. One whose sender can't be told
+   * waits for a later look (a log not read yet) until its meeting would be over. Run at the end of every scan. */
+  heard(now: number): void {
+    if (![...this.sessions.values()].some((s) => s.peers.length)) return;
+    const byId = new Map([...this.sessions.values()].map((x) => [x.id, x]));
+    const mains: Main[] = [...byId.values()].map((x) => ({ id: x.id, name: x.name, last: x.last }));
+    const desk = this.desktop ?? desktopIds(systemHome);
+    for (const s of this.sessions.values()) {
+      if (!s.peers.length || !s.name) continue;
+      s.peers = s.peers.filter((p) => {
+        if (now - p.t >= MEET_S) return false;
+        const from = senderOf(p, (l) => desk.logsOf(l), mains, s.id), by = from ? byId.get(from) : undefined;
+        if (!by) return true;
+        const b = by.brief;
+        by.brief = b && b.to === s.name && p.t - b.t < MEET_S ? { ...b, t: Math.max(b.t, p.t) } : { to: s.name!, t0: p.t, t: p.t };
+        return false;
+      });
+    }
+  }
   /** Stats and folder lists through a watch, looked at again only when changed (the gatherer's, NFR2); without it, all
    * of them each scan, as TNI's own reader and the tests have it. */
   fsCache?: FsCache;
@@ -813,13 +871,17 @@ export class Reader {
 
   private repoRoot(path: string): string | null {
     if (!isAbsolute(path)) return null;     // relative to nobody knows where: it would walk up to a floor named ".."
+    // (a share is never read, so a file on one is on no repo's floor; declared.ts decides it without touching the path)
+    if (isNetworkPath(path)) return null;
+    // (a `..` worked out first, as logged-path.ts does: a root is a folder git is later run in)
+    if (/(^|[\\/])\.\.([\\/]|$)/.test(path)) path = resolve(path);
     let d = extname(path) ? dirname(path) : path;
     const seen: string[] = [];
     let root: string | null = null;
     for (;;) {
       if (this.roots.has(d)) { root = this.roots.get(d) as string | null; break; }
       seen.push(d);
-      if (existsSync(join(d, ".git"))) { root = d; break; }
+      if (loggedExists(join(d, ".git"))) { root = d; break; }
       const up = dirname(d);
       if (up === d) break;
       d = up;
@@ -834,7 +896,7 @@ export class Reader {
     const place = this.placeOf(path);
     if (!place.repo) return place;
     const root = this.repoRoot(path)!;
-    return { ...place, note: existsSync(join(root, ".obsidian")) && place.rel!.toLowerCase().endsWith(".md") ? noteKind(path, place.rel!) : null };
+    return { ...place, note: loggedExists(join(root, ".obsidian")) && place.rel!.toLowerCase().endsWith(".md") ? noteKind(path, place.rel!) : null };
   }
 
   /** A file's place alone: its repository's name and its path inside it (nulls outside every repository), `note` always
@@ -844,14 +906,30 @@ export class Reader {
   placeOf(path: string): { repo: string | null; note: null; rel?: string } {
     const root = this.repoRoot(path);
     if (!root) return { repo: null, note: null };
+    this.met.set(root, ++this.metN);
     return { repo: this.repoName(root), note: null, rel: relative(root, path).replaceAll("\\", "/") };
   }
+
+  /** Each repository seen so far, by its floor's name, with every worktree root of it met, the most recently met first, and
+   * the floors in that order too (overlay 9's repo state: dirt is a worktree's own, so each is read). */
+  metRoots(): Map<string, string[]> {
+    const out = new Map<string, string[]>();
+    for (const [root] of [...this.met].sort((a, b) => b[1] - a[1])) {
+      if (isNetworkPath(root)) continue;     // (a drive letter local when met and mapped to a share since: never read)
+      const name = this.repoName(root);
+      out.set(name, [...(out.get(name) ?? []), root]);
+    }
+    return out;
+  }
+  // (when each root was last met, as an order: a counter, not a clock)
+  private met = new Map<string, number>();
+  private metN = 0;
 
   /** Each repository seen so far, by its floor's name, with one root to read it from (overlay 9's git chart: a worktree
    * reads the whole history with --all, so any one of them will do). */
   repoRoots(): Map<string, string> {
     const out = new Map<string, string>();
-    for (const [root, name] of this.names) if (!out.has(name)) out.set(name, root);
+    for (const [root, name] of this.names) if (!out.has(name) && !isNetworkPath(root)) out.set(name, root);   // (as metRoots)
     return out;
   }
 
@@ -863,11 +941,8 @@ export class Reader {
     let name = this.names.get(root);
     if (name) return name;
     name = basename(root);
-    try {
-      const dir = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(join(root, ".git"), "utf8"))?.[1];
-      const main = dir && /^(.*)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(resolve(root, dir))?.[1];
-      if (main) name = basename(main);
-    } catch { /* a folder, as in a repository itself */ }
+    const dir = gitdirLine(root), main = dir && /^(.*)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(resolve(root, dir))?.[1];
+    if (main) name = basename(main);
     this.names.set(root, name);
     return name;
   }
@@ -961,7 +1036,7 @@ export class Reader {
         this.metaSeen.set(meta, mt);
         try {
           const m = JSON.parse(readFileSync(meta, "utf8"));
-          if (m.finished && m.toolUseId) { delete s.bg[m.toolUseId]; delete s.bgWhat[m.toolUseId]; delete s.subBg[m.toolUseId]; }
+          if (m.finished && m.toolUseId) { delete s.bg[m.toolUseId]; delete s.bgWhat[m.toolUseId]; delete s.subBg[m.toolUseId]; delete s.bgWaits[m.toolUseId]; }
           // (and the sub-agent itself is over, its copy gone, at its record's last change)
           const id = n.slice("agent-".length, -".meta.json".length);
           // (kept even before its transcript is read, which may come later in this listing: never revived by it)
@@ -1008,7 +1083,7 @@ export class Reader {
         return n;
       } catch { return 0; /* gone between the listing and the read */ }
     };
-    try { this.scanLogs(now, firstLookBytes, fresh, catching, read, parts); }
+    try { this.scanLogs(now, firstLookBytes, fresh, catching, read, parts); this.heard(now); }
     finally { parts.ms = this.clock() - t0; this.lastScan = parts; }
   }
   /** What the last scan did and how long its parts took: the slow-scan line's (`slowScanLine`). */

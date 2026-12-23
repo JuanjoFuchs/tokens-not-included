@@ -92,6 +92,13 @@ export function parseWorld(x: unknown): World {
     const g = w.git;
     if (!g || typeof g !== "object" || !["now", "bin_s", "span_s", "big"].every((k) => typeof (g as unknown as Record<string, unknown>)[k] === "number") || !g.floors || typeof g.floors !== "object") no("git malformed");
     for (const [k, f] of Object.entries(g.floors)) if (!Array.isArray(f?.bins) || typeof f.commits !== "number" || f.bins.some((b) => !Array.isArray(b) || b.length !== 4 || b.some((v) => typeof v !== "number"))) no(`git at ${JSON.stringify(k)} malformed`);
+    // (the repo state beside it, live only: each floor's numbers, and each station's mark one of three)
+    const s = g.state;
+    if (s !== undefined) {
+      if (!s || typeof s !== "object" || !s.floors || typeof s.floors !== "object" || !s.stations || typeof s.stations !== "object") no("git state malformed");
+      for (const [k, f] of Object.entries(s.floors)) if (!f || ["modified", "untracked", "conflicts", "ahead", "behind"].some((n) => typeof (f as unknown as Record<string, unknown>)[n] !== "number") || ![null, "merge", "rebase"].includes(f.op)) no(`git state at ${JSON.stringify(k)} malformed`);
+      for (const [k, m] of Object.entries(s.stations)) if (!["modified", "untracked", "conflict"].includes(m)) no(`git state mark at ${JSON.stringify(k)} malformed`);
+    }
   }
   const byLane = new Map(w.agents.map((a) => [a?.lane, a]));
   for (const a of w.agents) {

@@ -8,6 +8,7 @@ Usage: python scripts/e2e.py [--shots <dir>]
                                                        that each keep a core busy (to catch its rare failure under load)
        python scripts/e2e.py --trio [--load <K>]         the server alone, no browser: where the three agents with a call
                                                        open stand, second by second (to catch "the whole crew at coffee")
+       python scripts/e2e.py --hand                      the hand-up scene alone (it also runs last in a whole run)
 """
 import http.client
 import http.server
@@ -26,6 +27,7 @@ from playwright.sync_api import sync_playwright
 
 from browser_low import launch_browser
 from e2e_waits import RECORDER, Workers, first_at, frames_to_move, holds, no_chase, setoff_split, stale_worlds
+from scene import Scene
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PORT, VOICE_PORT = 8799, 8791
@@ -64,15 +66,19 @@ for d, sub in ((code, "src"), (code, "tests"), (vault, ".obsidian")):
     (d / sub).mkdir(parents=True, exist_ok=True)
 for d in (code, vault):
     subprocess.run(["git", "init", "-q", str(d)], check=True)
+# (the shop's branch named the way a person types one, so the repo state is seen never to carry it; and the file vega
+# edits really there, untracked in a repository with no commit yet)
+subprocess.run(["git", "-C", str(code), "symbolic-ref", "HEAD", "refs/heads/zebra-typed-branch"], check=True)
 (code / ".gitignore").write_text("scratch/\n")
+(code / "src" / "pay.py").write_text("x\n")
 (vault / "Idea.md").write_text("---\ntags: [concept]\n---\n")
 projects = tmp / "cfg" / "projects" / "p"
 projects.mkdir(parents=True)
 
 
 class Log:
-    def __init__(self, name, cwd, named=True):
-        self.path = projects / f"{name}-session.jsonl"
+    def __init__(self, name, cwd, named=True, folder=None):
+        self.path = (folder or projects) / f"{name}-session.jsonl"
         self.cwd = str(cwd)
         if named:
             self.say({"type": "agent-name", "agentName": name})
@@ -81,9 +87,11 @@ class Log:
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
 
-    def tool(self, name, **inp):
+    def tool(self, name, call_id=None, **inp):
+        # (a call with an id stays open until a result names it: none of the main world's has one, so none is ever open)
+        use = {"type": "tool_use", "name": name, "input": inp, **({"id": call_id} if call_id else {})}
         self.say({"type": "assistant", "timestamp": iso(time.time()), "cwd": self.cwd,
-                  "message": {"usage": {"output_tokens": 50}, "content": [{"type": "tool_use", "name": name, "input": inp}]}})
+                  "message": {"usage": {"output_tokens": 50}, "content": [use]}})
 
 
 vega, rigel, draco = Log("vega", code), Log("rigel", code), Log("draco", vault)
@@ -179,6 +187,95 @@ sys_dirs, sys_env = system_part()
 env = {"TNI_CLAUDE_DIRS": str(tmp / "cfg"), "PATH": os.pathsep.join([str(stub), git_dir, *sys_dirs]), **sys_env, "USERPROFILE": str(tmp), "HOME": str(tmp),
        # (spec 005 stage 4b, B3: TNI here reads agent state only from the gatherer's contract, whatever the live setting)
        "TNI_AGENTS_PORT": "8798", "TNI_SOURCE": "contract", "TNI_HERDR": "off"}
+
+
+# A HAND UP, IN A SCENE OF ITS OWN (agent-bar.ts's raised hand): only herdr raises one, a pane blocked on a permission
+# prompt with a call of the agent's own open (fold.ts). Once herdr is read, a lane it has no pane for is closed, so the main
+# world, which runs on its logs alone, can't hold one without herdr's word for every lane. So: a made-up home with one
+# agent, nova, whose call is open, the stand-in herdr (scripts/herdr_standin.mjs) saying its pane is blocked, the page's bar
+# read, and the scene torn down on every way out (scripts/scene.py). On the main world's ports, once they are free: run
+# last in a whole run, or alone with --hand.
+HAND_BODY = """
+const a = process.argv.slice(2);
+if (a[0] === "pane" && a[1] === "list") process.stdout.write(JSON.stringify({ result: { panes: [
+  { pane_id: "p1", agent: "claude", label: "nova", agent_status: "blocked" }] } }));
+else process.stdout.write("");
+process.exit(0);
+"""
+
+
+HAND_HOLD_S = 4      # longer than the bar's own wait for its mark would need, so a hand that falls is seen falling
+
+
+def hand_scene(after=()):
+    """The scene, once every process in `after` (the main world's server and gatherer) has ended."""
+    for p in after:
+        p.wait(timeout=30)
+    url = f"http://127.0.0.1:{PORT}/"
+    with Scene(HOMES, prefix="tni-e2e-hand-") as s:
+        s.need_free(PORT, 8798)
+        work = s.home / "notes"
+        (work / ".obsidian").mkdir(parents=True)
+        folder = s.home / "cfg" / "projects" / "p"
+        folder.mkdir(parents=True)
+        nova = Log("nova", work, folder=folder)
+        nova.tool("Bash", call_id="toolu_hand_1", command="git status")
+        body = s.home / "herdr-body.js"
+        body.write_text(HAND_BODY, encoding="utf-8")
+        # (node copied once into a cache beside the homes, on their volume, and linked from there each run)
+        made = json.loads(subprocess.run([node, str(REPO / "scripts" / "herdr_standin.mjs"), str(s.home / "herdr-bin"), str(body),
+                                          str(HOMES / "herdr-cache")], capture_output=True, text=True, check=True).stdout)
+        print(f"  hand scene: the stand-in herdr {made['how']}")
+        env2 = {"TNI_CLAUDE_DIRS": str(s.home / "cfg"), "PATH": os.pathsep.join([made["dir"], git_dir, *sys_dirs]), **sys_env,
+                "USERPROFILE": str(s.home), "HOME": str(s.home), "TNI_AGENTS_PORT": "8798", "TNI_SOURCE": "contract",
+                "TNI_HERDR": "on", "TNI_BRIDGE": "off", **made["env"]}
+        s.start([node, str(REPO / "dist" / "agents.js")], env2, ready=True)
+        s.start([node, str(REPO / "dist" / "main.js"), "--port", str(PORT)], env2, ready=True)
+        # THE HAND HELD, NOT ONCE: a hand that rises for a moment and falls (its call closed, so nothing keeps it up) read true
+        # on its first sample, while the bar, read later, showed it down. Once up, every sample over HAND_HOLD_S must say so
+        def nova_waiting():
+            try:
+                wd = json.load(urllib.request.urlopen(url + "world?peek=1", timeout=10))
+                return next((a["waiting"] for a in wd.get("agents", []) if a.get("lane") == "nova"), None)
+            except (OSError, ValueError, http.client.HTTPException):
+                return None
+        up, end = None, time.time() + 30
+        while time.time() < end and up is not True:
+            up = nova_waiting()
+            time.sleep(0.5)
+        held = [up]
+        if up is True:
+            end = time.time() + HAND_HOLD_S
+            while time.time() < end:
+                time.sleep(0.5)
+                held.append(nova_waiting())
+        check(up is True and all(h is True for h in held),
+              "hand scene: /world raises nova's hand on herdr's blocked pane with its call open, and holds it", held)
+        with sync_playwright() as p:
+            b = launch_browser(p)
+            try:
+                pg = b.new_page(viewport={"width": 1280, "height": 800})
+                pg.goto(url)
+                mark, end = None, time.time() + 30
+                while time.time() < end and mark != "hand":
+                    mark = pg.evaluate("() => document.querySelector('#roster button[aria-label=\"Follow nova\"]')?.dataset.mark ?? null")
+                    time.sleep(0.3)
+                check(mark == "hand", "hand scene: the bar marks nova's face with the raised hand", mark)
+            finally:
+                b.close()
+    check(s.gone(), "hand scene: torn down, its programs ended, its home removed and both ports free again")
+
+
+if "--hand" in sys.argv:
+    # (the scene alone: the main world's logs were written above, and nothing of it was started but the voice stub)
+    stop_voice()
+    try:
+        hand_scene()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"{sum(results)}/{len(results)} passed")
+    sys.exit(0 if all(results) else 1)
+
 # the server starts a gatherer if none runs, detached: one of our own on a test port first, so the server's exits at once
 # and none outlives this run
 gatherer = subprocess.Popen([node, str(REPO / "dist" / "agents.js")], env=env, stdout=subprocess.PIPE, text=True)
@@ -315,6 +412,23 @@ try:
             srcs = [str(e.reason)]
             time.sleep(0.5)
     check(srcs == ["contract", "contract"], "server: /agents and /world answer from the gatherer's contract", srcs)
+    # OVERLAY 9'S REPO STATE FROM REAL GIT (src/server/gitstate.ts): the shop's worktree read once the reader has met it, its
+    # edited file marked untracked (a repository with no commit), its counts on the floor, and its branch's name nowhere
+    gs, graw = {}, ""
+    for _ in range(40):
+        try:
+            wd = json.load(urllib.request.urlopen(URL + "world?peek=1", timeout=10))
+            gs, graw = (wd.get("git") or {}).get("state") or {}, json.dumps(wd)
+            if gs.get("stations", {}).get("shop-api|o|src/pay.py"):
+                break
+        except (OSError, ValueError, http.client.HTTPException):
+            pass
+        time.sleep(0.5)
+    shop_s = gs.get("floors", {}).get("shop-api") or {}
+    check(gs.get("stations", {}).get("shop-api|o|src/pay.py") == "untracked" and shop_s.get("untracked", 0) >= 2
+          and shop_s.get("modified") == 0 and shop_s.get("ahead") == 0 and shop_s.get("behind") == 0,
+          "server: /world marks a dirty station and counts the floor's dirty files, from the worktree's own git status", gs)
+    check("zebra-typed-branch" not in graw, "server: the repo state never carries a branch's name")
     # (the same in /world, what the page draws: her station is the file's box on the scratch floor, known by a hash and its
     # name, never its path)
     lyra_at = None
@@ -916,6 +1030,18 @@ try:
         check(not errors, "page: no errors", errors[:3])
         if shots:
             pg.screenshot(path=f"{shots}/e2e-end.png")
+            # (overlay 9 on: the git chart and the repo state beside it, the shop's row and its dirty station's mark)
+            pg.keyboard.press("9")
+            pg.wait_for_timeout(1500)
+            pg.screenshot(path=f"{shots}/e2e-git-state.png")
+            # (and at a phone's width, where the row and the marks must still read)
+            size = pg.viewport_size
+            pg.set_viewport_size({"width": 390, "height": 844})
+            pg.wait_for_timeout(1500)
+            pg.screenshot(path=f"{shots}/e2e-git-state-390.png")
+            if size:
+                pg.set_viewport_size(size)
+            pg.keyboard.press("9")
         b.close()
 
     # the reader survives what real life does to it: a voice server that hangs (its port bound, no answer), then one that
@@ -941,6 +1067,10 @@ finally:
     gatherer.terminate()
     stop_voice()
     shutil.rmtree(tmp, ignore_errors=True)
+
+
+# (reached only when the main world ran to its end: an early exit or an error above leaves through the `finally`)
+hand_scene((srv, gatherer))
 
 print(f"{sum(results)}/{len(results)} passed")
 sys.exit(0 if all(results) else 1)

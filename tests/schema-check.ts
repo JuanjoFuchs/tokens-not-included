@@ -26,6 +26,7 @@ export function check(root: Record<string, any>, schema: Schema, value: unknown,
   }
   if (Array.isArray(value)) {
     if (typeof s.minItems === "number" && value.length < s.minItems) errs.push(`${at}: fewer than ${s.minItems} items`);
+    if (s.uniqueItems === true && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) errs.push(`${at}: items repeat`);
     const pre: Schema[] = s.prefixItems ?? [];
     value.forEach((v, i) => {
       const sub = i < pre.length ? pre[i] : s.items;

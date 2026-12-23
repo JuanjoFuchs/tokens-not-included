@@ -68,6 +68,11 @@ const INTERPRETERS = new Set(["python", "python3", "py", "pwsh", "powershell", "
 const CMDNAME = /^[a-z0-9][a-z0-9._+-]*$/;
 const ENVSET = /^[A-Za-z_][A-Za-z0-9_]*=\S*$/;
 const SCRIPT = /\.(py|ps1|js|sh)$/i;
+// (a path that needs no folder to find it: a drive, a root, or a network share)
+const ABSOLUTE = /^([A-Za-z]:[\\/]|[\\/])/;
+/** The folder a command runs in: its own (`env -C`), from the line's (`cd`) when it is relative; else the line's. */
+export const inFolder = (line: string | null, own: string | null): string | null =>
+  own && line && !ABSOLUTE.test(own) ? `${line.replace(/[\\/]+$/, "")}/${own}` : own ?? line;
 
 /** ntpath.basename after fleet.py's backslash-to-slash: the part after the last slash, any drive prefix dropped. */
 const ntBase = (t: string): string => {
@@ -131,6 +136,74 @@ export const runAssigned = (line: string): string => line.replace(/(^|[;|&\n(]\s
  */
 export const openBodies = (line: string): string => line.replace(/(^|&&|\|\||[;\n|])(\s*)(?:do|then|else)[ \t]+(?=\S)/g, "$1$2");
 
+/**
+ * A WRAPPER IS NOT WHAT RUNS (a deliberate difference from fleet.py, which names the wrapper): one command's words, past
+ * `timeout N`, `time`, `nice`, `nohup`, `setsid`, `sudo` and `env` with their own flags and settings, past `cmd /c`, and past a
+ * shell script handed a program and its script (`bash run.sh python x.py`), which only sets the place up for it. `dir`: the
+ * folder `env -C` gives that one command. A wrapper with nothing behind it (`env`, Windows' `timeout /t 5` and `time /t`)
+ * stays. Both readers take it (reader.ts `parseCommands`); scripts/fleet_patches.py `open_wrappers` applies it to fleet.py.
+ */
+export function unwrapped(words: readonly string[]): { toks: string[]; dir: string | null } {
+  let toks = [...words], dir: string | null = null;
+  const name = (t: string | undefined) => ntBase((t ?? "").replaceAll("\\", "/")).toLowerCase().replace(/\.exe$/, "");
+  for (;;) {
+    const head = name(toks[0]);
+    let i = 1, to: string | null = null;
+    if (head === "timeout") {
+      while (toks[i]?.startsWith("-")) i += /^(-k|-s|--kill-after|--signal)$/.test(toks[i]) ? 2 : 1;
+      // (a limit held in a variable is one too; in quotes it is gone by now, and the program stands in its place)
+      if (/^(\d+(\.\d+)?[smhd]?|\$\{?\w+\}?)$/.test(toks[i] ?? "")) i += 1;
+      else if (!/^[A-Za-z]/.test(toks[i] ?? "")) break;
+    } else if (head === "time" || head === "setsid" || head === "sudo") {
+      if (/^\/t$/i.test(toks[1] ?? "")) break;
+      while (toks[i]?.startsWith("-")) i += WRAPPER_VALUES[head].test(toks[i]) ? 2 : 1;
+      while (ENVSET.test(toks[i] ?? "")) i += 1;
+    } else if (head === "cmd") {
+      while (/^\/{1,2}[a-z](:\w+)?$/i.test(toks[i] ?? "") && !/^\/{1,2}[ck]$/i.test(toks[i])) i += 1;
+      if (!/^\/{1,2}[ck]$/i.test(toks[i] ?? "")) break;
+      i += 1;
+    } else if (head === "nice") {
+      if (/^(-n|--adjustment)$/.test(toks[1] ?? "")) i = 3;
+      else if (/^(-n?-?\d+|--adjustment=\S+)$/.test(toks[1] ?? "")) i = 2;
+    } else if (head === "env") {
+      for (; i < toks.length && (toks[i].startsWith("-") || ENVSET.test(toks[i])); i += 1) {
+        if (/^(-C|--chdir)$/.test(toks[i])) to = toks[(i += 1)] ?? null;
+        else if (toks[i].startsWith("--chdir=")) to = toks[i].slice("--chdir=".length);
+        else if (/^(-u|--unset)$/.test(toks[i])) i += 1;
+      }
+    } else if (head === "bash" || head === "sh") {
+      const inner = name(toks[2]);
+      if (!/\.sh$/i.test(toks[1] ?? "") || !INTERPRETERS.has(inner) || programOf(inner, toks.slice(3)).name === inner) break;
+      i = 2;
+    } else if (head !== "nohup") break;
+    if (i >= toks.length) break;
+    toks = toks.slice(i);
+    if (to) dir = to;
+  }
+  return { toks, dir };
+}
+// (a wrapper's flags that take the next word)
+const WRAPPER_VALUES: Record<string, RegExp> = { time: /^(-f|-o|--format|--output)$/, setsid: /^$/, sudo: /^(-[ugCDRThprtU]|--user|--group|--chdir|--prompt|--host)$/ };
+
+/**
+ * A SHELL GIVEN ITS COMMANDS AS TEXT RUNS THEM (a deliberate difference from fleet.py): `bash -c 'python x.py'` is x.py. The
+ * line with that text in the shell's place, before quoted words are dropped. Only where the shell itself is what runs, past
+ * its wrappers: behind any other program (`docker exec x bash -c '…'`, `ssh host`) the text runs elsewhere. Text that only
+ * looks (`bash -c 'cat x'`), or that the shell would first fill in (`"…$x…"`), stays closed, and so does one with a `cd` when
+ * more follows, whose folder it would change. scripts/fleet_patches.py `open_shells` applies the same to fleet.py.
+ */
+const SHELL_TEXT = /(^|[;&|\n])([ \t]*)((?:[^\s"'`;&|<>()]+[ \t]+)*?)(?:[^\s"'`;&|<>()]*[\\/])?(?:ba)?sh(?:\.exe)?[ \t]+-[a-z]*c[ \t]+(?:'([^']*)'|"([^"\\$`]*)")(?=[ \t]*(?:$|[;&|\n]|\d?>))/g;
+export const openShells = (line: string): string => line.replace(SHELL_TEXT, (all: string, sep: string, gap: string, before: string, one: string | undefined, two: string | undefined, at: number) => {
+  const lead = line.slice(0, at), text = one ?? two ?? "";
+  if (/["']/.test(lead.replace(/"[^"]*"|'[^']*'/g, "")) || lead.includes("<<")) return all;     // (inside other text itself)
+  const words = before.split(/\s+/).filter(Boolean);
+  while (words.length && ENVSET.test(words[0])) words.shift();
+  const { toks, dir } = unwrapped([...words, "bash", "-c"]);
+  if (toks[0] !== "bash" || dir) return all;
+  if (/\b(cd|chdir|pushd)\b/.test(text) && line.slice(at + all.length).trim()) return all;
+  return normalizeCommand(text).length ? sep + gap + text : all;
+});
+
 /** fleet.py normalize_command: a shell command line -> the (program, subcommand) pairs it runs, noise dropped. A chained
  * segment each counts; an inline code body is cut off first; an interpreter running a script is the script; a subcommand
  * is only kept for a tool that has them (or a script). A variable the call operator runs is resolved first
@@ -162,10 +235,17 @@ export function programOf(head: string, rest: string[]): { name: string; rest: s
 export type Eco = { eco: "python" | "node"; tool: string; sub?: string };
 // A SCRIPT'S OWN SUBCOMMAND IS ITS THIRD LEVEL (JJ: "we want to have full detail of what things of within Python are being
 // run" · "two, three levels deep"): python, then the script, then the word right after the script when it names a command
-// (`python tools/notes.py search` is notes.py's search). Only the word in that place, and only a plain lowercase name, so a path,
-// a flag or a flag's value is never taken for one; and never deeper than that
+// (`python tools/notes.py search` is notes.py's search). Only the word in that place, only a plain lowercase name, and only a
+// verb the script declares (declared.ts) or a tool the table names: only command names leave the reader. With no
+// check given, a script has no subcommand
 const SUBCOMMAND = /^[a-z][a-z0-9-]*$/;
-const scriptSub = (after: readonly string[]): string | undefined => (after[0] !== undefined && SUBCOMMAND.test(after[0]) ? after[0] : undefined);
+/** Whether `word` is a verb the script `script` (as typed) declares; declared.ts `declaresIn` reads it off the file. */
+export type Declares = (script: string, word: string) => boolean;
+const scriptSub = (script: string, name: string, after: readonly string[], declares?: Declares): string | undefined => {
+  const w = after[0];
+  if (w === undefined || !SUBCOMMAND.test(w)) return undefined;
+  return SUBCOMMAND_TOOLS.has(name) || declares?.(script, w) ? w : undefined;
+};
 const ECO_OF = new Map(Object.entries(ECOSYSTEMS).flatMap(([eco, tools]) => tools.map((t) => [t, eco as Eco["eco"]] as const)));
 // (a launcher's flags that take a value, so `npm --prefix web run build` reads run, not web, as its verb)
 // (npm's -w names a workspace; pnpm's -w is the workspace root and takes nothing)
@@ -186,12 +266,12 @@ const ON_NPM = new Set(["pyright"]);
 const RUN_SCRIPT = /^[a-z0-9][a-z0-9._:+-]*$/;
 // (Node's own launchers: named after pnpm or yarn they are a verb of theirs, never a binary run)
 const LAUNCHERS = new Set(["node", "npm", "npx", "pnpm", "yarn"]);
-export function ecoTool(head: string, rest: readonly string[], inline: boolean): Eco | null {
+export function ecoTool(head: string, rest: readonly string[], inline: boolean, declares?: Declares): Eco | null {
   // (`after`: the words after a script, for its own subcommand)
   const tool = (t: string | undefined, after: readonly string[] = []): Eco | null => {
     if (!t) return null;
     const name = unversioned(ntBase(t.replaceAll("\\", "/")).toLowerCase().replace(/\.(exe|cmd)$/, ""));
-    const sub = scriptSub(after);
+    const sub = scriptSub(t, name, after, declares);
     if (/\.py$/.test(name)) return { eco: "python", tool: name, ...(sub ? { sub } : {}) };
     if (/\.(js|mjs|cjs|ts)$/.test(name)) return { eco: "node", tool: name, ...(sub ? { sub } : {}) };
     const eco = ECO_OF.get(name);
@@ -221,7 +301,7 @@ export function ecoTool(head: string, rest: readonly string[], inline: boolean):
   if (head === "uv") {
     if (w[0] !== "run") return { eco: "python", tool: w[0] ? `uv ${w[0]}` : "uv" };
     const runsPython = w[1] !== undefined && ["python", "python3"].includes(unversioned(w[1]));
-    return runsPython ? ecoTool("python", rest.slice(rest.indexOf(w[1]) + 1), inline) : tool(w[1]) ?? null;
+    return runsPython ? ecoTool("python", rest.slice(rest.indexOf(w[1]) + 1), inline, declares) : tool(w[1]) ?? null;
   }
   if (head === "npm" || head === "pnpm" || head === "yarn") {
     if (w[0] === "run" || w[0] === "run-script") return w[1] && RUN_SCRIPT.test(w[1].toLowerCase()) ? { eco: "node", tool: w[1].toLowerCase() } : null;
@@ -244,9 +324,9 @@ export function normalizeCommand(whole: string): [string, string | null][] {
  * others that hint to me that TNI is showing ... the last command in a chain of piped commands"): `runs` drops a first stage
  * that only looks (fleet.py's TRIVIAL), so a consumer placing a call needs to know a tail from a first stage. `ecos`: each
  * run's `ecoTool`, by the same index, for display; `runs` stay fleet.py's. */
-export function normalizeStages(whole: string): { runs: [string, string | null][]; tails: number[]; ecos: (Eco | null)[] } {
+export function normalizeStages(whole: string, declares?: Declares): { runs: [string, string | null][]; tails: number[]; ecos: (Eco | null)[] } {
   // (a loop's or an if's body is read: `do`, `then` and `else` open a command, `openBodies`)
-  const line = openBodies(runAssigned(stripQuoted(resolveCalled(whole))));
+  const line = openBodies(runAssigned(stripQuoted(resolveCalled(openShells(whole)))));
   const out: [string, string | null][] = [], tails: number[] = [], ecos: (Eco | null)[] = [];
   const inline = /\b(python3?|py)\s+-c\s/.test(line);
   const headPart = line.split(/\s-c\s|<<|\s-Command\s/)[0];
@@ -256,19 +336,28 @@ export function normalizeStages(whole: string): { runs: [string, string | null][
   // isn't taken for git's. A consumer reads each run that isn't a tail as a pipe's start, its tails after it
   const parts = headPart.split(/(&&|\|\||;|\n|\|)/);
   let pipeRan = false;
+  // A CD EARLIER ON THE LINE is where a relative script is, as the file reader finds it (reader.ts parseCommands), so both
+  // readers ask the same file for its verbs; the cd's own run is unchanged
+  let dir: string | null = null;
   for (let i = 0; i < parts.length; i += 2) {
     const seg = parts[i], piped = i > 0 && parts[i - 1] === "|";
     if (!piped) pipeRan = false;
-    const toks = seg.replaceAll('"', " ").replaceAll("'", " ").split(/\s+/).filter((t) => t && t !== "&");
-    while (toks.length && (ENVSET.test(toks[0]) || toks[0].startsWith("$env:"))) toks.shift();
-    if (!toks.length) continue;
+    const typed = seg.replaceAll('"', " ").replaceAll("'", " ").split(/\s+/).filter((t) => t && t !== "&");
+    while (typed.length && (ENVSET.test(typed[0]) || typed[0].startsWith("$env:"))) typed.shift();
+    if (!typed.length) continue;
+    const { toks, dir: own } = unwrapped(typed);
+    if (CD.has(toks[0].toLowerCase())) { const to = toks.slice(1).find((x) => !/^-\w+$|^\/[a-z]$/i.test(x)); if (to) dir = to; }
+    const from = inFolder(dir, own);
+    const here: Declares | undefined = declares && ((s, w) => declares(from && !ABSOLUTE.test(s) ? `${from.replace(/[\\/]+$/, "")}/${s}` : s, w));
     let head = ntBase(toks[0].replaceAll("\\", "/")).toLowerCase();
     for (const suf of [".exe", ".cmd", ".bat"]) if (head.endsWith(suf)) head = head.slice(0, -suf.length);
     let rest = toks.slice(1);
     // (the tool it started, read from the words as typed, before an interpreter's script or module stands in for it)
-    const eco = ecoTool(head, rest, inline);
+    const eco = ecoTool(head, rest, inline, here);
     const push = (r: [string, string | null]) => { if (piped && pipeRan) tails.push(out.length); out.push(r); ecos.push(eco); pipeRan = true; };
     const prog = programOf(head, rest);
+    // (the script as typed, run by an interpreter or by its own name, for the verbs it declares)
+    const scriptTyped = prog.script ?? (SCRIPT.test(toks[0]) ? toks[0] : undefined);
     // (inline code, with no script to run: before a module, as it always was)
     if (prog.script === undefined && inline && (head === "python" || head === "python3" || head === "py")) {
       push([head, "-c (inline)"]);
@@ -278,12 +367,18 @@ export function normalizeStages(whole: string): { runs: [string, string | null][
     head = ALIASES.get(head) ?? head;
     if (KEYWORDS.has(head) || TRIVIAL.has(head) || !CMDNAME.test(head)) continue;
     let sub: string | null = null;
-    if (SUBCOMMAND_TOOLS.has(head) || /\.(py|ps1|js|sh)$/.test(head)) {
+    const isScript = /\.(py|ps1|js|sh)$/.test(head);
+    if (SUBCOMMAND_TOOLS.has(head)) {
       for (const t of rest) {
         if (t.startsWith("-") || t.startsWith("$") || [..."/\\:>&="].some((ch) => t.includes(ch)) || !CMDNAME.test(t.toLowerCase())) continue;
         sub = t.toLowerCase();
         break;
       }
+    } else if (isScript && scriptTyped) {
+      // (a script's subcommand is only the word right after it, as `scriptSub` takes it, so a flag's value never is one,
+      // and only a verb the script declares)
+      const w = rest[0];
+      if (w !== undefined && SUBCOMMAND.test(w) && here?.(scriptTyped, w)) sub = w;
     }
     push([head, sub]);
   }
@@ -553,6 +648,46 @@ const LOOKERS = new Set(["cat", "head", "tail", "grep", "rg", "sed", "awk", "les
 export function lookedPaths(cmd: string, cwd: string | null): string[] {
   return commandsIn(cmd, cwd).flatMap((c) => (LOOKERS.has(c.prog) ? c.paths : []));
 }
+// THE FILES A LINE READS, for the stream (`reads`): what its looking commands name, less what they don't read. A redirect's
+// target is written, not read (`cat a.md > b.md`); `sed -i` edits; and the first word a search or an editor takes is its
+// pattern or its program, not a file, unless a flag carries that (`grep -e x a.md`). Where a look places its agent stays
+// `lookedPaths`'s
+const PATTERN_FIRST = new Set(["grep", "rg", "select-string", "sls", "sed", "awk"]);
+// (a POSIX tool's by exact case, as its value flags below: awk's -F is a separator, -f its program's file; PowerShell's
+// -Pattern in any case, as it reads it)
+const PATTERN_FLAG = /^(?:-e|--regexp|-f|--file|--expression|-E?e|-[Pp][Aa][Tt][Tt][Ee][Rr][Nn])$/, REDIRECT = /^(?:\d?>>?|&>>?|>)(.*)$/;
+// (each program's flags whose next word is their value, never a file or the pattern: `head -n 5`, `grep -A 3 x`. A POSIX
+// tool's by their exact case, since grep's -A takes a count and -a takes none; PowerShell's lowercased, as it reads them)
+const COUNT = ["-n", "-c", "--lines", "--bytes"], PS_VALUES = ["-totalcount", "-tail", "-head", "-first", "-last", "-encoding", "-delimiter", "-readcount", "-context"];
+const READ_VALUE_FLAGS: Record<string, Set<string>> = {
+  head: new Set(COUNT), tail: new Set(COUNT),
+  grep: new Set(["-A", "-B", "-C", "-m", "--after-context", "--before-context", "--context", "--max-count", "--label", "--include", "--exclude"]),
+  rg: new Set(["-A", "-B", "-C", "-m", "-g", "-t", "-T", "--glob", "--type", "--type-not", "--max-count", "--after-context", "--before-context", "--context"]),
+  awk: new Set(["-F", "-v"]),
+};
+const PS_VALUE_FLAGS = new Set(PS_VALUES), PS_LOOKERS = new Set(["get-content", "gc", "type", "select-string", "sls"]);
+const takesValue = (prog: string, flag: string) => !!READ_VALUE_FLAGS[prog]?.has(flag) || (PS_LOOKERS.has(prog) && PS_VALUE_FLAGS.has(flag.toLowerCase()));
+/** The words a line's looking commands name as files they read, as paths against where the line stands. */
+export function readPaths(cmd: string, cwd: string | null): string[] {
+  return commandsIn(cmd, cwd).flatMap((c) => {
+    if (!LOOKERS.has(c.prog)) return [];
+    if (c.prog === "sed" && c.args.some((a) => /^(?:-i|--in-place)/.test(a))) return [];
+    const words: string[] = [];
+    let flagged = false;
+    for (let i = 0; i < c.args.length; i++) {
+      const r = REDIRECT.exec(c.args[i]);
+      if (r) { if (!r[1]) i++; continue; }        // (the operator, and its target with it or as the next word)
+      // (a pattern given by its flag: the flag's own word is the pattern, never a file)
+      if (PATTERN_FIRST.has(c.prog) && PATTERN_FLAG.test(c.args[i])) { flagged = true; i++; continue; }
+      if (takesValue(c.prog, c.args[i])) { i++; continue; }
+      words.push(c.args[i]);
+    }
+    const positional = words.filter((a) => !a.startsWith("-") && !a.startsWith("$") && !/[*?\n]/.test(a));
+    const files = PATTERN_FIRST.has(c.prog) && !flagged ? positional.slice(1) : positional;
+    const sep = c.dir?.startsWith("/") ? "/" : "\\";
+    return files.flatMap((a) => joinDir(c.dir, a, sep) || []);
+  });
+}
 // WHAT A COMMAND PUT IN FRONT OF ITS AGENT: the files a line shows with these, whole or only some of their lines; not what a
 // search matched, nor a file edited in place, nor what went to another file
 const SHOW_WHOLE = new Set(["cat", "type", "get-content", "gc"]), SHOW_PART = new Set(["head", "tail", "sed", "awk", "less"]);
@@ -571,8 +706,8 @@ export function shownFiles(cmd: string, cwd: string | null): { path: string; par
 }
 /** A line's commands but its folder changes, each with its program, arguments and pipeline, and its arguments as paths
  * against where the line stands by then. */
-function commandsIn(cmd: string, cwd: string | null): { prog: string; args: string[]; stages: string[][]; paths: string[] }[] {
-  const out: { prog: string; args: string[]; stages: string[][]; paths: string[] }[] = [], dirs: (string | null)[] = [];
+function commandsIn(cmd: string, cwd: string | null): { prog: string; args: string[]; stages: string[][]; paths: string[]; dir: string | null }[] {
+  const out: { prog: string; args: string[]; stages: string[][]; paths: string[]; dir: string | null }[] = [], dirs: (string | null)[] = [];
   let cur = cwd;
   for (const stages of parseShell(cmd)) {
     const [prog, args] = headOf(stages[0]);
@@ -590,7 +725,7 @@ function commandsIn(cmd: string, cwd: string | null): { prog: string; args: stri
     // names a directory, so the two count the same)
     const sep = cur?.startsWith("/") ? "/" : "\\", at = cur;
     const paths = args.filter((a) => !a.startsWith("-") && !a.startsWith("$") && !/[*?\n]/.test(a)).flatMap((a) => joinDir(at, a, sep) || []);
-    out.push({ prog, args, stages, paths });
+    out.push({ prog, args, stages, paths, dir: at });
   }
   return out;
 }

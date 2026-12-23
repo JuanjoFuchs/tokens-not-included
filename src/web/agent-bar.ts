@@ -48,6 +48,17 @@ export function sleepersRows(n: number): { rows: number; scrolls: boolean } {
   return { rows: Math.min(SLEEPERS_ROWS, Math.ceil(n / SLEEPERS_ROW)), scrolls: n > SLEEPERS_ROW * SLEEPERS_ROWS };
 }
 
+/** WHERE A PORTRAIT COMES FROM, AND EVERY PORTRAIT LOOKS THREE-QUARTER TO THE FRONT (JJ: "Some are looking diagonally to
+ *  the front and some are just looking to the right ... I'd like all the agents to look diagonally to the front"):
+ *  a character's is cut from its still sheet's walk row, its idle stand, three-quarter front (`cut`: the
+ *  row, first frame); no generic look's row turns three-quarter (its walk is side on, its coffee full front), so a look's is
+ *  its own portrait file, drawn three-quarter for the bar and framed as the cast's, drawn whole. */
+export type Portrait = { file: string; cut: number | null };
+const STILL_ROWS = ["fix", "hammer", "lever", "rummage", "handup", "sleep", "coffee", "walk"];
+export const PORTRAIT_ROW = "walk";
+export const portraitOf = (own: boolean, character: string, look: string, still: (file: string) => string): Portrait =>
+  own ? { file: `./cast/${still(`char-${character}.webp`)}`, cut: STILL_ROWS.indexOf(PORTRAIT_ROW) } : { file: `./art/face-${look}.webp`, cut: null };
+
 /** How long the follow-the-working view stays on one agent while others are at work too, before it moves on (JJ: "Maybe
  *  we can iterate over that when I see it"). */
 export const TOUR_DWELL_S = 15;

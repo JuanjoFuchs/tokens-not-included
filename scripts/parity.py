@@ -95,6 +95,18 @@ _walk = [{"t": i * 16 + (12 if i == 20 else 0), "order": ["a"], "w": [{"l": "v",
 _snap = [{**f, "w": [{**f["w"][0], "dl": f["w"][0]["dl"] + (600 if i >= 25 else 0)}]} for i, f in enumerate(_walk)]
 check(not jumps_of(_walk) and jumps_of(_snap), "the jump rule over frames: a steady walk with an uneven pair of samples has none, a snap has one")
 
+# (and stamped by the page's frame, not the sampler's refresh: a walk at its cap, drawn only every 80 ms as a page waiting
+# between sprite steps draws it, and read every 16 ms refresh, each read holding the last frame the page drew. Stamped
+# with the refresh's own time, a read can carry a frame 80 ms old, and the walk reads as a jump; stamped with the frame's
+# time, as the tab's sampler is (`__t`), it has none)
+_cap = UNTIMED_CAP * RUN / 1000
+_drawn = [k * 80 for k in range(40)]
+_reads = [(tick, max(d for d in _drawn if d < tick)) for tick in range(16, 3200, 16)]
+_by_refresh = [{"t": tick, "order": ["a"], "w": [{"l": "v", **_on("a", d * _cap)}]} for tick, d in _reads]
+_by_frame = [{"t": d, "order": ["a"], "w": [{"l": "v", **_on("a", d * _cap)}]} for _, d in _reads]
+check(jumps_of(_by_refresh) and not jumps_of(_by_frame),
+      "the jump rule over a page that draws every 80 ms: stamped by the refresh a walk at its cap reads as a jump, by the page's frame it doesn't")
+
 
 def st(floor, ident, art, label=None, lit=True, machine=False):
     """A station of the world: a file (`o`) or a subcommand (`m`) on a floor."""
@@ -404,7 +416,10 @@ with sync_playwright() as p:
     wt.wait_for_timeout(3000)
     wt.evaluate("""() => { const t = window.__tni; window.__s = []; window.__rt = [];
       const f = () => { const s = t.snapshot(), d = t.drawnDebug();
-        window.__s.push({ t: performance.now(), hd: d.filter((x) => x.hd).length, undrawn: d.filter((x) => !(x.inScene && x.visible && x.opacity > 0 && x.ready && x.ink > 0.01 && x.w > 4)).map((x) => x.lane),
+        // (stamped with the page's own frame time, `__t`, the clock its walks moved by: this callback can run before the
+        // page's frame in the same refresh, and then holds the last frame's positions, which a stamp of now would date a
+        // frame late. A page that waits between sprite steps flips that order on each wake, and a walk read so outran its cap)
+        window.__s.push({ t: (window.__t ?? performance.now() / 1000) * 1000, hd: d.filter((x) => x.hd).length, undrawn: d.filter((x) => !(x.inScene && x.visible && x.opacity > 0 && x.ready && x.ink > 0.01 && x.w > 4)).map((x) => x.lane),
                           order: s.order, w: s.workers.map((o) => ({ l: o.lane, on: o.on, dl: o.dl, df: o.df, r: o.radio })), path: t.pathDebug().shown, end: t.pathDebug().points.at(-1) });
         window.__rt.push(...t.takeRetargets()); requestAnimationFrame(f); }; f(); }""")
     def go(where, floors, radio=None):

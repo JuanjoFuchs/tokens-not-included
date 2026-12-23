@@ -70,7 +70,7 @@ describe("the rule, case by case: what stops a stay's clock", () => {
     const mem = newWorldMemory();
     staysAtWork([agent()], new Set(), mem, T + 10);
     const paused = staysAtWork([agent({ hold: true })], new Set(), mem, T + 20);
-    expect(paused.get("a")).toEqual({ station: S, worked: 20, from: null, paused: true });
+    expect(paused.get("a")).toEqual({ station: S, worked: 20, from: null, paused: true, stopped: T + 20 });
     // (and no clock while it holds its radio: the stay is kept, not shown)
     expect(clocksOf([agent({ hold: true })], [], T + 20, paused).get(S)).toBeUndefined();
     expect(staysAtWork([agent()], new Set(), mem, T + 21).get("a")).toEqual({ station: S, worked: 20, from: T + 21, paused: false });
@@ -85,7 +85,7 @@ describe("the rule, case by case: what stops a stay's clock", () => {
     const mem = newWorldMemory();
     staysAtWork([agent()], new Set(), mem, T + 5);
     staysAtWork([agent()], new Set(), mem, T + 10);
-    expect(staysAtWork([agent({ thinking: true })], new Set(), mem, T + 11).get("a")).toEqual({ station: S, worked: 11, from: null, paused: false });
+    expect(staysAtWork([agent({ thinking: true })], new Set(), mem, T + 11).get("a")).toEqual({ station: S, worked: 11, from: null, paused: false, stopped: T + 11 });
   });
 });
 
@@ -195,6 +195,62 @@ describe("a stay never counts from before the world first saw its agent", () => 
     const S = "f|o|notes.md", mem = { stays: new Map(), seen: new Map() };
     const a: WorldAgent = { lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"], since: T, arrive: T + 5, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null };
     expect(staysAtWork([a], new Set(), mem, T + 2).get("a")).toBeUndefined();
+  });
+});
+
+// THE CLOCK DOESN'T JUMP AT A CALL'S EDGES (a clock restarted just after a call's result, younger, its agent
+// still there; and a held clock that read a short call alone, then held again).
+// The clock takes the older of two readings, the open call's start and the stay's; the stay began at the arrival, after the
+// walk, so the result dropped the clock to it; and a held stay's work was left out while a call ran there.
+describe("a call's edges: the timer never drops while its agent stays", () => {
+  const S = "f|o|run.sh";
+  const agent = (over: Partial<WorldAgent> = {}): WorldAgent => ({ lane: "a", color: "#888888", at: { floor: "f", station: S, pose: "stand" } as WorldAgent["at"],
+    since: T, arrive: T + 10, action: null, hold: false, waiting: false, thinking: false, context: null, working: false, run: null, ...over });
+  const clockAt = (a: WorldAgent, mem: ReturnType<typeof newWorldMemory>, t: number) => clocksOf([a], [], t, staysAtWork([a], new Set(), mem, t)).get(S) ?? null;
+
+  it("a stay that begins with a call counts from the call's start, so its result leaves the clock where it was", () => {
+    const mem = newWorldMemory();
+    const open = agent({ run: { since: T, job: false } }), done = agent();
+    expect(clockAt(open, mem, T + 10)!.since).toBe(T);
+    expect(clockAt(open, mem, T + 20)!.since).toBe(T);
+    expect(clockAt(done, mem, T + 25)!.since).toBe(T);
+  });
+
+  it("still never from before the world first saw its agent: the stay, once the call is over, counts from that document", () => {
+    const mem = { ...newWorldMemory(), seen: new Map([["a", T + 4]]) };
+    clockAt(agent({ run: { since: T, job: false } }), mem, T + 10);
+    expect(mem.stays.get("a")!.from).toBe(T + 4);
+    expect(clockAt(agent(), mem, T + 20)!.since).toBe(T + 4);
+  });
+
+  it("a background job of its, started before it got there, is no start of its stay: the job has its own clock", () => {
+    const stays = staysAtWork([agent({ run: { since: T, job: true } })], new Set(), newWorldMemory(), T + 12);
+    expect(stays.get("a")!.from).toBe(T + 10);
+  });
+
+  it("a stay that begins with no call open counts from the arrival, as before", () => {
+    expect(clockAt(agent(), newWorldMemory(), T + 12)!.since).toBe(T + 10);
+  });
+
+  it("a call at a station whose stay is held adds to what it had worked, whether it thinks or is paused there", () => {
+    for (const paused of [false, true]) {
+      const stays = new Map([["a", { station: S, worked: 49, from: null, paused }]]);
+      const a = agent({ run: { since: T + 100, job: false } });
+      expect(clocksOf([a], [], T + 101, stays).get(S)).toEqual({ since: T + 51, jobs: [] });
+    }
+  });
+
+  it("a call already running when its stay's work stopped is not counted twice: it reads from the call's start", () => {
+    const mem = newWorldMemory();
+    const a = agent({ arrive: T, run: { since: T, job: false } });
+    staysAtWork([a], new Set(), mem, T);
+    const paused = { ...a, hold: true };
+    expect(clocksOf([paused], [], T + 10, staysAtWork([paused], new Set(), mem, T + 10)).get(S)).toEqual({ since: T, jobs: [] });
+  });
+
+  it("a held stay with no call stands still at what it worked, as before", () => {
+    const stays = new Map([["a", { station: S, worked: 49, from: null, paused: false }]]);
+    expect(clocksOf([agent()], [], T + 101, stays).get(S)).toEqual({ since: T + 52, held: 49, jobs: [] });
   });
 });
 

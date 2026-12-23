@@ -263,11 +263,15 @@ function message(mem: Memory, m: Mind, e: ContractEvent): void {
     for (const to of e.to ?? []) if (typeof to === "string") { const r = mem.minds.get(to); if (r) r.prompt = Math.max(r.prompt ?? -Infinity, e.t); }
     return;
   }
-  // A BRIEF IS A MEETING (today's `noteBrief`: an own `command-bridge brief --lane X` or a SendMessage to X): a main
-  // session's note to another, one meeting per pair, extended by the next line within MEET_S
-  if (e.channel !== "note" || m.parent !== null || e.from !== m.id || !e.to?.length) return;
-  const to = e.to[0], b = m.brief;
-  m.brief = b && sameParty(b.to, to) && e.t - b.t < MEET_S ? { ...b, t: e.t } : { to, t0: e.t, t: e.t };
+  // A BRIEF IS A MEETING (today's `noteBrief`): a main session's note to another, one meeting per pair, extended by the
+  // next line within MEET_S. Its own `command-bridge brief --lane X` is in its own log (the event is the sender's); another
+  // session's message is in the receiver's, as it arrived (peer.ts: the event is the receiver's, `from` the sender), so the
+  // sender's meeting starts when the message reached the other, never at a hand-over nobody read
+  if (e.channel !== "note" || !e.to?.length || typeof e.from !== "string") return;
+  const own = e.from === m.id, s = own ? m : mem.minds.get(e.from);
+  if (!s || s.parent !== null || (!own && m.parent !== null)) return;
+  const to: Party = own ? e.to[0] : m.id, b = s.brief;
+  s.brief = b && sameParty(b.to, to) && e.t - b.t < MEET_S ? { ...b, t: e.t } : { to, t0: e.t, t: e.t };
 }
 
 const sameParty = (a: Party, b: Party) => (typeof a === "string" ? a === b : typeof b !== "string" && a.value === b.value);
@@ -456,10 +460,13 @@ export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Fact
     const ownWork = idleWork(m?.lastWork || null, m?.jobEnd ?? 0);
     const ownSince = ownWord === laneWord ? since : carriedSince(before?.own, ownWord, ownWork) ?? ownWork ?? since;
     const jobs = up && m ? all.flatMap((x) => [...x.jobs.values()]).filter((j) => now - j.t < BG_MAX_S).sort((a, b) => a.t - b.t).map(({ ran, ...j }) => ({ ...j, ...ranIn(ran) })) : [];
+    // ITS OPEN BACKGROUND WAITS, BESIDE ITS JOBS (the file reader's `bgWaits`): shaped as a job, by the same window
+    const waits = up && m ? all.flatMap((x) => [...x.bgWaits.values()]).filter((c) => now - c.t < BG_MAX_S).sort((a, b) => a.t - b.t)
+      .map((c) => { const { ran, ...w } = { tool: c.tool, ...jobCommand(c), t: c.t }; return { ...w, ...ranIn(ran) }; }) : [];
     // A CLIP WAITING TO PLAY IS NOT WORK (spec 002 FR2a): its own fact, and talking or listening wins over it
     const talk = bridge?.speakers.includes(lane) ? "speaking" as const : bridge?.live === lane && bridge.heSpeaks ? "listening" as const : null;
     const voice = talk ?? ((bridge?.held[lane] ?? 0) > 0 ? "held" as const : null);
-    return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs,
+    return { lane, up, lead: leadOf.get(lane) ?? null, leads: lane in (bridge?.liaisons ?? {}), activity, since, doing, recent, voice, briefing: null, jobs, waits,
              context: m?.context ? { used: m.context.used, window: m.context.window ?? windowOf(m.context.model, m.context.used, m.autoAt) } : null,
              own: { activity: ownWord, since: ownSince }, subs: subRecs };
   });
