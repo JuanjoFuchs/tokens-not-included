@@ -184,9 +184,12 @@ describe("against a real repository", () => {
     const { dir } = repo();
     try {
       writeFileSync(join(dir, "a.txt"), "2\n"); writeFileSync(join(dir, "new.txt"), "n\n");
-      const s = await gitStatus(dir);
-      expect(s).toMatchObject({ modified: ["a.txt"], untracked: ["new.txt"], conflicted: [], upstream: false, op: null });
-      expect(JSON.stringify(s)).not.toMatch(/zebra/);
+      // (the system is named, so both rules are held on every one: on Windows new files are not read)
+      for (const [system, untracked] of [["linux", ["new.txt"]], ["win32", []]] as const) {
+        const s = await gitStatus(dir, system);
+        expect(s, system).toMatchObject({ modified: ["a.txt"], untracked, conflicted: [], upstream: false, op: null });
+        expect(JSON.stringify(s)).not.toMatch(/zebra/);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
