@@ -61,12 +61,15 @@ describe("a quoted text's words are no program", () => {
   });
 
   it("fleet.py reads each the same way through the parity patch", () => {
+    // (Python on Windows reads its input in the system's own code page, a curly quote as three letters: read as bytes, and
+    // started here as it is there, so every machine sees it)
+    const OLD_WINDOWS = { ...process.env, PYTHONUTF8: "0", PYTHONIOENCODING: "cp1252" };
     const lines = [...TEXTS.map(([, l]) => l), ...READ.map(([, l]) => l), ...written(1000)], py = String.raw`
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from fleet_patches import past_texts, open_shells
-print(json.dumps([[past_texts(l), open_shells(past_texts(l), lambda t: True) if l.startswith("bash") else ""] for l in json.load(sys.stdin)]))`;
-    const out = JSON.parse(execFileSync(PYTHON, ["-c", py, join(__dirname, "..", "scripts")], { encoding: "utf8", input: JSON.stringify(lines) })) as [string, string][];
+print(json.dumps([[past_texts(l), open_shells(past_texts(l), lambda t: True) if l.startswith("bash") else ""] for l in json.load(sys.stdin.buffer)]))`;
+    const out = JSON.parse(execFileSync(PYTHON, ["-c", py, join(__dirname, "..", "scripts")], { encoding: "utf8", input: JSON.stringify(lines), env: OLD_WINDOWS })) as [string, string][];
     expect(out.map(([a]) => a)).toEqual(lines.map(pastTexts));
     // (and the text a shell is given is cut the same way)
     expect(out.map(([, b]) => b)).toEqual(lines.map((l) => l.startsWith("bash") ? openShells(pastTexts(l)) : ""));

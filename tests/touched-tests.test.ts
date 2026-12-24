@@ -10,7 +10,7 @@ import { PYTHON } from "./python";
 
 const REPO = join(import.meta.dirname, "..");
 function touched(changed: string[], tests: Record<string, string>, modules: Record<string, string> = {}): string[] {
-  const r = spawnSync(PYTHON, ["-c", "import json, sys, touched_tests as t; print(json.dumps(t.touched(*json.load(sys.stdin))))"],
+  const r = spawnSync(PYTHON, ["-c", "import json, sys, touched_tests as t; print(json.dumps(t.touched(*json.load(sys.stdin.buffer))))"],
     { cwd: join(REPO, "scripts"), encoding: "utf8", input: JSON.stringify([changed, tests, modules]), timeout: 20_000 });
   expect(r.stderr).toBe("");
   return JSON.parse(r.stdout);
