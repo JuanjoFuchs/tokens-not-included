@@ -51,6 +51,18 @@
      "sub": "watch",
      "t": 1583028385.588
     },
+    "git": {
+     "cmd": "git",
+     "in_chars": 148,
+     "last_in_chars": 37,
+     "last_in_t": 1583029381.344,
+     "last_out_chars": 15,
+     "last_out_t": 1583029384.344,
+     "n": 4,
+     "out_chars": 60,
+     "sub": null,
+     "t": 1583029384.344
+    },
     "git status": {
      "cmd": "git",
      "in_chars": 432,
@@ -62,18 +74,6 @@
      "out_chars": 1440,
      "sub": "status",
      "t": 1583029340.021
-    },
-    "git w": {
-     "cmd": "git",
-     "in_chars": 148,
-     "last_in_chars": 37,
-     "last_in_t": 1583029381.344,
-     "last_out_chars": 15,
-     "last_out_t": 1583029384.344,
-     "n": 4,
-     "out_chars": 60,
-     "sub": "w",
-     "t": 1583029384.344
     },
     "npm run": {
      "cmd": "npm",
@@ -698,6 +698,18 @@
      "sub": null,
      "t": 1583029350.021
     },
+    "git": {
+     "cmd": "git",
+     "in_chars": 148,
+     "last_in_chars": 37,
+     "last_in_t": 1583029381.344,
+     "last_out_chars": 15,
+     "last_out_t": 1583029384.344,
+     "n": 4,
+     "out_chars": 60,
+     "sub": null,
+     "t": 1583029384.344
+    },
     "git status": {
      "cmd": "git",
      "in_chars": 432,
@@ -709,18 +721,6 @@
      "out_chars": 1440,
      "sub": "status",
      "t": 1583029340.021
-    },
-    "git w": {
-     "cmd": "git",
-     "in_chars": 148,
-     "last_in_chars": 37,
-     "last_in_t": 1583029381.344,
-     "last_out_chars": 15,
-     "last_out_t": 1583029384.344,
-     "n": 4,
-     "out_chars": 60,
-     "sub": "w",
-     "t": 1583029384.344
     },
     "npx": {
      "cmd": "npx",

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { walkPace } from "../src/web/layout";
 import { worldModel } from "../src/web/world";
-import { moveS, type Spot, type World } from "../src/server/world";
+import { moveS, WORK_SHARE, type Spot, type World } from "../src/server/world";
 import { extremes, LONG_COMMANDS, MEETINGS, NOON, replay, TEARDOWN, type Case } from "./replays";
 
 const RUN = 1020;
@@ -50,9 +50,11 @@ describe("a walk ends when the world says, at both extremes of the building (arr
     it(`the longest climb arrives within 0.5 s at ${fps} frames a second`, () => expect(walk(way(...longest), given(...longest), () => 1 / fps).late).toBeLessThanOrEqual(0.5));
     it(`the shortest walk arrives within 0.5 s at ${fps} frames a second`, () => expect(walk(way(...shortest), given(...shortest), () => 1 / fps).late).toBeLessThanOrEqual(0.5));
   }
-  it("every pair of places does", () => {
-    const over = pairs.filter(([a, b]) => walk(way(a, b), given(a, b), () => 1 / 30).late > 0.5).map(([a, b]) => `${a} -> ${b}`);
+  for (const [what, share] of [["", 1], [", on the way to work too, in half the time", WORK_SHARE]] as const) it(`every pair of places does${what}`, () => {
+    const over = pairs.filter(([a, b]) => walk(way(a, b), share * given(a, b), () => 1 / 30).late > 0.5).map(([a, b]) => `${a} -> ${b}`);
     expect(over).toEqual([]);
+    // (and with room left: under the page's four times its run, so a clip that comes up on the way can still hurry it)
+    expect(Math.max(...pairs.map(([a, b]) => way(a, b) / (share * given(a, b))))).toBeLessThan(3600);
   });
   it("the walks are the world's pace, half as fast again as at first: no walk slower than the page's old run where it has the way", () => {
     // (JJ: the world's old times were 0.25, 0.375 and 0.5, the page's run 680)

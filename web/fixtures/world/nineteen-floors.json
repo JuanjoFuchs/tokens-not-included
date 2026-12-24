@@ -1567,7 +1567,7 @@
           "pose": "lever"
         },
         "since": 1584781202,
-        "arrive": 1584781203,
+        "arrive": 1584781202.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -1585,7 +1585,7 @@
           "pose": "lever"
         },
         "since": 1584781202,
-        "arrive": 1584781203.3333333,
+        "arrive": 1584781202.6666667,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -2110,14 +2110,9 @@
             "shares": {
               "worker-r": 1
             },
-            "working": true,
-            "workedBy": [
-              "worker-r"
-            ],
-            "clock": {
-              "since": 1584781203.3333333,
-              "jobs": []
-            }
+            "working": false,
+            "workedBy": [],
+            "clock": null
           }
         ]
       }
@@ -2420,7 +2415,7 @@
           "pose": "lever"
         },
         "since": 1584781204,
-        "arrive": 1584781204.9166667,
+        "arrive": 1584781204.4583333,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -2434,11 +2429,11 @@
         "color": "#e0a13c",
         "at": {
           "floor": "$ gh",
-          "station": "$ gh|m|pr",
+          "station": "$ gh|m|run",
           "pose": "lever"
         },
-        "since": 1584781202,
-        "arrive": 1584781203.3333333,
+        "since": 1584781204,
+        "arrive": 1584781204.4583333,
         "action": null,
         "hold": false,
         "waiting": false,

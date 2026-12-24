@@ -83,7 +83,7 @@
           "pose": "vread"
         },
         "since": 1584781220,
-        "arrive": 1584781221,
+        "arrive": 1584781220.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -140,7 +140,7 @@
           "pose": "vwrite"
         },
         "since": 1584781232,
-        "arrive": 1584781232.1666667,
+        "arrive": 1584781232.0833333,
         "action": null,
         "hold": false,
         "waiting": false,

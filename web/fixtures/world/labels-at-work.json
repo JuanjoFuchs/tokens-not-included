@@ -200,7 +200,7 @@
           "pose": "vread"
         },
         "since": 1584781205,
-        "arrive": 1584781205.9166667,
+        "arrive": 1584781205.4583333,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -251,7 +251,7 @@
               "worker-c"
             ],
             "clock": {
-              "since": 1584781205.9166667,
+              "since": 1584781205.4583333,
               "jobs": []
             }
           },
@@ -315,7 +315,7 @@
           "pose": "vread"
         },
         "since": 1584781205,
-        "arrive": 1584781205.9166667,
+        "arrive": 1584781205.4583333,
         "action": null,
         "hold": false,
         "waiting": false,

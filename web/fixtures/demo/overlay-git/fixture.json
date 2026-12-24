@@ -1,5 +1,6 @@
 {
  "about": "A busy day's commits as a time-lapse: bars rising and falling, stacked close, each one a git commit at git's floor.",
+ "work_share": 1,
  "repos": {
   "D:/dev/command-bridge": "command-bridge",
   "D:/dev/tokens-not-included": "tokens-not-included"

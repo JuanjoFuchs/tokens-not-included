@@ -48,9 +48,13 @@ const ALLOWED = /^mem\.counted$/;
 const holding = (mem: WorldMemory, lane: string, allow: RegExp | null = ALLOWED) =>
   maps(mem).filter(([path, m]) => !HISTORY.test(path) && !(allow && allow.test(path)) && names(m, lane)).map(([path]) => path).sort();
 
+/** The lead before its first own call here: at another station, so its next is a walk to work, which the memory dates (`quick`). */
+const before = (t: number) => rec({ lane: "goer", leads: true, recent: [edit("first.ts", t - 30)] as AgentRecord["recent"] });
+
 /** Both at work for three documents, then the stayer alone from `gap0`, a document every `every` s, for `gap` s. */
-function run(gap: number, every = 60) {
+function run(gap: number, every = 60, walks = false) {
   const mem = newWorldMemory(), worlds: World[] = [];
+  if (walks) step(mem, { t: T - 1, agents: [stayer(T - 1), before(T - 1)] });
   for (let s = 0; s <= 2; s++) worlds.push(step(mem, { t: T + s, agents: [stayer(T + s), goer(T + s)] }));
   const held = holding(mem, "goer");
   for (let s = every; s <= gap; s += every) worlds.push(step(mem, { t: T + 2 + s, agents: [stayer(T + 2 + s)] }));
@@ -67,6 +71,11 @@ describe("a lane gone from the documents (forgetLanes)", () => {
     const { mem } = run(RETAIN_S + 120);
     expect(holding(mem, "goer")).toEqual([]);
     expect(holding(mem, "stayer")).toEqual(expect.arrayContaining(["mem.places", "mem.arrive", "mem.seen"]));
+  });
+  it("nor the walk to work it had made (`quick`)", () => {
+    const { mem, held } = run(RETAIN_S + 120, 60, true);
+    expect(held).toContain("mem.quick");
+    expect(holding(mem, "goer")).toEqual([]);
   });
   // THE ONE MAP THE WALK ALLOWS IS HELD TO ITS OWN WINDOW: `counted` may name a gone lane past RETAIN_S, since it forgets
   // by ACTIVE_S (world.ts forget); with nothing asking, a `forget` that stopped pruning it would keep every call of every

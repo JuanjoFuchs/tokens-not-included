@@ -24,9 +24,10 @@ import { litMeshes, sampleOf, stationShift, WormBook, wormCuesOf, wormLane, worm
 import { castSettled, clock, floorSheets, lapseAt, loopOf, loopSheets, phaseOf, PREROLL_STEP_S, readyToShoot, sheetsToAsk, waitForCast, type CastMember } from "./clock";
 import { characterOf, clickLane } from "./world";
 import { followK, loopFrame, loopIndex, TEXT_ROOM, thingBoxes } from "./layout";
-import { bob, bobStepped, nextStep, Pace } from "./pace";
+import { bob, bobStepped, bufferRatio, nextStep, Pace } from "./pace";
+import { pokedAt, pokeOffset, reducedMotion } from "./poke";
 import { climbFrame, passingOf, runFrame, strideOf } from "./gait";
-import { assignSlots, fixedMeetings, keepSeats, meetingsChanged, BAR_INNER, barGrow, barInner, BAND, BAR_ROW, actsHave, drawnPose, poseOf, talkCell, talkRowsOf, labelLine, labelShown, orNullAfter, placeFloorPlate, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, rearranged, BED_TIERS, bedOf, bestStationLine, blanketOf, frameFit,bunksFor as bunksOf, carry, floorOrder, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, MAX_LINE_CHARS, meetingSpot, plateH, pack, queueX, roomPieces as cutRoom, standsAt, startFloor, startFloors, stationName, STATION_MIN_PX, TEXT_FONT, TEXT_LINE_PX,textAsk, textFit, textHere, textStation, tipKeys, tipLine, unfix, walkPace, wingNeed, wings as sidesOf, withQueued, workedAt, JUST_UP_S, TIME_UP_S } from "./layout";
+import { assignSlots, fixedMeetings, keepSeats, meetingsChanged, BAR_INNER, barGrow, barInner, BAND, BAR_ROW, actsHave, drawnPose, poseOf, talkCell, talkRowsOf, labelLine, labelShown, orNullAfter, placeFloorPlate, STAND_IN, stillRow, camOf, followAt, followsOf, frameFloors, rearranged, BED_TIERS, bedOf, bestStationLine, blanketOf, clearOfTags,frameFit,bunksFor as bunksOf, carry, floorOrder, inBody, shoulderOf, fitLines, layoutRow, linesThatFit, MAX_LINE_CHARS, meetingSpot, plateH, pack, queueX, roomPieces as cutRoom, standsAt, startFloor, startFloors, stationName, STATION_MIN_PX, TEXT_FONT, TEXT_LINE_PX,textAsk, textFit, textHere, textStation, tipKeys, tipLine, unfix, walkPace, wingNeed, wings as sidesOf, withQueued, workedAt, JUST_UP_S, TIME_UP_S } from "./layout";
 
 // (the cast, web/cast/: the named characters, in the repo since JJ "these are assets of the product")
 const BASE = "./art/", PRIVATE = "./cast/";
@@ -435,9 +436,8 @@ export async function mount(container, own, boot) {
   // white once seen behind it was only a mock shot taken in the light colour scheme.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
-  // ONE BUFFER PIXEL PER CSS PIXEL, whatever the screen's density: at 2 the GPU draws four times the pixels each frame,
-  // for a page left open beside other work. The art is pixel art, drawn up.
-  renderer.setPixelRatio(1);
+  // (one buffer pixel per CSS pixel on a computer, the screen's own density on a touch screen: ./pace.ts bufferRatio)
+  renderer.setPixelRatio(bufferRatio(devicePixelRatio, matchMedia("(pointer: coarse)").matches));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.append(renderer.domElement);
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
@@ -1389,8 +1389,9 @@ export async function mount(container, own, boot) {
     for (const o of workers.values()) {
       if (o.x == null) continue;
       worms.record(o.lane, sampleOf(now, o),
-        // (its sprite's place against the agent's own, `dx`/`dy`, so a stamp a re-lay carries keeps its sprite where it stood)
-        () => ({ mat: o.mat.clone(), dx: o.mesh.position.x - o.x, dy: o.mesh.position.y - o.y, z: o.mesh.position.z, sx: o.mesh.scale.x, sy: o.mesh.scale.y }));
+        // (its sprite's place against the agent's own, `dx`/`dy`, so a stamp a re-lay carries keeps its sprite where it stood;
+        // less any hop, which is the viewer's click and no part of what it did: ./poke.ts)
+        () => ({ mat: o.mat.clone(), dx: o.mesh.position.x - o.x - (o.hop?.x ?? 0), dy: o.mesh.position.y - o.y - (o.hop?.y ?? 0), z: o.mesh.position.z, sx: o.mesh.scale.x, sy: o.mesh.scale.y }));
     }
   }
   /** One stamp's meshes out of the layer: the stamp's own material left to the book, its shade's freed. */
@@ -2391,6 +2392,8 @@ export async function mount(container, own, boot) {
       const tapped = agentAt(e.clientX, e.clientY);
       followLane = tapped ? clickLane(workers.get(tapped)) : null;
       if (followLane) userMoved = true;
+      // (and the one tapped reacts, a copy itself and not its parent: ./poke.ts)
+      if (tapped) { const o = workers.get(tapped); o.poked = pokedAt(o.poked ?? null, clock.now(), reducedMotion()); }
       // (on overlay 7 the same tap holds a hot agent's card, or lets a held one go: holdHeat. Never on a page made to be
       // shown, whose server has no bucket to open)
       if (heatView(overlay, model.heat).tip && !staged) holdHeat(e.clientX, e.clientY);
@@ -2456,10 +2459,17 @@ export async function mount(container, own, boot) {
   // always be on top of other labels."): it sits at its base every frame, drawn over every other label.
   // ...AND NO LABEL GROWS PAST ITS ROOM (the same phone frame): enlargement is capped, an agent's tag at
   // TAG_GROW and a floor's at LABEL_GROW; a floor plate too small to read at that cap is hidden until the viewer zooms in.
+  let tagsNow = [];   // the tags drawn this frame over agents standing still, as plates (`clearOfTags`)
+  /** A station's name plate `m`, `w` by `h` as its mesh and `tall` as seen, stood on `foot`, clear of the tags there. */
+  function standName(m, x, foot, w, h, frac, tall, ceil, line, z) {
+    const at = clearOfTags({ x, w: w * frac, y0: foot, y1: foot + tall }, tagsNow, ceil, Math.min(1, STATION_MIN_PX / (line * view.k)));
+    m.visible = true; m.scale.set(w * at.k, h * at.k, 1); m.position.set(x, at.y0 + (tall * at.k) / 2, z);
+  }
   function placeLabels() {
     const MIN_PX = minPx(), plateEnd = {}, plateEndRight = {};
     // (this frame's names only: a plate hidden now leaves no end behind for the total to stand against)
     nameRight = {}; nameLeft = {};
+    tagsNow = [];
     // WHO WORKS AT A STATION NOW, AND WHERE (JJ: "Whenever an agent is working on a station ... the agent label and the
     // station label should be visible"): their tags and their stations' names show, by layout's workedAt and the station
     // each agent stands at (standsAt, as for the followed one)
@@ -2488,7 +2498,15 @@ export async function mount(container, own, boot) {
       if (l.worker && l.bar) setLines(l, l.lines, barInner(line * view.k));
       const h = line * l.tall, w = h * l.aspect;
       const y0 = l.by + (h - h / l.tall) / 2;   // a taller plate grows upward from its first line
-      if (l.worker) { l.m.visible = true; l.m.scale.set(w, h, 1); l.m.position.set(l.bx, y0, 7); l.m.renderOrder = COLONY_ORDER.tag; continue; }
+      if (l.worker) {
+        l.m.visible = true; l.m.scale.set(w, h, 1); l.m.position.set(l.bx, y0, 7); l.m.renderOrder = COLONY_ORDER.tag;
+        // (the tags of those standing, for the stations' names to keep clear of: one walking past moves no name)
+        if (!workers.get(l.lane)?.path.length) {
+          const tall = plateH(l.lines.length, line, !!l.bar) + (l.bar ? line * barGrow(barInner(line * view.k)) : 0);
+          tagsNow.push({ x: l.bx, w: w * l.frac, y0: y0 - tall / 2, y1: y0 + tall / 2 });
+        }
+        continue;
+      }
       // a floor plate keeps its left edge on the building's left wall as it grows, or on the screen's left edge when the wall
       // is off screen (a phone's view centres on the ladder: JJ, the floor names always visible), never past
       // its floor's right end; its floor's station row starts after it at its wall, wherever it's drawn (layout `placePlate`)
@@ -2553,8 +2571,7 @@ export async function mount(container, own, boot) {
         const inner = l.bar ? barInner(line * view.k) : BAR_INNER;
         setLines(l, lines, inner);
         const h = line * l.tall;
-        l.m.visible = true; l.m.scale.set(h * l.aspect, h, 1);
-        l.m.position.set(l.bx, l.station.top + STATION_GAP + (plateH(lines.length, line, !!l.m.material.map.userData.bar) + line * barGrow(inner)) / 2, 6);
+        standName(l.m, l.bx, l.station.top + STATION_GAP, h * l.aspect, h, l.frac, plateH(lines.length, line, !!l.m.material.map.userData.bar) + line * barGrow(inner), l.station.ceil, line, 6);
         l.cut = lines.at(-1).endsWith("…");
       }
     }
@@ -2576,8 +2593,8 @@ export async function mount(container, own, boot) {
       t.m.material.map = tex; t.m.visible = true;
       // (a worked station's at the station titles' size, layout's tipLine; the hovered and followed one's at its own)
       const line = tipLine(t.worked, stationLine, Math.min(Math.max(34, MIN_PX / view.k), 34 * LABEL_GROW)), h = line * tall, w = h * aspect, half = (w * frac) / 2;
-      t.m.scale.set(w, h, 1);
-      t.m.position.set(Math.max(half, Math.min(2 * HW + SHAFT_W - half, s.x)), Math.min(s.top + STATION_GAP + plateH(t.lines.length, line) / 2, -h / 2), 7);
+      const seen = plateH(t.lines.length, line);
+      standName(t.m, Math.max(half, Math.min(2 * HW + SHAFT_W - half, s.x)), Math.min(s.top + STATION_GAP, -h / 2 - seen / 2), w, h, frac, seen, floorTop[s.floor] - CEIL_IN, line, 7);
     });
   }
 
@@ -2902,6 +2919,15 @@ export async function mount(container, own, boot) {
       // A SUB-AGENT'S COPY AT THE WORLD'S SIZE (`copy.scale`): whatever frame it shows, shrunk about its feet
       const ck = o.copy ? o.copy.scale : 1;
       if (ck !== 1) { const h = o.mesh.scale.y; o.mesh.scale.set(o.mesh.scale.x * ck, h * ck, 1); o.mesh.position.y -= (h * (1 - ck)) / 2; }
+      // POKED (./poke.ts): the sprite alone, its blanket with it, a hop off where it stands; never `o.x` or `o.y`, the world's
+      if (o.poked != null) {
+        const off = pokeOffset(now - o.poked, pose === "sleep" && !o.path.length);
+        o.hop = off && { x: off.x * ck, y: off.y * ck };
+        if (off) {
+          for (const m of blankets ? [o.mesh, o.blanket] : [o.mesh]) { m.position.x += o.hop.x; m.position.y += o.hop.y; }
+          pace.always();
+        } else o.poked = null;
+      }
       o.mesh.visible = sleepDebug.hide !== o.lane;
       u.uFlip.value = flip ? 1 : 0;
       const top = o.y + (pose === "sleep" ? CH * 0.5 : CH * 0.86) * ck;
@@ -3082,6 +3108,8 @@ export async function mount(container, own, boot) {
                  // WHICH ATLAS AND POSE THIS FRAME WAS DRAWN FROM, so a figure in the wrong pose can be read, not inferred
                  // (JJ: "climbing the stairs while hammering"): the pose the page meant, and the sheet it took the cell from
                  pose: o.drawn ?? null, onPath: !!(o.path && o.path.length),
+                 // the lane a click on it follows, a copy's its parent's (scripts/record.py holds its taps to it)
+                 follow: clickLane(o),
                  atlas: u.map.value === o.move ? "move" : u.map.value === o.acts ? "acts" : u.map.value === o.still ? "still"
                    : u.map.value === talks[o.look] ? "talk" : "hd" };
       });

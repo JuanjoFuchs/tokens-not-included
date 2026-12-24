@@ -178,6 +178,8 @@ export class Fold {
   clock = -Infinity;
   /** The names on the terminal panes holding a running agent (G1), as the stream last said; null until said, or unread. */
   terminals: string[] | null = null;
+  /** The sessions the desktop app holds open, as the stream last said; null: its records aren't read; undefined: never said. */
+  openSessions: string[] | null | undefined;
 
   /** `windowS`: the totals cover calls this recent (FR2), fleet.py's board window (`build_board(hours=24)`). The stream's
    * own retention (7 days) is apart from it. */
@@ -219,6 +221,9 @@ export class Fold {
   private applyOne(ev: Draft & { harness?: string; seq?: number }): void {
     // (the terminals open now: about no one agent)
     if (ev.kind === "terminals") { this.terminals = ev.names ?? null; for (const name of ev.names ?? []) this.inTerminals.add(name); return; }
+    if (ev.kind === "open_sessions") { this.openSessions = ev.ids ?? null; return; }
+    // (about no one agent, and of a kind this version doesn't know: written by a later one, before a return to this)
+    if (!ev.agent) return;
     const n = this.node(ev.agent, ev);
     if (ev.seq !== undefined) n.seq = Math.max(n.seq, ev.seq);
     // (what is in its context, no doing of its own: its state and times stand)
@@ -460,14 +465,18 @@ export class Fold {
       agents.push({ ...this.own(n, t), files: clone(tot.files), commands: clone(tot.commands), commits, last_commit: own.lastCommit, commit_dirs: dirs });
     }
     agents.sort((a, b) => a.started - b.started || (a.id < b.id ? -1 : 1));
-    return { schema: SCHEMA, t, seq, oldest, window_s: this.windowS, terminals: this.terminals && [...this.terminals], held_rev: heldRev(agents), agents };
+    return { schema: SCHEMA, t, seq, oldest, window_s: this.windowS, terminals: this.terminals && [...this.terminals], ...this.saidOpen(), held_rev: heldRev(agents), agents };
+  }
+
+  private saidOpen(): { open_sessions?: string[] | null } {
+    return this.openSessions === undefined ? {} : { open_sessions: this.openSessions && [...this.openSessions] };
   }
 
   /** The snapshot without totals (G3, `GET /entities?totals=0`): nothing summed, so it is right from a start's first step,
    * while the totals are still being rebuilt from the logs. */
   docNoTotals(seq: number, t: number, oldest: number | null): EntitiesNoTotalsDoc {
     const agents = [...this.nodes.values()].map((n) => this.own(n, t)).sort((a, b) => a.started - b.started || (a.id < b.id ? -1 : 1));
-    return { schema: SCHEMA, t, seq, oldest, totals: false, terminals: this.terminals && [...this.terminals], held_rev: heldRev(agents), agents };
+    return { schema: SCHEMA, t, seq, oldest, totals: false, terminals: this.terminals && [...this.terminals], ...this.saidOpen(), held_rev: heldRev(agents), agents };
   }
 
   /** One entity's own record, as both snapshots give it. */

@@ -2,11 +2,11 @@
 // JJ): each scene read through the same builder, transform and overlays /world?contract= serves (contract-fixture.ts),
 // and held to its beat on the layers' own scales, so a recalibration that flattens a gradient goes red (a first cut put
 // every station near $60/h and every heat tint at the top). Regenerate with `python scripts/overlay_world.py`.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { clockClashes } from "../scripts/scene_clocks";
-import { readContract, withOverlays } from "../src/server/contract-fixture";
+import { readContract, sceneCache, withOverlays } from "../src/server/contract-fixture";
 import { transform } from "../src/server/world";
 import { bandOf, RUN_COLORS } from "../src/web/run-bands";
 import { POWER_GREEN, POWER_RED, POWER_YELLOW, powerColor } from "../src/web/power";
@@ -18,7 +18,7 @@ const SCALE = JSON.parse(readFileSync(join(__dirname, "..", "src", "web", "power
 const scene = (name: string) => {
   const fx = readContract(DEMO, name)!;
   const roster = JSON.parse(readFileSync(join(DEMO, name, "roster.json"), "utf8"));
-  return withOverlays(transform(fx.docs, roster), fx);
+  return withOverlays(transform(fx.docs, roster, undefined, fx.workShare), fx);
 };
 // (each scene's worlds start its pre-roll before its second 0: the world at a scene second, by its time)
 const T0 = 1_584_806_400;
@@ -329,5 +329,22 @@ describe("6: the runs scene spans the five bands", () => {
     }
     expect(bands.size).toBeGreaterThanOrEqual(10);
     expect([...bands].filter(([, b]) => b.size < 2).map(([k]) => k)).toEqual([]);
+  });
+});
+
+// EACH SCENE KEEPS THE PACE JJ APPROVED IT AT (`work_share` in its fixture.json, scripts/overlay_world.py): its walks to work take
+// their full time, though the world's own now take half, so its clocks and cuts stay as they were
+describe("a scene's own pace", () => {
+  const names = readdirSync(DEMO).filter((n) => n.startsWith("overlay-"));
+  it("is written in every overlay scene, and is the full time", () => {
+    expect(names.length).toBeGreaterThanOrEqual(6);
+    expect(names.map((n) => [n, readContract(DEMO, n)!.workShare])).toEqual(names.map((n) => [n, 1]));
+  });
+  it("is what the server serves (`sceneCache`), not the world's own", () => {
+    const served = sceneCache(join(__dirname, "..", "web"), transform)("overlay-busy")!.worlds;
+    const fx = readContract(DEMO, "overlay-busy")!, roster = JSON.parse(readFileSync(join(DEMO, "overlay-busy", "roster.json"), "utf8"));
+    const arrivals = (ws: { agents: { arrive: number }[] }[]) => ws.map((w) => w.agents.map((a) => a.arrive));
+    expect(arrivals(served)).toEqual(arrivals(transform(fx.docs, roster, undefined, 1)));
+    expect(arrivals(served)).not.toEqual(arrivals(transform(fx.docs, roster)));
   });
 });

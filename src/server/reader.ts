@@ -11,7 +11,7 @@ import { basename, delimiter, dirname, extname, isAbsolute, join, relative, reso
 import { promisify } from "node:util";
 import { herdrHere, systemHome } from "./herdr.js";
 import { desktopIds, peerOf, senderOf, type DesktopIds, type Main, type Peer } from "./peer.js";
-import { codeOf, ecoTool, isInterpreter, normalizeCommand, inFolder, openBodies, openShells, unwrapped, programOf, type Eco } from "./shell.js";
+import { codeOf, ecoTool, hasSubs, isInterpreter, normalizeCommand, inFolder, openBodies, openShells, ownFunctions, pastTexts, realSub, unwrapped, programOf, type Eco } from "./shell.js";
 import { declaresIn, isNetworkPath } from "./declared.js";
 import { installed } from "./program.js";
 import { gitdirLine, loggedExists, loggedHead, loggedPath, loggedStat } from "./logged-path.js";
@@ -35,8 +35,6 @@ export const RECENT_CALLS = 12;     // an agent's own newest calls kept for the 
 export const CALL_MAX_S = 600;      // a tool call open longer is a dead session: the harness's ceiling
 const THINK_S = 8;                  // working, with nothing touched this long: thinking
 export const MEET_S = 30;           // a brief is a meeting this long, extended by the next
-// a tool with subcommands: its stations are those; anything else is one station, the command itself
-const HAS_SUBS = new Set(["git", "command-bridge", "herdr", "gh", "az", "npm", "pip", "uv", "docker", "kubectl", "jira", "mcporter", "agent-mail", "obsidian", "claude", "codex", "winget", "choco", "ngrok", "tailscale", "cargo", "go", "dotnet", ...TOOLS.subcommands]);
 // A BACKGROUND JOB THAT ONLY LISTENS IS NOT WORK: Command Bridge's fleet.py _LISTENER, ported whole: a watch or wait
 // subcommand, a follower, a watcher script (a test of the watch code is work), a polling loop; and (a change, from
 // an audit: an idle agent read "working" in every sample) a script with watch, poll, monitor or tail as a word of its name, and
@@ -156,6 +154,8 @@ const NOISE = new Set(["cd", "echo", "sleep", "set-location", "write-host", "wri
   // (and a directory pushed and popped is a `cd`: AC11 chunk 1, `Push-Location <repo>; uv run ...; Pop-Location`
   // walked three stations)
   "push-location", "pop-location", "pushd", "popd",
+  // (nor do the shell's own words do any work of their own: a `wait` for what runs already)
+  "wait", "case", "esac", "alias", "set", "unset", "eval", "trap", "shift", "local", "read",
   // (and what only feeds or formats a pipe is glue: select, head, sort, where, ft)
   "select", "sort-object", "group-object", "ft", "format-table", "fl", "format-list", "out-host", "out-null", "out-file", "tee-object",
   "select-string", "out-string", "convertfrom-json", "foreach-object", "where-object", "measure-object", "start-sleep", "type", "tee", "xargs", "diff", "printf", "export",
@@ -313,20 +313,26 @@ export function fileAt(p: string): string | undefined {
  * relative script is found for the verbs it declares (declared.ts); with none, a script has no subcommand. */
 export const parseCommand = (line: string, cwd: string | null = null): Command | null => parseCommands(line, cwd)[0] ?? null;
 
+// (git's own `-c name=value`, its value whole: cut at the first blank, `-c user.name="ann smith" commit` made `smith` the subcommand)
+const GIT_SETTINGS = /\bgit((?:\s+-C\s+(?:"[^"]*"|'[^']*'|[^\s"'])+)?)(?:\s+-c\s+(?:"[^"]*"|'[^']*'|[^\s"'])+)+/g;
 /** EVERY COMMAND OF A SHELL LINE, IN ORDER, each read as `parseCommand` reads its first (each stage takes
  * its own target): the file a chain's later command runs is its own. */
 export function parseCommands(line: string, cwd: string | null = null): Command[] {
   const out: Command[] = [];
-  line = openShells(line);     // (a shell given its commands as text runs them: shell.ts, the contract's rule)
+  // (a shell given its commands as text runs them, and what follows a typed text runs too: shell.ts, the contract's rules)
+  line = openShells(pastTexts(line));
   // git's own -c isn't a shell's: splitting there lost the subcommand, and git got a station called "git". What a
   // here-string holds is words, not commands
   // ...and neither does a quoted string's: a line of prose inside quotes made floors called "private" and "sampler", and
   // an agent ran to them. Words in quotes are gone; a quoted path keeps its place, its separators out of the way
   // (a quoted path's spaces are its own: held as SP until the file it runs is read off: `D:/my repo/x.py`)
   // (a loop's or an if's body is read: `do`, `then` and `else` open a command, shell.ts `openBodies`)
-  const code = openBodies(line.replace(/\bgit((?:\s+-C\s+\S+)?)(?:\s+-c\s+\S+)+/g, "git$1").replace(/@(["'])[\s\S]*?\1@/g, " ")
+  const code = openBodies(line.replace(GIT_SETTINGS, "git$1").replace(/@(["'])[\s\S]*?\1@/g, " ")
     .replace(/"[^"]*"|'[^']*'/g, (q) => (/\s/.test(q) && !/[\\/]/.test(q) ? " " : q.replace(/[\n;|&]/g, " ").replace(/ /g, SP))));
+  // (a word in quotes is a text, never a subcommand: `claude -p "zebra"`)
+  const said = new Set([...line.matchAll(/(["'])([a-z-]+)\1/g)].map((m) => m[2]));
   let dir: string | null = null;
+  const defined = ownFunctions(code);
   const inline = /\b(python3?|py)\s+-c\s/.test(line);
   // POWERSHELL'S VARIABLES (an audit: an agent's notebook work was all `$py='...python.exe'; $p='...cells.py';
   // & $py $p run`, and a line starting with `$` was skipped): a quoted value names a program for a later `& $x` on the line,
@@ -354,13 +360,14 @@ export function parseCommands(line: string, cwd: string | null = null): Command[
     // (a program's own name may have a space: `& 'D:/w/my shop/tools/serve me.ps1'`)
     const from = inFolder(dir, own?.replaceAll(SP, " ") ?? null);
     const head = basename(toks[0].replaceAll("\\", "/")).toLowerCase().replace(/\.(exe|cmd|bat)$/, "").replaceAll(SP, " ");
-    if (NOISE.has(head) || !CMD_NAME.test(head.replaceAll(" ", "-"))) continue;
+    if (NOISE.has(head) || defined.has(head) || !CMD_NAME.test(head.replaceAll(" ", "-"))) continue;
     if (/[\\/]/.test(toks[0]) && !extname(toks[0]) && !/[\\/]bin[\\/][^\\/]+$/.test(toks[0])) continue;   // a folder, not a program
     // git's -C takes a folder, which isn't its subcommand
-    const rest = toks.slice(1).filter((t, i, all) => t !== "-C" && all[i - 1] !== "-C"), word = rest.find((t) => /^[a-z][a-z-]{1,19}$/.test(t)) ?? null;
+    const rest = toks.slice(1).filter((t, i, all) => t !== "-C" && all[i - 1] !== "-C");
     // (the program an interpreter runs: its script, else its `-m` module, the contract's rule, `programOf`)
     const prog = programOf(head, rest), script = prog.script;
     const name = prog.name.replaceAll(SP, " "), cmd = TOOLS.aliases[name] ?? name;
+    const word = realSub(cmd, prog.rest.find((t) => /^[a-z][a-z-]{1,19}$/.test(t) && !said.has(t)) ?? null, prog.rest[0]);
     const family = familyOf(cmd, word);
     if (!family) continue;      // shell plumbing (out-null, select-object) is no tool
     const lane = rest.indexOf("--lane");
@@ -379,9 +386,9 @@ export function parseCommands(line: string, cwd: string | null = null): Command[
     const eco = ecoTool(head, toks.slice(1).map((t) => t.replaceAll(SP, " ")), inline, declares);
     // (a script's subcommand is only the word right after it, so a flag's value never is one: shell.ts takes the same)
     const after = prog.rest[0];
-    const scriptVerb = !HAS_SUBS.has(cmd) && /\.(py|ps1|js|sh)$/.test(cmd) && !!file && after !== undefined && /^[a-z][a-z0-9-]*$/.test(after)
+    const scriptVerb = !hasSubs(cmd) && /\.(py|ps1|js|sh)$/.test(cmd) && !!file && after !== undefined && /^[a-z][a-z0-9-]*$/.test(after)
       && declares(file, after) ? after : null;
-    out.push({ cmd, family, sub: HAS_SUBS.has(cmd) ? (word !== cmd ? word : null) : scriptVerb, to: family === "bridge" && word === "brief" && lane >= 0 ? rest[lane + 1] ?? null : null, ...(ran ? { ran } : {}), ...(eco ? { eco } : {}) });
+    out.push({ cmd, family, sub: hasSubs(cmd) ? (word !== cmd ? word : null) : scriptVerb, to: family === "bridge" && word === "brief" && lane >= 0 ? rest[lane + 1] ?? null : null, ...(ran ? { ran } : {}), ...(eco ? { eco } : {}) });
   }
   return out;
 }
@@ -418,14 +425,16 @@ export function commandsOfRuns(runs: readonly (readonly [string, string | null])
   // that isn't one of `tails` starts a pipe (or stands alone), its tails follow it; each pipe gives the first of its stages that
   // isn't a look or glue (NOISE), or nothing when every one is
   let done = false;
-  for (const [i, [program, word]] of runs.entries()) {
+  for (const [i, [program, saved]] of runs.entries()) {
     if (!tails.includes(i)) done = false;
     else if (done) continue;
     const head = basename(program.replaceAll("\\", "/")).toLowerCase().replace(/\.(exe|cmd|bat)$/, "");
     if (NOISE.has(head) || !CMD_NAME.test(head)) continue;
     const cmd = TOOLS.aliases[head] ?? head;
+    // (an older version saved any word as a subcommand: one its tool doesn't have is not shown)
+    const word = realSub(cmd, saved, saved ?? undefined);
     if (!familyOf(cmd, word)) continue;
-    const hasSub = HAS_SUBS.has(cmd) || /\.(py|ps1|js|sh)$/.test(cmd);
+    const hasSub = hasSubs(cmd) || /\.(py|ps1|js|sh)$/.test(cmd);
     const c = { cmd, sub: hasSub && word !== cmd && word !== null && SUB_WORD.test(word) ? word : null, run: i };
     done = true;
     // (`run`: its index in `runs`; a repeat that runs another file, by `rans`, is a stop of its own)

@@ -1,5 +1,6 @@
 {
  "about": "Twenty agents across four floors, each at its own station, three at coffee: the overlays one after another.",
+ "work_share": 1,
  "repos": {
   "D:/dev/command-bridge": "command-bridge",
   "D:/dev/tokens-not-included": "tokens-not-included",

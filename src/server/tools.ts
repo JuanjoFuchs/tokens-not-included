@@ -6,7 +6,7 @@
 //
 //   { "codexDirs": ["/path/.codex"],             the Codex homes the gatherer reads, when TNI_CODEX_DIRS doesn't name them:
 //                                                here rather than in one launcher's environment, so every start reads the same
-//     "subcommands": ["mytool"],                 a tool whose stations are its subcommands
+//     "subcommands": ["mytool"],                 a tool whose stations are its subcommands: the word right after it
 //     "families": { "mytool": "search" },        the machine a command draws as (kinds.ts familyOf's names)
 //     "aliases": { "mytool.py": "mytool" },      a script run by name that is the same tool
 //     "park": { "mytool": "^watch$" },           a subcommand that waits on people: idle, its hand down

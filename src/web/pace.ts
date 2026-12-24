@@ -15,6 +15,15 @@ export const SMOOTH_FPS = 30;
 /** The wait before asking for the next refresh: one smooth frame less one 60 Hz refresh, which the request then waits for. */
 export const SMOOTH_WAIT_MS = Math.round((1 / SMOOTH_FPS - 1 / 60) * 1000);
 
+// HOW MANY PIXELS THE PAGE DRAWS FOR EACH CSS PIXEL. A page left open beside other work on a computer draws one, whatever
+// the screen's density: at 2 its GPU draws four times the pixels each frame. A phone packs about three pixels into each CSS
+// pixel, so one drawn pixel is stretched over about nine of the screen's and the picture shows as blocks: a touch screen is
+// drawn at its own density, up to `TOUCH_RATIO`.
+export const TOUCH_RATIO = 3;
+/** The renderer's pixel ratio, from the screen's density and whether its main pointer is a finger. */
+export const bufferRatio = (density: number, touch: boolean): number =>
+  touch ? Math.max(1, Math.min(density || 1, TOUCH_RATIO)) : 1;
+
 /** When `floor(t * fps)` next changes: the next frame of a step animation at `fps`, on the clock `t` is on. */
 export const nextStep = (t: number, fps: number): number => (Math.floor(t * fps + 1e-9) + 1) / fps;
 

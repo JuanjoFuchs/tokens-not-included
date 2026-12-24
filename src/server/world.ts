@@ -176,6 +176,10 @@ export interface WorldMemory {
   /** A walker whose meeting this document ended as it took a new place: that place's way from its own place, for a live fold
    * that had already sent it home. */
   fromHome: Map<string, number>;
+  /** When each lane's newest walk to work ends (`WORK_SHARE`): a radio come up on the way hurries it by the way that is left. */
+  quick: Map<string, number>;
+  /** What a walk to work takes of the walk's time: `WORK_SHARE`, or an approved scene's own (contract-fixture.ts). */
+  workShare: number;
   /** Each lead's newest own call (its `t`) and when its SHOW_MIN_S runs from: its start, or this world's time if the call
    * is stamped ahead of it (a call from the future can't hold the screen past its 6 s). */
   shownFrom: Map<string, { t: number; from: number }>;
@@ -186,8 +190,8 @@ export interface WorldMemory {
   /** The cast character each agent without one of its own is drawn as (./faces.ts), kept across a restart. */
   faces: Map<string, string>;
 }
-export const newWorldMemory = (): WorldMemory => ({ faces: new Map(), counts: newCounts(), counted: new Map(), last: new Map(), model: newMemory(), places: new Map(), thinking: new Map(), bridge: new Map(),
-  queue: newQueue(), meetings: [], leads: [], arrive: new Map(), seen: new Map(), gone: new Map(), stays: new Map(), idle: new Set(), clockJobs: [], slots: new Map(), order: [], walked: new Map(), walkedTo: new Map(), back: new Map(), fromHome: new Map(), shownFrom: new Map(), own: new Map(), crowds: new Map() });
+export const newWorldMemory = (workShare = WORK_SHARE): WorldMemory => ({ workShare, faces: new Map(), counts: newCounts(), counted: new Map(), last: new Map(), model: newMemory(), places: new Map(), thinking: new Map(), bridge: new Map(),
+  queue: newQueue(), meetings: [], leads: [], arrive: new Map(), seen: new Map(), gone: new Map(), stays: new Map(), idle: new Set(), clockJobs: [], slots: new Map(), order: [], walked: new Map(), walkedTo: new Map(), back: new Map(), fromHome: new Map(), quick: new Map(), shownFrom: new Map(), own: new Map(), crowds: new Map() });
 
 /** WHAT A RESTART KEEPS (on frecency: a TNI or server restart must not reshuffle the floors): the
  * floors' furniture with each station's touches and score, their slots and order, and the calls already counted, so a call
@@ -259,9 +263,14 @@ const MOVE_S = 1 / 6, MOVE_PITCH_S = 0.25, MOVE_FLOOR_S = 1 / 3, HURRY_S = 0.25;
 /** The world's pace along a floor (units a second), and the most it asks of a walk hurried by a clip: under the page's four
  * times its run (4,080), with a margin. */
 const PACE_UPS = 300 / MOVE_PITCH_S, HURRIED_UPS = 3600;
+/** A WALK TO WORK TAKES HALF THE TIME (JJ: "we made the agents walk fast whenever needed so that they spend the necessary
+ * amount of time in the station"): a move to a station for a call of its own. A third of the time gave little more, at the
+ * page's own limit, with nothing left to hurry. A walk to the cafe, a bed, a meeting or back keeps its pace. */
+export const WORK_SHARE = 0.5;
 /** A clip come up while its agent is on the way: the rest of the way, hurried, takes `HURRY_S`, or as long as the way left
- * (`left` s of it at the world's pace) needs at the hurried pace. */
-const hurryS = (left: number) => Math.max(HURRY_S, (left * PACE_UPS) / HURRIED_UPS);
+ * (`left` s of it at the world's pace) needs at the hurried pace. `quick`: how many of those seconds are a walk to work,
+ * which cover that much more way each. */
+const hurryS = (left: number, quick: number, share: number) => Math.max(HURRY_S, ((left - quick + quick / share) * PACE_UPS) / HURRIED_UPS);
 /** Where a place is, in the world's terms: its floor's place in the building and its station's out from the ladder (`out`,
  * in stations' widths) on one side or the other. */
 export type Spot = { level: number; side: number; out: number };
@@ -304,6 +313,8 @@ const voiceOf = (cur: Map<string, Source>, leads: string[]): Voice => {
  * slowest work pose (vread, 4 frames at 2 fps); a burst of reads closer than that reads as one stretch of work. */
 export const SHOW_MIN_S = 6;
 const atWork = (p: Place) => typeof p === "object" && "pose" in p && p.pose !== "listen" && p.pose !== "stand";
+/** (the same, named for the walk there: `agentOf` has an `atWork` of its own, the lanes at work) */
+const toWork = atWork;
 /** The world's one action and hold from the engine's radio and meeting (the queue gives it at most one of them).
  * A FOREGROUND CALL OUTRANKS THE HELD RADIO (JJ: "when you were updating the board I didn't see you editing
  * it. I just saw you holding the radio. So I guess background actions have less priority over actual actions"): the hold
@@ -438,7 +449,7 @@ function forget(mem: WorldMemory, now: number): void {
 /** Every map of the memory that holds one entry a lane (`forgetLanes`). A new one belongs here: tests/forget-lanes.test.ts
  * walks every Map the memory has, and fails on one a gone lane is left in. */
 const laneMaps = (mem: WorldMemory): Map<string, unknown>[] => [mem.places, mem.arrive, mem.seen, mem.last, mem.thinking, mem.bridge, mem.own,
-  mem.shownFrom, mem.walked, mem.walkedTo, mem.back, mem.fromHome, mem.stays, mem.model.last, mem.model.runs, mem.model.coffee, mem.faces];
+  mem.shownFrom, mem.walked, mem.walkedTo, mem.back, mem.fromHome, mem.quick, mem.stays, mem.model.last, mem.model.runs, mem.model.coffee, mem.faces];
 
 /** A LANE GONE FROM THE DOCUMENTS IS FORGOTTEN, EVERYWHERE AT ONCE: each of these maps took an entry a lane and gave none
  * back, so a server kept every lane it had ever seen until its next restart, the same growth without bound the gatherer's
@@ -821,9 +832,12 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
       if ((onAir(radio) || now < arrive) && stands(was)) { p = was; key = before!.key; }
       else {
         const from = mem.walked.get(w.lane);
-        arrive = now + moveS(from ?? was, p, spot);
+        const share = toWork(p) ? mem.workShare : 1;
+        arrive = now + share * moveS(from ?? was, p, spot);
+        if (share < 1) mem.quick.set(w.lane, arrive);
+        else mem.quick.delete(w.lane);
         // (a walker whose meeting this document ends: its way from home too, for a fold that already sent it home)
-        if (from && !w.meet) mem.fromHome.set(w.lane, moveS(was, p, spot));
+        if (from && !w.meet) mem.fromHome.set(w.lane, share * moveS(was, p, spot));
       }
     }
     // A MEETING'S WALK IS A MOVE TOO (a lead went from the cafe to the watch in one frame after a meeting): its
@@ -869,7 +883,7 @@ export function step(mem: WorldMemory, doc: AgentState, roster: readonly string[
     if (!beside && !mem.meetings.some((m) => m.kind === "meeting" && (m.from === w.lane || m.to === w.lane))) mem.back.delete(w.lane);
     // (a clip already playing is never here: nothing moves while it plays, so its agent is never on the way)
     if (onAir(radio) && now < arrive) {
-      arrive = Math.min(arrive, now + hurryS(arrive - now));
+      arrive = Math.min(arrive, now + hurryS(arrive - now, Math.max(0, Math.min(arrive, mem.quick.get(w.lane) ?? now) - now), mem.workShare));
       defer(mem.queue, w.lane);
       radio = mem.leads.includes(w.lane) && !(typeof p === "object" && "bed" in p) ? "hold" : undefined;
       thinking = thinksUnder(mem.thinking.get(w.lane) ?? false, radio);
@@ -1104,7 +1118,9 @@ export function withVoice(w: World, mem: WorldMemory, v: Voice | null, now = w.t
     if (onAir(radio)) {
       const from = heard.get(a.lane) ?? now;
       heard.set(a.lane, from);
-      if (from < arrive) arrive = Math.min(arrive, from + hurryS(arrive - from));
+      // (its walk to work counted from the end of the way: a walk home this fold began comes before it)
+      const work = mem.quick.get(a.lane), quick = work === undefined || work <= w.t || walks ? 0 : Math.min(arrive - from, mem.fromHome.get(a.lane) ?? work - w.t);
+      if (from < arrive) arrive = Math.min(arrive, from + hurryS(arrive - from, Math.max(0, quick), mem.workShare));
       if (now < arrive) radio = mem.leads.includes(a.lane) && up ? "hold" : null;
     } else heard.delete(a.lane);
     const { beside: _was, ...rest } = a;
@@ -1122,7 +1138,7 @@ export function withVoice(w: World, mem: WorldMemory, v: Voice | null, now = w.t
 export type Served = Map<string, { arrive: number; by: number }>;
 
 /** The world after each document of a timed sequence, from nothing: the same sequence always gives the same worlds. */
-export function transform(docs: AgentState[], roster: readonly string[] = [], cast: Cast = NO_CAST): World[] {
-  const mem = newWorldMemory();
+export function transform(docs: AgentState[], roster: readonly string[] = [], cast: Cast = NO_CAST, workShare?: number): World[] {
+  const mem = newWorldMemory(workShare);
   return docs.map((d) => step(mem, d, roster, cast));
 }

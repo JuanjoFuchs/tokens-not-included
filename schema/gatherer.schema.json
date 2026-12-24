@@ -119,8 +119,15 @@
           "required": ["seq", "t", "harness", "schema", "kind", "names"],
           "properties": {
             "seq": { "$ref": "#/$defs/seq" }, "t": { "$ref": "#/$defs/t" }, "harness": { "$ref": "#/$defs/harness" }, "schema": { "$ref": "#/$defs/schema" }, "rules": { "$ref": "#/$defs/rules" },
-            "kind": { "const": "terminals", "description": "About no one agent: which terminals hold a running agent now, when that set changes. The one event without agent, name and parent (every other kind has them): a reader keyed on agent passes it by." },
+            "kind": { "const": "terminals", "description": "About no one agent: which terminals hold a running agent now, when that set changes. With open_sessions, the only events without agent, name and parent (every other kind has them): a reader keyed on agent passes it by." },
             "names": { "$ref": "#/$defs/terminals" }
+          } },
+        { "type": "object", "additionalProperties": false,
+          "required": ["seq", "t", "harness", "schema", "kind", "ids"],
+          "properties": {
+            "seq": { "$ref": "#/$defs/seq" }, "t": { "$ref": "#/$defs/t" }, "harness": { "$ref": "#/$defs/harness" }, "schema": { "$ref": "#/$defs/schema" }, "rules": { "$ref": "#/$defs/rules" },
+            "kind": { "const": "open_sessions", "description": "About no one agent, as terminals is: which of the stream's sessions the desktop app holds open, when that set changes. Additive in schema 1." },
+            "ids": { "$ref": "#/$defs/openSessions" }
           } },
         { "type": "object", "additionalProperties": false,
           "required": ["seq", "t", "harness", "schema", "agent", "name", "parent", "kind", "state"],
@@ -223,6 +230,8 @@
     "heldRev": { "type": "string", "description": "A mark of every entity's held lists together, the same while none of them changes: a reader of those alone stops there. Additive in schema 1." },
     "terminals": { "type": ["array", "null"], "items": { "type": "string" },
       "description": "The agents' names on the terminal panes that hold a running agent now, sorted; null when the terminals couldn't be read (none running is an empty list)." },
+    "openSessions": { "type": ["array", "null"], "items": { "type": "string" },
+      "description": "The ids of the sessions the desktop app holds open, sorted, of those in the stream; null when the app's records aren't read (none held is an empty list). Additive in schema 1." },
     "openCall": { "type": "object", "additionalProperties": false, "required": ["call", "tool", "cmd", "sub", "t", "bg"],
       "properties": {
         "call": { "type": "string", "description": "Its id, which its result will carry." }, "tool": { "type": "string" },
@@ -237,6 +246,7 @@
         "seq": { "type": "integer", "minimum": 0, "description": "The last event it reflects: follow the stream from here." },
         "oldest": { "type": ["integer", "null"], "description": "The oldest seq still kept." },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "open_sessions": { "$ref": "#/$defs/openSessions" },
         "held_rev": { "$ref": "#/$defs/heldRev" },
         "run": { "type": "string", "minLength": 1, "description": "This run of the gatherer (its pid and start), in the published document: a reader asking /entities?since=<seq> sends it back, and a run that isn't this one's gets the whole document (the stream's seq goes on across a restart). Additive in schema 1." },
         "agents": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
@@ -254,6 +264,7 @@
         "oldest": { "type": ["integer", "null"] },
         "window_s": { "type": "number", "minimum": 0 },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "open_sessions": { "$ref": "#/$defs/openSessions" },
         "held_rev": { "$ref": "#/$defs/heldRev" },
         "gone": { "type": "array", "items": { "type": "string" }, "description": "Ids in the held document that are not in the current one." },
         "changed": { "type": "array", "items": { "$ref": "#/$defs/entity" }, "description": "Each record whose published text changed after `since`, or that is new, whole." }
@@ -266,6 +277,7 @@
         "oldest": { "type": ["integer", "null"], "description": "The oldest seq still kept." },
         "totals": { "const": false, "description": "No totals in it." },
         "terminals": { "$ref": "#/$defs/terminals" },
+        "open_sessions": { "$ref": "#/$defs/openSessions" },
         "held_rev": { "$ref": "#/$defs/heldRev" },
         "agents": { "type": "array", "items": { "$ref": "#/$defs/entityNoTotals" } }
       } },

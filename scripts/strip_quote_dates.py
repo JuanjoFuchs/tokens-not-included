@@ -199,9 +199,9 @@ def across_dated(name: str) -> re.Pattern[str]:
 
 
 def across(lines: list[str], spans: list[tuple[int, int] | None], still: re.Pattern[str], take: bool) -> list[int]:
-    """A MENTION CARRIED OVER A COMMENT'S LINE BREAK ("... JJ approved the" then "switch <time> \"...\""): each comment
-    line read joined to the one before it, so the name on one line and its stamp on the next are one mention. With `take`,
-    the stamp leaves the second line; either way, the lines (0-based) still dated across a break."""
+    """A MENTION THAT A COMMENT'S LINE BREAK CUTS IN TWO: the name stands above the break and the stamp below it, with other
+    words between them. So each line is read joined to the one before it. With `take`, the stamp leaves the second line;
+    either way, the lines (0-based) still dated across a break."""
     hit = []
     for i in range(len(lines) - 1):
         this, nxt = spans[i], spans[i + 1]

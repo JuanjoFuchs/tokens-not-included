@@ -163,7 +163,8 @@ describe("one agent at a time", () => {
   it("colony.ts applies them: every frame kept, then the layer laid out; a stamp is the sprite's material copied, at its place and size", () => {
     // (between the layout and the path, only the layer's own pacing: a frame every refresh while a worm shows)
     expect(COLONY).toMatch(/recordWorms\(now\);\r?\n\s*placeWorms\(now\);\r?\n(?:\s*\/\/[^\n]*\r?\n|\s*if \(wormG\.visible\) pace\.always\(\);\r?\n)*\s*drawPath/);
-    expect(COLONY).toMatch(/\(\) => \(\{ mat: o\.mat\.clone\(\), dx: o\.mesh\.position\.x - o\.x, dy: o\.mesh\.position\.y - o\.y, z: o\.mesh\.position\.z, sx: o\.mesh\.scale\.x, sy: o\.mesh\.scale\.y \}\)/);
+    // (its place less a poked one's hop, the viewer's click and no part of its way: src/web/poke.ts)
+    expect(COLONY).toMatch(/\(\) => \(\{ mat: o\.mat\.clone\(\), dx: o\.mesh\.position\.x - o\.x - \(o\.hop\?\.x \?\? 0\), dy: o\.mesh\.position\.y - o\.y - \(o\.hop\?\.y \?\? 0\), z: o\.mesh\.position\.z, sx: o\.mesh\.scale\.x, sy: o\.mesh\.scale\.y \}\)/);
     expect(COLONY).toMatch(/for \(const x of \[e\.m, e\.shade\]\) x\.position\.set\(s\.x \+ s\.pic\.dx, s\.y \+ s\.pic\.dy, s\.pic\.z\);/);
     // (both re-lays carry the stamps: the floors' carry, and each station's shift)
     expect(COLONY).toMatch(/o\.goal = keep\(o\.goal\); o\.pending = keep\(o\.pending\);\r?\n\s*\}\r?\n[^\n]*\r?\n\s*worms\.move\(\(s\) => keep\(s\)\);/);

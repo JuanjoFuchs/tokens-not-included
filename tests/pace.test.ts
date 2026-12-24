@@ -2,7 +2,7 @@
 // next, and the bob of the z's and bubbles, smooth unless the url asks for it stepped. How colony.ts reports to it is held
 // by tests/pace-wiring.test.ts.
 import { describe, expect, it } from "vitest";
-import { bob, bobStepped, MAX_WAIT_S, nextStep, Pace, SMOOTH_FPS, SMOOTH_WAIT_MS } from "../src/web/pace";
+import { bob, bobStepped, bufferRatio, MAX_WAIT_S, nextStep, Pace, SMOOTH_FPS, SMOOTH_WAIT_MS } from "../src/web/pace";
 
 describe("a step animation's next frame", () => {
   it("is the next multiple of its frame length, on the clock it runs on", () => {
@@ -20,6 +20,18 @@ describe("a step animation's next frame", () => {
       expect(fr(n - 1e-6)).toBe(fr(t));
       expect(fr(n + 1e-6)).toBe(fr(t) + 1);
     }
+  });
+});
+
+describe("the pixels drawn for each CSS pixel", () => {
+  it("a computer's screen: one, whatever its density", () => {
+    for (const d of [1, 1.5, 2, 3]) expect(bufferRatio(d, false)).toBe(1);
+  });
+  it("a touch screen: its own density, up to three, and never under one", () => {
+    expect(bufferRatio(2, true)).toBe(2);
+    expect(bufferRatio(2.5, true)).toBe(2.5);
+    expect(bufferRatio(3.5, true)).toBe(3);
+    expect(bufferRatio(0.8, true)).toBe(1);
   });
 });
 

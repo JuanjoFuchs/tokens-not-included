@@ -18,6 +18,6 @@ for (const name of process.argv.slice(2)) {
   const fx = readContract(DEMO, name);
   if (!fx) { console.error(`no scene ${name} in ${DEMO}`); process.exit(2); }
   const roster = JSON.parse(readFileSync(join(DEMO, name, "roster.json"), "utf8"));
-  out[name] = clockClashes(transform(fx.docs, roster), T0);
+  out[name] = clockClashes(transform(fx.docs, roster, undefined, fx.workShare), T0);
 }
 console.log(JSON.stringify(out));

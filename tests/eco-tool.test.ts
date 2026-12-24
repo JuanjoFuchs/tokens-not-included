@@ -49,6 +49,7 @@ describe("ecoTool", () => {
   it("an npm script named with a colon is still the script: check:full, test:unit", () => {
     expect(of("npm run check:full")).toEqual({ eco: "node", tool: "check:full" });
     expect(of("pnpm run test:unit")).toEqual({ eco: "node", tool: "test:unit" });
+    expect(of("npm run --silent build")).toEqual({ eco: "node", tool: "build" });
   });
 
   it("a flag's value before the verb is not the verb: npm --prefix web run build, uv --directory x run pytest", () => {

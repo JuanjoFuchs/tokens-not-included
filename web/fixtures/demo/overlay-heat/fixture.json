@@ -1,5 +1,6 @@
 {
  "about": "One agent reads a run of files while another runs a long test: the heat pools at their stations.",
+ "work_share": 1,
  "repos": {
   "D:/dev/command-bridge": "command-bridge",
   "D:/dev/tokens-not-included": "tokens-not-included"

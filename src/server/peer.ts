@@ -13,7 +13,7 @@
 // is known by its name only while exactly one live session goes by it: two sessions can share a name, and no pair is
 // better than a wrong one.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { herdrAsked } from "./herdr";
 
 export interface Peer { t: number; from: string; session: string | null; name: string | null }
@@ -68,6 +68,8 @@ export function desktopRoots(env: Record<string, string | undefined>, realHome: 
           join(realHome, "Library", "Application Support", "Claude"), join(realHome, ".config", "Claude")];
 }
 
+/** Whether a file or folder that couldn't be read isn't there any more, which is an answer. */
+const gone = (e: unknown): boolean => ["ENOENT", "ENOTDIR"].includes((e as { code?: string } | null)?.code ?? "");
 const RELIST_S = 30;
 /** The desktop app's session records, read one at a time by the id asked for, and only two fields of each. */
 export class DesktopIds {
@@ -95,36 +97,46 @@ export class DesktopIds {
   }
 
   private heldAt = -Infinity;
-  private heldLogs: Set<string> = new Set();
+  private heldLogs: Set<string> | null = null;
+  // (each record's own last answer, by its file, and whether there has been any answer at all)
+  private records = new Map<string, string[]>();
+  private answered = false;
   /** THE LOGS OF THE SESSIONS THE APP STILL HOLDS OPEN: every record that is not archived, by the log it writes. A session
    *  of the app has no terminal to ask whether it is still there, and its log alone can't tell one left open from one put
    *  away; the app's record can. Two fields are read here beyond the ids `logsOf` reads, and no others: `isArchived`, and
    *  the log's id (`cliSessionId`, `lastAssistantCliSessionId`). Nothing of a record leaves this process but those ids.
-   *  Listed again every RELIST_S. null when the app's records are not read at all (`desktopRoots`), which is not "none". */
+   *  A RECORD THAT CAN'T BE READ, half written or refused, or in a folder that can't be listed, keeps its last answer: taken as
+   *  put away, it sent an open session to bed until a later listing. One that is gone is gone.
+   *  Listed again every RELIST_S. null when nothing could be read yet, and when the app's records are
+   *  not read at all (`desktopRoots`), which is not "none". */
   held(): Set<string> | null {
     if (!this.roots.length) return null;
     const now = this.clock();
     if (now - this.heldAt < RELIST_S) return this.heldLogs;
-    const out = new Set<string>();
-    for (const dir of this.list()) {
+    const failed: string[] = [], got = new Map<string, string[]>();
+    for (const dir of this.list(failed)) {
       let names: string[];
-      try { names = readdirSync(dir); } catch { continue; }
+      try { names = readdirSync(dir); } catch (e) { if (!gone(e)) failed.push(dir); continue; }
       for (const n of names) {
         if (!n.endsWith(".json") || !LOCAL_ID.test(n.slice(0, -5))) continue;
+        const file = join(dir, n);
         try {
-          const r = JSON.parse(readFileSync(join(dir, n), "utf8"));
-          if (r?.sessionId !== n.slice(0, -5) || r.isArchived === true) continue;
-          for (const id of [str(r.cliSessionId), str(r.lastAssistantCliSessionId)]) if (id) out.add(id);
-        } catch { /* a record half written, or not one: the next listing reads it */ }
+          const r = JSON.parse(readFileSync(file, "utf8"));
+          const open = r?.sessionId === n.slice(0, -5) && r.isArchived !== true;
+          got.set(file, open ? [str(r.cliSessionId), str(r.lastAssistantCliSessionId)].filter((id): id is string => id !== null) : []);
+        } catch (e) { if (gone(e)) continue; const was = this.records.get(file); if (was) got.set(file, was); else failed.push(file); }
       }
     }
+    for (const [file, was] of this.records) if (!got.has(file) && failed.some((d) => file.startsWith(d + sep))) got.set(file, was);
     this.heldAt = now;
-    return (this.heldLogs = out);
+    this.answered ||= got.size > 0 || !failed.length;
+    this.records = got;
+    return (this.heldLogs = this.answered ? new Set([...got.values()].flat()) : null);
   }
 
   /** Every folder holding records: `claude-code-sessions` in a root or one level in, then its two levels of folders. */
-  private list(): string[] {
-    const dirs = (d: string) => { try { return readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(d, e.name)); } catch { return []; } };
+  private list(failed: string[] = []): string[] {
+    const dirs = (d: string) => { try { return readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(d, e.name)); } catch (e) { if (!gone(e)) failed.push(d); return []; } };
     const out: string[] = [];
     for (const root of this.roots) {
       if (!existsSync(root)) continue;

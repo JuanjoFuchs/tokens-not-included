@@ -1382,7 +1382,7 @@ describe("the contract: neutral, versioned, described by the shipped schema (AC1
     expect([...new Set(evs.map((e) => e.schema)), doc.schema]).toEqual([1, 1]);
   });
 
-  it("every event has the first eight fields but `terminals`, the one stated exception, which has none of agent, name, parent", async () => {
+  it("every event has the first eight fields but `terminals` and `open_sessions`, the stated exceptions, which have none of agent, name, parent", async () => {
     const g = new Gatherer({ configDirs: [FIX], stateDir: mkdtempSync(join(tmpdir(), "gatherer-")), since: 0, windowS: END });
     const evs = [...await g.step(END, { "worker-a": "working" }), ...await g.step(END + 1, { "worker-a": "working", "worker-b": "idle" })];
     const EIGHT = ["seq", "t", "harness", "schema", "agent", "name", "parent", "kind"];
@@ -1390,10 +1390,10 @@ describe("the contract: neutral, versioned, described by the shipped schema (AC1
     const terms = evs.filter((e) => e.kind === "terminals");
     expect(terms.length).toBe(2);
     expect(terms.every((e) => Object.keys(e).sort().join() === "harness,kind,names,rules,schema,seq,t")).toBe(true);
-    // the schema says the same: every other kind requires agent, name and parent; `terminals` has none of them
+    // the schema says the same: every other kind requires agent, name and parent; the two have none of them
     for (const b of SCHEMA.$defs.event.oneOf as { required: string[]; properties: Record<string, { const?: string; enum?: string[] }> }[]) {
       const kinds = b.properties.kind.const !== undefined ? [b.properties.kind.const] : b.properties.kind.enum ?? [];
-      if (kinds.includes("terminals")) expect(["agent", "name", "parent"].some((k) => k in b.properties)).toBe(false);
+      if (kinds.includes("terminals") || kinds.includes("open_sessions")) expect(["agent", "name", "parent"].some((k) => k in b.properties)).toBe(false);
       else expect(["agent", "name", "parent"].every((k) => b.required.includes(k)), kinds.join()).toBe(true);
     }
   });

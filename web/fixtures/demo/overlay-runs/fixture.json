@@ -1,5 +1,6 @@
 {
  "about": "Each station a mix of quick and slow runs, from reads under a second to a sync over ten minutes.",
+ "work_share": 1,
  "repos": {
   "D:/dev/command-bridge": "command-bridge",
   "D:/dev/tokens-not-included": "tokens-not-included"

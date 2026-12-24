@@ -9,13 +9,13 @@
 import { ACTIVE_S, AT_MAX_S, BG_MAX_S, CALL_MAX_S, DELEGATE_S, MEET_S, RECENT_CALLS, WORK_RECENT_S, carriedSince, commandsOfRuns, idleWork, parksBy } from "./reader.js";
 import type { Outcome } from "./contract.js";
 import type { Eco } from "./shell.js";
-import { windowOf, type Activity, type AgentRecord, type AgentState, type Bridge, type Doing, type FileFacts, type RunningJob } from "./agents.js";
+import { COLD_MIN, windowOf, type Activity, type AgentRecord, type AgentState, type Bridge, type Doing, type FileFacts, type RunningJob } from "./agents.js";
 
 // ---- the contract, as this consumer reads it (fields it doesn't use are ignored: the schema's rule) ----
 
 export type ContractState = "working" | "waiting_person" | "waiting_agent" | "idle" | "ended";
 export type Party = string | { kind: "address"; value: string };
-/** (`agent`, `name`, `parent`: every kind but `terminals`, which is about no one agent) */
+/** (`agent`, `name`, `parent`: every kind but `terminals` and `open_sessions`, which are about no one agent) */
 export interface ContractEvent {
   harness?: string;
   seq: number; t: number; agent?: string; name?: string | null; parent?: string | null; kind: string;
@@ -27,7 +27,7 @@ export interface ContractEvent {
   permission?: "person";
   state?: ContractState; from?: Party; to?: Party[]; channel?: string;
   /** `usage`: the tokens its model saw, and the model; `compact`: what fired it and the tokens before and kept; `terminals`. */
-  window?: number; used?: number; model?: string | null; trigger?: "auto" | "manual" | null; pre?: number | null; post?: number | null; names?: string[] | null;
+  window?: number; used?: number; model?: string | null; trigger?: "auto" | "manual" | null; pre?: number | null; post?: number | null; names?: string[] | null; ids?: string[] | null;
   /** `spend`: the assistant message's id and tokens; a `call`'s msg: the message it was made in (attribution.ts). */
   msg?: string;
   output_of?: string;
@@ -38,7 +38,7 @@ export interface ContractEntity {
   id: string; name: string | null; parent: string | null; started: number; ended: number | null; state: ContractState; since: number;
   context?: ContractContext | null;
 }
-export interface Entities { t: number; seq: number; oldest: number | null; agents: ContractEntity[]; terminals?: string[] | null }
+export interface Entities { t: number; seq: number; oldest: number | null; agents: ContractEntity[]; terminals?: string[] | null; open_sessions?: string[] | null }
 
 // ---- the memory ----
 
@@ -98,9 +98,10 @@ interface Mind {
    * compaction fired at (its window's own evidence, spec 004). */
   context: ContractContext | null; autoAt: number | null;
 }
-/** `terminals`: the names on the panes that hold a running agent; null when they couldn't be read, or never said. */
-export interface Memory { minds: Map<string, Mind>; seq: number; terminals: string[] | null }
-export const newMemory = (): Memory => ({ minds: new Map(), seq: 0, terminals: null });
+/** `terminals`: the names on the panes that hold a running agent; null when they couldn't be read, or never said. `open`: the
+ *  sessions the desktop app holds open; null when its records aren't read, or never said. */
+export interface Memory { minds: Map<string, Mind>; seq: number; terminals: string[] | null; open: ReadonlySet<string> | null }
+export const newMemory = (): Memory => ({ minds: new Map(), seq: 0, terminals: null, open: null });
 
 const says = (runs: [string, string | null][] | undefined) => (runs ?? []).some(([c, s]) => c === "command-bridge" && (s === "say" || s === "brief"));
 const isLaunch = (tool: string) => tool === "Agent" || tool === "Task";
@@ -148,6 +149,7 @@ export function seed(mem: Memory, doc: Entities): void {
     if (a.context !== undefined) m.context = a.context;
   }
   if (doc.terminals !== undefined) mem.terminals = doc.terminals;
+  if (doc.open_sessions !== undefined) mem.open = doc.open_sessions && new Set(doc.open_sessions);
   mem.seq = Math.max(mem.seq, doc.seq);
 }
 
@@ -159,6 +161,7 @@ export function apply(mem: Memory, e: ContractEvent, history = false): void {
   mem.seq = Math.max(mem.seq, e.seq);
   // WHICH TERMINALS HOLD A RUNNING AGENT (G1): about no one agent. (In history the snapshot's list stands)
   if (e.kind === "terminals") { if (!history) mem.terminals = e.names ?? null; return; }
+  if (e.kind === "open_sessions") { if (!history) mem.open = e.ids ? new Set(e.ids) : null; return; }
   if (!e.agent) return;
   const m = mindOf(mem, { ...e, agent: e.agent });
   switch (e.kind) {
@@ -291,7 +294,7 @@ const jobCommand = (c: OwnCall) => {
 
 /** What the document is built from besides the memory: Command Bridge's `/status`, parsed (C1), null with none; file facts
  * from disk; the last document, so a `since` holds. */
-export interface Facts { now: number; bridge: Bridge | null; files?: FileFacts; prev?: AgentState | null }
+export interface Facts { now: number; bridge: Bridge | null; files?: FileFacts; prev?: AgentState | null; coldS?: number }
 
 /** When a session first seen at work began it: its last prompt, or its state's last change when later; Infinity unknown. */
 const firstSight = (m: Mind | undefined): number => {
@@ -332,7 +335,7 @@ export function doingOf(c: { tool: string; op: string | null; path: string | nul
 }
 
 /** Every lane's record at `now`, by the stage's field table: today's `gather`, from the contract. */
-export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Facts): AgentState {
+export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev, coldS = COLD_MIN * 60 }: Facts): AgentState {
   const terminals = mem.terminals ? new Set(mem.terminals) : null;
   const kids = new Map<string, Mind[]>();
   for (const m of mem.minds.values()) if (m.parent) { const k = kids.get(m.parent) ?? []; k.push(m); kids.set(m.parent, k); }
@@ -366,8 +369,11 @@ export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Fact
     // its newest call or reply, has been started over)
     const exited = !!m && m.ended !== null && !(m.last > m.ended);
     const lastWork = Math.max(0, ...all.map((x) => x.lastWork)) || null;
-    // UP: a terminal holds it, or (none could be read) its log moved in the last ACTIVE_S; an exited harness is down
-    const up = exited ? false : terminals !== null ? terminals.has(lane) || (lastWork !== null && now - lastWork < WORK_RECENT_S) : !!m && now - lastOf(m) <= ACTIVE_S;
+    // UP: a terminal holds it, or (none could be read) its log moved in the last ACTIVE_S; an exited harness is down. A session
+    // the desktop app holds open is up until it goes cold, `coldS` with nothing written, the file's rule (agents.ts `appState`):
+    // where terminals were read, they name it while it is (`withHeld`)
+    const app = !!m && !exited && terminals === null && !!mem.open?.has(m.id), cold = app && now - lastOf(m!) > coldS;
+    const up = exited ? false : terminals !== null ? terminals.has(lane) || (lastWork !== null && now - lastWork < WORK_RECENT_S) : app ? !cold : !!m && now - lastOf(m) <= ACTIVE_S;
     const call = m?.lastCall ?? null;
     const current = !!call && (now - call.t <= AT_MAX_S || isOpen(m!, call));
     // ITS SUB-AGENTS AT WORK: one called in the last DELEGATE_S, or a job one started still runs (`subsAtWork`, the file's
@@ -399,7 +405,7 @@ export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Fact
     // sub-agent at work"). FR9's state stays; the document's word counts the launch's job, from its receipt to its notice
     const launched = all.some((x) => [...x.jobs.values()].some((j) => (j.tool === "Agent" || j.tool === "Task") && now - j.t < BG_MAX_S));
     // (exited, or a terminal list read without it: `gather`'s `off`, idle)
-    const said: Activity = !m || exited || (terminals !== null && !up) ? "idle"
+    const said: Activity = !m || exited || cold || (terminals !== null && !up) ? "idle"
       : state === "working" ? (replied ? "idle" : "working")
       : state === "waiting_person" ? (parked ? "idle" : "waiting")
       // its sub-agents' work is its own (`gather`, fleet.py), delegating only with nothing current of its own (below)
@@ -410,7 +416,7 @@ export function build(mem: Memory, { now, bridge, files = NO_FACTS, prev }: Fact
     // fold leaves an ended sub-agent out of its lead's busyness, so the word counts it here, as the launch above
     // (a hand up stays up: `gather`'s blocked is blocked, its jobs or none; down, exited or out of the terminals stays idle)
     // (a sub-agent's background SHELL is no work once its lead's turn is over, as its own isn't: `replied`; a launch is)
-    const word: Activity = said === "idle" && !!m && !exited && (terminals === null || up) && (launched || (subJobs && !replied)) ? "working" : said;
+    const word: Activity = said === "idle" && !!m && !exited && !cold && (terminals === null || up) && (launched || (subJobs && !replied)) ? "working" : said;
     // SUB-AGENTS AT WORK OUTRANK A RUNNING JOB OF ITS OWN (AC11 chunk 5): a background call held open
     // past its first AT_MAX_S is its job waiting, not current work, as in the file's reader; its sub-agents writing is
     const own = current && !(call!.bg && now - call!.t > AT_MAX_S);

@@ -6,7 +6,7 @@ import { createServer, get, type IncomingMessage, type ServerResponse } from "no
 import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentStatePath, readAgentState, type AgentState } from "./agents.js";
+import { agentStatePath, coldSeconds, readAgentState, type AgentState } from "./agents.js";
 import { build } from "./builder.js";
 import { sceneCache, sceneWorldAt, spendAt, type Scene } from "./contract-fixture.js";
 import { demoAnswer, isDemo, snapshotSaver } from "./demo.js";
@@ -49,6 +49,8 @@ const hasHd = (name: string) => /^[\w-]+$/.test(name) && existsSync(join(WEB, "c
 // a demo server (`--demo`, `TNI_DEMO=1`): fixtures only, nothing live is read or started (demo.ts)
 const DEMO = isDemo(process.env, process.argv);
 const STATE_TTL_MS = 1000;
+// (how long a session the desktop app holds open may be silent before it goes to bed: the gatherer's rule, builder.ts)
+const COLD_S = coldSeconds();
 // (started from a lowered shell it would wait for a free core while a page waits for it: ./priority.ts)
 ownPriority();
 
@@ -122,7 +124,7 @@ function logWorld(side: string, t: number, w: World | null): void {
 }
 const follower = new Follower(GATHERER_URL, (t) => {
   if (built && t <= built.doc.t) return;
-  const doc = build(follower.mem, { now: t, bridge: null, files: (p) => reader.fileFacts(p), prev: built?.doc ?? null });
+  const doc = build(follower.mem, { now: t, bridge: null, files: (p) => reader.fileFacts(p), prev: built?.doc ?? null, coldS: COLD_S });
   built = { doc, body: JSON.stringify(doc), warm: true };
   logDoc("contract", doc, true);
   if (doc.t > lanes.contract.t) { lanes.contract.last = step(lanes.contract.mem, doc, ROSTER, CAST); lanes.contract.t = doc.t; logWorld("contract", doc.t, lanes.contract.last); }
@@ -289,7 +291,7 @@ function current(): { file: ReturnType<typeof readAgentState>; contract: { doc: 
   const bridge = bridgeNow(now);
   if (read !== "waiting" && follower.status().ready && bridgeSettled() && (!built || (warm ? t >= built.doc.t : t > built.doc.t && (SOURCE === "file" || now - built.doc.t >= BUILD_MS / 1000)))) {
     const t0 = performance.now();
-    const doc = build(follower.mem, { now: t, bridge, files: (p) => reader.fileFacts(p), prev: built?.doc ?? null });
+    const doc = build(follower.mem, { now: t, bridge, files: (p) => reader.fileFacts(p), prev: built?.doc ?? null, coldS: COLD_S });
     replaced = warm && doc.t === built!.doc.t;
     built = { doc, body: JSON.stringify(doc) };
     logDoc("contract", doc);

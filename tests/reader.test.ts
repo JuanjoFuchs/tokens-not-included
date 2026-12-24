@@ -404,16 +404,16 @@ describe("the reader", () => {
     // (each script declares the three verbs it is run with, so each is a command with subcommands: declared.ts)
     for (const c of ["alpha.py", "bravo.py", "charlie.py", "delta.py", "echo2.py", "foxtrot.py", "sync_fix.py"])
       writeFileSync(join(w.repo, c), ["aa", "bb", "cc"].map((v) => `if sys.argv[1] == "${v}": pass`).join("\n"));
-    const subs = Array.from({ length: 13 }, (_, i) => busy(`git ${"abcdefghijklm"[i]}x`, 3)).flat();
+    const subs = "add blame branch clean clone commit diff fetch grep init log merge mv".split(" ").flatMap((c) => busy(`git ${c}`, 3));
     w.write({ type: "agent-name", agentName: "dexter" }, record(now - 9, w.repo, ...crowd, ...three("python sync_fix.py", 1).slice(0, 3)), record(now - 5, w.repo, ["Bash", { command: "python sync_fix.py aa" }]));
     const s = await readerOf([join(w.log, "..", "..", "..")], async () => ({ dexter: "working" })).state(now);
     expect(s.workers[0].at).toMatchObject({ floor: "$ sync_fix.py" });
     expect(s.floors.filter((f) => f.command).map((f) => f.repo)).toContain("$ sync_fix.py");
     expect(s.floors.filter((f) => f.command)).toHaveLength(7);
     // a thirteenth subcommand, the one it's at, stays on the floor
-    w.write({ type: "agent-name", agentName: "dexter" }, record(now - 9, w.repo, ...subs), record(now - 5, w.repo, ["Bash", { command: "git zz" }]));
+    w.write({ type: "agent-name", agentName: "dexter" }, record(now - 9, w.repo, ...subs), record(now - 5, w.repo, ["Bash", { command: "git push" }]));
     const t = await readerOf([join(w.log, "..", "..", "..")], async () => ({ dexter: "working" })).state(now);
-    expect(t.floors.find((f) => f.repo === "$ git")!.machines.map((m) => m.id)).toContain("zz");
+    expect(t.floors.find((f) => f.repo === "$ git")!.machines.map((m) => m.id)).toContain("push");
   });
 
   it("names no station after its floor when real subcommands stand there", async () => {

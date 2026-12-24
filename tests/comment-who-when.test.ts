@@ -48,7 +48,7 @@ const DATE = String.raw`(?:20\d\d-\d\d-\d\d|(?<![\d-])\d{1,2}-\d\d(?![\d-]))`, T
 // the owner's words or a mention of the owner with a date or a time within reach; a date's time anywhere
 // (and a time set in brackets right after a quote: the owner's words, stamped, in a table with no name on the row)
 // and a date alone, the day a rule was made or a case was seen: a comment's history, which the commit already holds.
-// A moment in recorded data is written as its time or a full timestamp (06:41:03, 2020-03-21T07:00:00Z), which stays.
+// A moment in recorded data is written as its time or a full timestamp (01:02:03, 2020-01-01T01:02:03Z), which stays.
 const WHEN = [new RegExp(`\\bJJ\\b[^\\n]{0,60}?(?:${DATE}|${TIME})`), /\b\d{1,2}-\d{2},?\s+\d{1,2}:\d{2}/,
   /‹›\*?\s*\(\d{1,2}:\d\d/, /(?<![\d\-/.:])(?:20\d\d-)?(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d\-T]|:\d)/];
 
@@ -210,8 +210,8 @@ export function who(text: string, unquoted = unquote(text)[0]): string | null {
   return null;
 }
 
-/** THE OWNER'S NAME ON ONE COMMENT LINE AND A DATE OR TIME ON THE NEXT ("... JJ approved the" then "switch <time> ..."):
- *  one mention carried over the break, which a line read alone never sees. `before`, `unquoted`: the two lines with their
+/** A MENTION OF THE OWNER THAT A LINE BREAK CUTS IN TWO, the name above it, a date or time below: a line read alone never
+ *  sees it. `before`, `unquoted`: the two lines with their
  *  quotes out; the stamp, if the mention reaches it. */
 // (only a date that can be one, a month and a day, so a range carried over a break, "20-40 s", is no date)
 const REAL_DATE = String.raw`(?:20\d\d-\d\d-\d\d|(?<![\d-])(?:0?[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d-]))`;
@@ -244,58 +244,58 @@ export function lineHits(lines: { n: number; text: string }[]): { n: number; why
 
 describe("a comment names no one who acted, and quotes the owner with no date or time", () => {
   it.each([
-    // (every case made up: the cast's names, which ship, in made-up rulings, with made-up words, dates and times)
-    ["// (vela 01-10 08:06: the rule)", true], ["// lyra's plant of it went red", true], ["# a gap deneb on 0a1b2c3 found", true],
-    ["// the radio rule (via magnus)", true], ["// measured 01-17 06:23, a slow run", true], ["// rigel, 01-06: the case", true],
-    ["// vela found it on the page", true], ["// a check orion asked for", true], ["// (the team rule)", true],
-    ["// it reads his machine's logs", true], ["// HIS speaking, not the lane's", true],
-    ["// (art_paths, vela 2026-01-18 05:11)", true], ["// (FR3; vela's placement 07:23)", true],
-    ["// live on magnus's 06:56:18 brief to orion", true], ["// (truth, vela 08:46)", true],
-    ["// a row: JJ: \"the words\" (05:30:53)", true], ["// | a decision | *\"On the shelf, sure.\"* (05:32:15-18) |", true], ["// JJ: \"he said it at 10:00\"", false],
-    ["// the user's own words", false], ["// a lane vega at 06:41:03 in the fixture", false],
-    ["// the walk waits until he stops talking", true], ["// the briefed agent works, unless his words come first", true],
-    ["// kepler running at 0.83 of his walk", false], ["// named OWN. `his` is not changed", false], ["// (JJ: \"he looks at the screen\")", false],
-    ["// JJ 01-07 07:59: \"Fine, draw it again.\"", true], ["// (JJ 06:36: \"the rule\")", true],
-    ["// JJ 01-07: \"Fine, draw it again.\"", true], ["// (JJ, 2026-01-15: \"these are props\")", true],
-    ["// JJ: \"Fine, draw it again.\"", false], ["// (JJ: \"I see the bird sing.\")", false],
-    ["// a lane called vega stands at its watch", false], ["// vela's lane holds its radio", false],
-    ["// (a7f3c21, 01-10) the rule", true], ["// (a7f3c21) the rule", false], ["// queued 06:31:46.753, ended", false],
-    ["// THE GRACE RUNS FROM THE RECORD'S SINCE (01-06, AC11 chunk 1):", true], ["// (2026-01-18, a review of the fix)", true],
-    ["// 01-05: the gatherer drops an Agent call's open", true],
-    ["// the Write at 2020-03-21T07:00:00.749Z in the fixture", false], ["// 10 to 20 px, a row", false],
+    // (counting words, never a sentence: what is tested is where a name and a stamp stand)
+    ["// (vela 01-01 10:00: one)", true], ["// one lyra's plant two", true], ["# one deneb on abcdef0 two", true],
+    ["// one (via magnus)", true], ["// one 01-01 10:00, two", true], ["// rigel, 01-01: one", true],
+    ["// vela found one", true], ["// one orion asked two", true], ["// (the team rule)", true],
+    ["// one two his three", true], ["// HIS one, two", true],
+    ["// (one, vela 2026-01-01 10:00)", true], ["// (one; vela's anchor 10:00)", true],
+    ["// one magnus's 10:00:00 two three", true], ["// one: two vela 10:00", true],
+    ["// one: JJ: \"two\" (10:00:00)", true], ["// | one | *\"Two three.\"* (10:00:00-30) |", true], ["// JJ: \"one 10:00\"", false],
+    ["// one the user's two", false], ["// one vega two 01:02:03", false],
+    ["// one until he two", true], ["// one two, unless his three", true],
+    ["// kepler one 0.7 two his", false], ["// one OURS. `his` two", false], ["// (JJ: \"one he two\")", false],
+    ["// JJ 01-01 10:00: \"One, two.\"", true], ["// (JJ 10:00: \"one\")", true],
+    ["// JJ 01-01: \"One, two.\"", true], ["// (JJ, 2026-01-01: \"one two\")", true],
+    ["// JJ: \"One, two.\"", false], ["// (JJ: \"One two three.\")", false],
+    ["// one two vega three", false], ["// vela's one two", false],
+    ["// (abcdef0, 01-01) one", true], ["// (abcdef0) one", false], ["// one 03:04:05.678 two", false],
+    ["// ONE TWO THREE (01-01, four 1):", true], ["// (2026-01-01, one two three)", true],
+    ["// 01-01: one two three", true],
+    ["// 2020-01-01T01:02:03.456Z one two", false], ["// one 30 to 40 two", false],
   ])("%s → flagged %s", (line, bad) => {
     const [c] = commentLines(line, line.startsWith("#"));
     expect(who(c.text) !== null).toBe(bad);
   });
 
   it("reads a docstring's and a block comment's lines, and not a string that holds `//`", () => {
-    expect(commentLines('"""Doc\nvela 01-10: x\n"""\nx = "a // b"\n', true).map((c) => c.n)).toEqual([1, 2, 3]);
+    expect(commentLines('"""Doc\nvela 01-01: x\n"""\nx = "a // b"\n', true).map((c) => c.n)).toEqual([1, 2, 3]);
     expect(commentLines("/* one\n * lyra's plant\n */\nconst u = \"http://x\";\n", false).map((c) => c.n)).toEqual([1, 2, 3]);
   });
 
   // (the private list's names are read from its file, never written here: a team agent is flagged with no acting word)
   it.skipIf(!TEAM_ONLY.length)("a team agent that is no character is flagged wherever it is named", () => {
-    expect(who(`// a lane called ${TEAM_ONLY[0]} stands at its watch`)).not.toBeNull();
-    expect(who("// a lane called vega stands at its watch")).toBeNull();
+    expect(who(`// one two ${TEAM_ONLY[0]} three`)).not.toBeNull();
+    expect(who("// one two vega three")).toBeNull();
   });
 
   it("a quote that runs on to the next comment line keeps its words there too", () => {
-    const src = "# the agents going to the cafeteria (JJ: \"one of\n# the agents on his machine\"; then his machine\n";
+    const src = "# One. JJ: \"two his three;\n# four his five\". Six his seven\n";
     expect(lineHits(commentLines(src, true))).toEqual([{ n: 2, why: "names who: his" }]);
-    expect(lineHits(commentLines("# (JJ: \"one\n# on his machine\")\n", true))).toEqual([]);
+    expect(lineHits(commentLines("# JJ: \"one,\n# two his three\"\n", true))).toEqual([]);
     // (a docstring's opening marks are no quote: the line after them is read)
-    expect(lineHits(commentLines('"""Where the folders are (\nvela 2026-01-18 05:11). Then\n"""\n', true)).map((h) => h.n)).toEqual([2]);
+    expect(lineHits(commentLines('"""One (\nvela 2026-01-01 10:00). Two\n"""\n', true)).map((h) => h.n)).toEqual([2]);
   });
 
   it("the owner's name ending one comment line and a date or time on the next are one mention, read across the break", () => {
-    const src = "// A LOG READ LATE (the toggle frame's item 3; JJ approved the\n// toggle 06:45:12 \"after the two fixes\"). The reader\n";
-    expect(lineHits(commentLines(src, false))).toEqual([{ n: 2, why: "a date or time across a line break: 06:45:12" }]);
-    expect(lineHits(commentLines("// (JJ approved\n// the toggle 01-21 \"after\")\n", false)).map((h) => h.n)).toEqual([2]);
-    expect(lineHits(commentLines("# (JJ approved\n# the toggle 01-21 \"after\")\n", true)).map((h) => h.n)).toEqual([2]);
+    const src = "// JJ one\n// two three 10:00:00 four\n";
+    expect(lineHits(commentLines(src, false))).toEqual([{ n: 2, why: "a date or time across a line break: 10:00:00" }]);
+    expect(lineHits(commentLines("// one JJ two\n// three 01-01\n", false)).map((h) => h.n)).toEqual([2]);
+    expect(lineHits(commentLines("# one JJ two\n# three 01-01\n", true)).map((h) => h.n)).toEqual([2]);
     // (with the stamp gone it holds; a time with no name before it stays, a recorded moment; a range is no date)
-    expect(lineHits(commentLines("// JJ approved the\n// toggle \"after the two fixes\"\n", false))).toEqual([]);
-    expect(lineHits(commentLines("// (JJ's audit: \"a whole check\n// the true [state]\"). A lane working 20-40 s turns\n", false))).toEqual([]);
-    expect(lineHits(commentLines("// the run\n// at 06:45:12 in the fixture\n", false))).toEqual([]);
+    expect(lineHits(commentLines("// JJ one\n// two three four\n", false))).toEqual([]);
+    expect(lineHits(commentLines("// JJ one\n// two 30-45 three\n", false))).toEqual([]);
+    expect(lineHits(commentLines("// one\n// two 10:00:00 three\n", false))).toEqual([]);
   });
 
   it("holds for every comment in the repository's code and its page", () => {
@@ -369,21 +369,18 @@ describe("a comment names no one who acted, and quotes the owner with no date or
 
 describe("a clock time in a comment or a doc is one of the fixtures' own moments", () => {
   // (made-up moments: the set a fixture would give, and lines written in each form a person writes a time)
-  const FIX = new Set(["06:41:03", "21:31:46"]);
+  const FIX = new Set(["01:02:03", "03:04:05"]);
   it.each([
-    ["a check started at 17:55:15 and ended", "17:55:15"], ["the walk back at 17:55:15Z", "17:55:15Z"],
-    ["it broke at 5:55 pm, again", "5:55 pm"], ["seen at 12:55 ET on the phone", "12:55 ET"], ["a report at 11:55", "11:55"],
-    ["the fleet at 03:02: the lead passed", "03:02"],
-    ["queued 21:31:47.250, one second off", "21:31:47.250"], ["at 9:05am", "9:05am"],
+    ["one 11:11:11 two", "11:11:11"], ["11:11:11Z one", "11:11:11Z"], ["one two 4:44 pm", "4:44 pm"], ["08:08 ET", "08:08 ET"],
+    ["one 7:07", "7:07"], ["09:09: one", "09:09"], ["one, 03:04:07.9", "03:04:07.9"], ["2:22am", "2:22am"],
   ])("%s → refused (%s)", (line, time) => expect(strayClock(line, FIX)).toBe(time));
   it.each([
-    "a lane vega at 06:41:03 in the fixture", "queued 21:31:46.753, ended", "the Write at 2020-03-21T07:00:00.749Z",
-    "the page's clock reads 0:00", "10 to 20 px, a row", "a ratio of 3:2", "a run 20-40 s long",
+    "one 01:02:03 two", "03:04:05.678", "2020-01-01T01:02:03.456Z one", "one 0:00", "one 30 to 40", "5:4 one", "30-45 s",
   ])("%s → stays", (line) => expect(strayClock(line, FIX)).toBeNull());
   it("reads a fixture's moments from its logs' timestamps and its epochs, to the second, UTC", () => {
     const dir = mkdtempSync(join(tmpdir(), "tni-fixture-seconds-"));
-    writeFileSync(join(dir, "a.jsonl"), '{"timestamp":"2020-01-04T06:41:03.120Z"}\n{"t":1578117600.5,"ms":1578117601000}\n');
-    expect([...fixtureSeconds([dir])].sort()).toEqual(["06:00:00", "06:00:01", "06:41:03"]);
+    writeFileSync(join(dir, "a.jsonl"), '{"timestamp":"2020-01-04T01:02:03.120Z"}\n{"t":1577934245.5,"ms":1577934246000}\n');
+    expect([...fixtureSeconds([dir])].sort()).toEqual(["01:02:03", "03:04:05", "03:04:06"]);
     rmSync(dir, { recursive: true, force: true });
   });
   it("holds for every comment of the code and every line of the documents, but the tools that state the rules", () => {

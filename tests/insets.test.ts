@@ -72,7 +72,7 @@ describe("the avatar bar", () => {
   const at = (w: number, ins: Insets) => barPlace(w, ins);
   it("centred in the clear width, BAR_GAP above the bottom glass, never reaching under the side glass", () => {
     expect(at(1849, { top: 40, left: 226, right: 277, bottom: 0 })).toEqual({ left: 226 + (1849 - 226 - 277) / 2, bottom: BAR_GAP, maxWidth: 1849 - 226 - 277 - 24 });
-    expect(at(411, { top: 80, left: 0, right: 0, bottom: 258 })).toEqual({ left: 411 / 2, bottom: 258 + BAR_GAP, maxWidth: 411 - 24 });
+    expect(at(400, { top: 100, left: 0, right: 0, bottom: 200 })).toEqual({ left: 400 / 2, bottom: 200 + BAR_GAP, maxWidth: 400 - 24 });
   });
   it("with no glass, where it always stood: centred, 10 px up, the width less 24", () => {
     expect(at(1200, NO_INSETS)).toEqual({ left: 600, bottom: 10, maxWidth: 1176 });

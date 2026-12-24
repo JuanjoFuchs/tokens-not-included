@@ -21,14 +21,14 @@ describe("a move takes the time its distance does, by the world's own measure", 
   it("the stations stand as first seen, newest first, a wing each side in turn: f0 (where it is), then f7, f6, ...", () => {
     expect(run("f1.ts")[0].floors[0].stations.map((s) => s.label)).toEqual(["f0.ts", "f7.ts", "f6.ts", "f5.ts", "f4.ts", "f3.ts", "f2.ts", "f1.ts"]);
   });
-  it("a near station is a short move, a far one a long move: 1/6 s and 0.25 s a station's width (JJ: half as fast again)", () => {
+  it("a near station is a short move, a far one a long move: 1/6 s and 0.25 s a station's width, halved on the way to work (JJ: walk fast whenever needed)", () => {
     // first seen in that order, they take slots out from the ladder a wing each in turn (the building's rule, kept as they
     // stay): the right wing f0, f6, f4, f2, the left f7, f5, f3, f1. From f0 (right, 1 out): f6 is 1 width along its own
     // wing; f1 is 4 out on the other, 1 + 4 widths across the ladder
     const near = run("f6.ts")[1], far = run("f1.ts")[1];
     expect(station(near)).toBe("shop|o|f6.ts");
-    expect(agent(near).arrive - agent(near).since).toBeCloseTo(1 / 6 + 0.25 * 1, 5);
-    expect(agent(far).arrive - agent(far).since).toBeCloseTo(1 / 6 + 0.25 * 5, 5);
+    expect(agent(near).arrive - agent(near).since).toBeCloseTo((1 / 6 + 0.25 * 1) / 2, 5);
+    expect(agent(far).arrive - agent(far).since).toBeCloseTo((1 / 6 + 0.25 * 5) / 2, 5);
   });
 });
 
@@ -37,20 +37,20 @@ describe("one move at a time", () => {
   // first seen 5 s late it is news and plays as a call, callIsNews; c.ts, started 2 s before the look that missed it, is
   // seen as its newest place. Before the change every late call was a place only, so c.ts showed at T+11.5)
   it("a new place while it is still on its way waits until it is there: c.ts, half way to b.ts", () => {
-    // a.ts, then b.ts, 2/3 s away, the other wing's first station; half a second on c.ts
-    const docs = (...ts: number[]) => ts.map((t) => ({ t, agents: [rec({ leads: true, recent: t < T + 10.5 ? [edit("b.ts", T + 5), edit("a.ts", T - 5)] : [edit("c.ts", T + 8), edit("b.ts", T + 5), edit("a.ts", T - 5)] })] }));
-    const w = transform([{ t: T, agents: [rec({ leads: true, recent: [edit("a.ts", T - 5)] })] }, ...docs(T + 10, T + 10.5, T + 11.5, T + 14.5)]);
-    expect(agent(w[1]).arrive).toBeCloseTo(T + 10 + 2 / 3, 6);
-    // (b.ts's call: there at T+10⅔, its 3 s there to T+13⅔; c.ts after it)
+    // a.ts, then b.ts, 1/3 s away, the other wing's first station; a quarter of a second on c.ts
+    const docs = (...ts: number[]) => ts.map((t) => ({ t, agents: [rec({ leads: true, recent: t < T + 10.25 ? [edit("b.ts", T + 5), edit("a.ts", T - 5)] : [edit("c.ts", T + 8), edit("b.ts", T + 5), edit("a.ts", T - 5)] })] }));
+    const w = transform([{ t: T, agents: [rec({ leads: true, recent: [edit("a.ts", T - 5)] })] }, ...docs(T + 10, T + 10.25, T + 11.5, T + 14.5)]);
+    expect(agent(w[1]).arrive).toBeCloseTo(T + 10 + 1 / 3, 6);
+    // (b.ts's call: there at T+10⅓, its 3 s there to T+13⅓; c.ts after it)
     expect(w.map((x) => station(x))).toEqual(["shop|o|a.ts", "shop|o|b.ts", "shop|o|b.ts", "shop|o|b.ts", "shop|o|c.ts"]);
   });
   it("a call that started after the world's last look, first seen late, plays as a call: its 3 s at its station", () => {
     // (b.ts first seen at T+10, 5 s late; c.ts at T+10.8, seen on time. As a call, b.ts plays its 3 s there, from her
-    // arrival at T+10⅔ to T+13⅔, and c.ts waits behind it; as a place only, c.ts would follow as soon as she got there)
+    // arrival at T+10⅓ to T+13⅓, and c.ts waits behind it; as a place only, c.ts would follow as soon as she got there)
     const b = edit("b.ts", T + 5), a = edit("a.ts", T - 5), c = edit("c.ts", T + 10.8);
     const w = transform([{ t: T, agents: [rec({ leads: true, recent: [a] })] }, { t: T + 10, agents: [rec({ leads: true, recent: [b, a] })] },
       ...[T + 11, T + 12, T + 13, T + 14.5].map((t) => ({ t, agents: [rec({ leads: true, recent: [c, b, a] })] }))]);
-    expect(agent(w[1]).arrive).toBeCloseTo(T + 10 + 2 / 3, 6);
+    expect(agent(w[1]).arrive).toBeCloseTo(T + 10 + 1 / 3, 6);
     expect(w.map((x) => station(x))).toEqual(["shop|o|a.ts", "shop|o|b.ts", "shop|o|b.ts", "shop|o|b.ts", "shop|o|b.ts", "shop|o|c.ts"]);
   });
   it("a call that started well before the world's last look, first seen late, is old work: drawn as its place, never queued", () => {

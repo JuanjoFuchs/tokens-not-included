@@ -19,10 +19,12 @@ import type { World } from "./world.js";
  * as the next one's `prev`: a `since` holds while the activity holds, so a change between two sampled documents dates it. */
 export interface Moment { t: number; status?: unknown; hidden?: boolean }
 /** `commits`: by repo floor (its name, as `repos` names it), what `git log --numstat` would have read: overlay 9's facts. */
-export interface ContractFixture { repos?: Record<string, string>; moments: Moment[]; commits?: Record<string, Commit[]> }
+/** `work_share`: what a walk to work takes of the walk's time in this scene (world.ts WORK_SHARE when absent). A scene JJ has approved
+ * keeps the pace it was settled at (1), its clocks and cuts with it, when the world's own changes. */
+export interface ContractFixture { work_share?: number; repos?: Record<string, string>; moments: Moment[]; commits?: Record<string, Commit[]> }
 
 /** A contract fixture read whole: its documents, and the stream, file facts and commits its overlays are made from. */
-export interface ReadFixture { docs: AgentState[]; events: ContractEvent[]; entities: Entities | null; files: FileFacts; commits: Map<string, Commit[]> }
+export interface ReadFixture { docs: AgentState[]; events: ContractEvent[]; entities: Entities | null; files: FileFacts; commits: Map<string, Commit[]>; workShare?: number }
 
 /** A contract fixture, its documents built one per moment, in order; null when there is no such fixture. */
 export function readContract(root: string, name: string): ReadFixture | null {
@@ -45,7 +47,7 @@ export function readContract(root: string, name: string): ReadFixture | null {
     prev = build(mem, { now: m.t, bridge: m.status ? parseBridge(m.status) : null, files, prev });
     if (!m.hidden) docs.push(prev);
   }
-  return { docs, events, entities, files, commits: new Map(Object.entries(fx.commits ?? {})) };
+  return { docs, events, entities, files, commits: new Map(Object.entries(fx.commits ?? {})), ...(fx.work_share === undefined ? {} : { workShare: fx.work_share }) };
 }
 
 /** The agent-state documents a contract fixture builds, one per moment, in order; null when there is no such fixture. */
@@ -81,7 +83,7 @@ export function spendAt(fx: Pick<ReadFixture, "events" | "entities" | "files">, 
 
 export type SceneWorld = World & { power: WorldPower; heat: WorldHeat; git: GitChart; runs: WorldRuns };
 export interface Scene { fx: ReadFixture; worlds: SceneWorld[]; body: string }
-type Transform = (docs: AgentState[], roster: string[]) => World[];
+type Transform = (docs: AgentState[], roster: string[], cast?: undefined, workShare?: number) => World[];
 
 /** A SCENE, BUILT ONCE (JJ: "the URL takes a long time to load. And it's hitting the CPU like crazy"):
  * a contract fixture's worlds with their overlays and their JSON, kept until one of its files changes, so a page loading
@@ -100,7 +102,7 @@ export function sceneCache(web: string, transform: Transform) {
     if (hit && hit.sig === sig) return hit.scene;
     const fx = readContract(root, name);
     if (!fx) { kept.delete(name); return null; }
-    const worlds = withOverlays(transform(fx.docs, existsSync(rosterFile) ? JSON.parse(readFileSync(rosterFile, "utf8")) : []), fx);
+    const worlds = withOverlays(transform(fx.docs, existsSync(rosterFile) ? JSON.parse(readFileSync(rosterFile, "utf8")) : [], undefined, fx.workShare), fx);
     const scene = { fx, worlds, body: JSON.stringify(worlds) };
     kept.set(name, { sig, scene });
     return scene;

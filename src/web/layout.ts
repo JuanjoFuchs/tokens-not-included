@@ -307,6 +307,25 @@ export function tipKeys(hovered: string | null, followedAt: string | null, worke
  */
 export const tipLine = (worked: boolean, stationLine: number, ownLine: number): number => (worked && stationLine > 0 ? stationLine : ownLine);
 
+/** A plate's place, world units: its middle and width, its foot and its head. */
+export interface Plate { x: number; w: number; y0: number; y1: number }
+/** The wall kept clear between a station's name and the tag under it. */
+export const NAME_OVER_TAG = 4;
+/**
+ * A STATION'S NAME CLEAR OF THE TAGS OF THOSE STANDING THERE (JJ: "the agent label and the station label should be
+ * visible"): a tag never moves off its head and is drawn over every other label (colony.ts placeLabels), so a name it would
+ * cover is the one to move, up to just over the tag, and over the next one if that covers it there. Under the ceiling
+ * `ceil` still: where the wall left is too low it is drawn smaller, down to `leastK` of its size, the smallest that
+ * reads; with no room even for that it keeps its place. The foot it stands on, and its size against its own.
+ */
+export function clearOfTags(name: Plate, tags: readonly Plate[], ceil: number, leastK: number): { y0: number; k: number } {
+  const h = name.y1 - name.y0, near = tags.filter((t) => Math.abs(t.x - name.x) < (t.w + name.w) / 2);
+  let y0 = name.y0;
+  for (let hit = near; (hit = near.filter((t) => t.y0 < y0 + h && t.y1 > y0)).length;) y0 = Math.max(...hit.map((t) => t.y1)) + NAME_OVER_TAG;
+  const k = y0 === name.y0 ? 1 : Math.min(1, (ceil - y0) / h);
+  return k >= leastK ? { y0, k } : { y0: name.y0, k: 1 };
+}
+
 /** How tall, in screen px, a follow draws its agent at the least. */
 export const FOLLOW_PX = 140;
 /** An agent drawn at least this tall on screen is zoomed in on: nine tenths of the height a follow brings it to

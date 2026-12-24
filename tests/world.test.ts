@@ -521,8 +521,8 @@ describe("the world's floors keep their order, and a climb is timed by it", () =
   });
   it("times a move by the floors between in that order: `$ commands` to zoo is two floors", () => {
     const w = worlds[3].agents.find((x) => x.lane === "worker-b")!;
-    // a start, a station's width out to the ladder at each end, two floors (world.ts `moveS`)
-    expect(w.arrive - w.since).toBeCloseTo(1 / 6 + 0.25 * 2 + (2 * 1) / 3, 6);
+    // a start, a station's width out to the ladder at each end, two floors (world.ts `moveS`), halved: it goes to work
+    expect(w.arrive - w.since).toBeCloseTo((1 / 6 + 0.25 * 2 + (2 * 1) / 3) / 2, 6);
   });
 });
 

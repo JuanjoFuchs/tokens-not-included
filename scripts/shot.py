@@ -1,6 +1,6 @@
 """Open the page in a private headless browser, report errors, and save a screenshot.
 
-Usage: python scripts/shot.py <out.png> [url] [--wait seconds] [--size WxH] [--scale N] [--click <selector>]... [--dblclick X,Y]
+Usage: python scripts/shot.py <out.png> [url] [--wait seconds] [--size WxH] [--scale N] [--touch] [--click <selector>]... [--dblclick X,Y]
                               [--eval <js expression> --eval-out <out.json>] [--timeout seconds]
 
 A url with `?shot=<s>` and a fixture (`state=`, `agents=` or `contract=`) is a staged scene: the page plays the fixture on
@@ -8,7 +8,8 @@ its own clock to <s> and sets `window.__ready`, and the screenshot waits for tha
 picture every run. Example: http://127.0.0.1:8790/?state=meetings&shot=12
 
 `--size` sets the viewport (default 1920x1080; a phone is 390x844), and `--scale` its device pixel ratio (default 1; a
-phone's is 2 or 3, and the picture is that many times the size). Once the page is ready, each `--click` clicks the
+phone's is 2 or 3, and the picture is that many times the size). `--touch` makes it a touch screen, as a phone's is: the
+page draws at the screen's density there, and at one pixel per CSS pixel without it. Once the page is ready, each `--click` clicks the
 first element its CSS selector matches, in order, and `--dblclick` double-clicks the page at X,Y (CSS px), each followed
 by a second's settle, before the screenshot. The printout carries the fit's numbers (`insets`: the glass, the bar's and
 the clear rectangle, the camera).
@@ -112,12 +113,23 @@ def scale_of(argv: list[str]) -> float:
     return s
 
 
+def picture_of(argv: list[str]) -> str:
+    """The picture's file, first on the line. A request for help prints it and ends; a line with no `.png`, `.jpg` or
+    `.jpeg` first is refused: `--help` was once taken for the file, and a browser opened on the live page for it."""
+    if {"-h", "--help"} & set(argv[1:]):
+        print(__doc__)
+        raise SystemExit(0)
+    if len(argv) < 2 or not argv[1].lower().endswith((".png", ".jpg", ".jpeg")):
+        raise SystemExit("shot.py takes the picture's file first: python scripts/shot.py <out.png> [url]; --help for the rest")
+    return argv[1]
+
+
 def main(argv: list[str]) -> None:
+    out = picture_of(argv)
     from playwright.sync_api import sync_playwright
 
     from browser_low import launch_browser, no_text
 
-    out = argv[1]
     # (no agent's file text in a shot, on a live page too: browser_low.no_text)
     url = no_text(next((a for a in argv[2:] if a.startswith("http")), "http://127.0.0.1:8790/"))
     wait = float(argv[argv.index("--wait") + 1]) if "--wait" in argv else 5
@@ -129,7 +141,7 @@ def main(argv: list[str]) -> None:
     arm_deadline(limit)
     with sync_playwright() as p:
         b = launch_browser(p)
-        page = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+        page = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale, is_mobile="--touch" in argv, has_touch="--touch" in argv)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)

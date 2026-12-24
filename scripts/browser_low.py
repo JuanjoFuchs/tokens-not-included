@@ -16,6 +16,7 @@ import psutil
 
 # the page's WebGL on the CPU, as every TNI script has run it (the colony draws the same on any machine)
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+GPU_ARGS = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl-egl"]
 BROWSERS = ("chrome", "headless_shell", "chromium", "msedge")
 # A PRIORITY, BY SYSTEM, IN THIS MODULE'S OWN NUMBERS: Windows has priority classes, every other system a nice value, and
 # psutil has the class names only on Windows (naming one anywhere else is an AttributeError, which failed this module's own
@@ -113,15 +114,17 @@ def _in_background(fn) -> None:
 
 
 def launch_browser(pw, ps=psutil, wait_s=GPU_WAIT_S, sleep=time.sleep, background=_in_background, real_gpu=False,
-                   system: str = os.name):
+                   system: str = os.name, unseen_gpu=False):
     """Playwright's Chromium, launched as every TNI script launches it, its processes kept below normal through Chrome's
     own raise of its GPU process. That process starts at our priority and Chrome lifts it to above normal about half a
     second later (the real check caught it: lowered as it appeared, it was above normal again by the first page), so
     each tick lowers whatever isn't low, and the watch ends once the raised GPU process has been caught and lowered (it
     stays there: measured through new pages and WebGL), or after `wait_s`. Then keep_low runs in the background for the
     browser's life. `real_gpu`: a headed window on the machine's own GPU, no SwiftShader, for a measure of how the page
-    really plays (a frame rate); kept below normal the same way."""
-    b = pw.chromium.launch(headless=False) if real_gpu else pw.chromium.launch(args=ARGS)
+    really plays (a frame rate); kept below normal the same way. `unseen_gpu`: the machine's own GPU with no window, so a
+    cost can be measured while someone is using the screen; the caller checks which renderer it got."""
+    b = (pw.chromium.launch(headless=False) if real_gpu else
+         pw.chromium.launch(channel="chromium", args=GPU_ARGS) if unseen_gpu else pw.chromium.launch(args=ARGS))
     me, end = ps.Process(os.getpid()), time.monotonic() + wait_s
     while True:
         caught = False

@@ -53,13 +53,14 @@ describe("a lead beside a worker it walked to, the worker gone to another floor 
   });
   // (the walk's own terms, with the host moving the moment the user stops: the host walks from its old station to its new
   // one, and the walker, from beside that old station, walks the same way after it. So the walker arrives after the host,
-  // never with it, and its walk takes what the host's took, never a walk from its own home)
+  // never with it, and its walk takes what the host's would at the same pace, twice what it took: the host walks to work,
+  // the walker to a meeting; never a walk from its own home)
   it("sets off once the host is there, from beside the host's old place: the same way as the host's, after it", () => {
     const moveAtStop: HostAt = (s) => (s >= T + 12 ? edit("ledger", "far.ts", T + 11.5) : edit("shop", "cart.ts", T - 5));
     const w = replay(moveAtStop).get(T + 12)!, lead = agent(w, "worker-a"), host = agent(w, "worker-b");
     expect(host.arrive, "the host is still on its way at the stop").toBeGreaterThan(T + 12);
     expect(lead.arrive - host.arrive, JSON.stringify({ lead: lead.arrive - T, host: host.arrive - T })).toBeGreaterThan(0.1);
-    expect(lead.arrive - host.arrive).toBeCloseTo(host.arrive - (T + 12), 6);
+    expect(lead.arrive - host.arrive).toBeCloseTo(2 * (host.arrive - (T + 12)), 6);
   });
   // (a walker never walks away mid-conversation; it moves only once the user has stopped)
   it("holds its place and its arrival while the user still speaks, the worker gone meanwhile", () => {

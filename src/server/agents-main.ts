@@ -82,11 +82,11 @@ async function readHerdr(): Promise<Record<string, string> | null | undefined> {
 type Loop = "agent-state" | "stream";
 type Herdr = Record<string, string> | null;
 // (`logs`: each lane's own session log, for an ask of that lane's text (text.ts): kept in this process, in no document)
-type FromLoop = { kind: "agents"; t: number; body: string; herdr: Herdr; logs: Record<string, string> } | { kind: "warm"; t: number; body: string }
+type FromLoop = { kind: "agents"; t: number; body: string; herdr: Herdr; held: ReadonlySet<string> | null; logs: Record<string, string> } | { kind: "warm"; t: number; body: string }
   | { kind: "entities"; text: string | null; index: DeltaIndex | null; ready: boolean; tag: string | null } | { kind: "lite"; text: string } | { kind: "stream" }
   | { kind: "events"; evs: GenericEvent[] } | { kind: "read"; t: number } | { kind: "phase"; loop: Loop; phase: string; t: number }
   | { kind: "tallies"; doc: TalliesDoc };
-type ToStream = { kind: "herdr"; herdr: Herdr };
+type ToStream = { kind: "herdr"; herdr: Herdr; held: ReadonlySet<string> | null };
 /** What each loop's thread is started with: which loop, and who the last run knew (`namesKnown`, for the stream's tallies). */
 type LoopStart = { loop: Loop; names: { id: string; name: string | null; parent: string | null }[] };
 const GAP_S = 3;                                  // an agents.json gap this long is logged
@@ -223,7 +223,7 @@ if (isMainThread) {
         ring.push(m.t, m.body);
         // the stream's first step (opening the stream, folding the kept days) starts only after the first document (TC3)
         streamLoop ??= loop("stream").on("message", heard);
-        streamLoop.postMessage({ kind: "herdr", herdr: m.herdr } satisfies ToStream);
+        streamLoop.postMessage({ kind: "herdr", herdr: m.herdr, held: m.held } satisfies ToStream);
       }
       else if (m.kind === "warm") ring.push(m.t, m.body);
       else if (m.kind === "entities") { index = m.index; entities = m.index ? indexText(m.index) : m.text ?? entities; ready = m.ready; tag = m.tag; }
@@ -354,7 +354,7 @@ async function agentStateLoop(main: MessagePort): Promise<void> {
       const body = JSON.stringify(prev);
       at("write");
       await writeAgentState(file, body);
-      send({ kind: "agents", t: prev.t, body, herdr: withHeld(h, prev, held, newestByName(reader.sessions.values())),
+      send({ kind: "agents", t: prev.t, body, herdr: withHeld(h, prev, held, newestByName(reader.sessions.values())), held,
              logs: Object.fromEntries([...newestByName(reader.sessions.values())].map(([lane, s]) => [lane, s.log])) });
     } catch (e) { console.error(`tni-agents: ${(e as Error).message}`); }
     at("waiting");
@@ -369,8 +369,8 @@ async function agentStateLoop(main: MessagePort): Promise<void> {
 async function streamLoop(main: MessagePort, names: LoopStart["names"]): Promise<void> {
   const send = (m: FromLoop) => main.postMessage(m);
   const at = (phase: string) => send({ kind: "phase", loop: "stream", phase, t: Date.now() });
-  let herdr: Herdr = null;
-  main.on("message", (m: ToStream) => { herdr = m.herdr; });
+  let herdr: Herdr = null, held: ReadonlySet<string> | null = null;
+  main.on("message", (m: ToStream) => { herdr = m.herdr; held = m.held; });
   let gatherer: Gatherer | null = null, written = -1, marked = 0, ready = false, lite = -1, talliesSent: number | null = null;
   // (what it published, record by record, so /entities?since=<seq> answers only what changed: ./entities-delta.ts)
   // (named for this run, its pid and start, so a reader's seq from another run is never answered as if it were this one's)
@@ -393,7 +393,7 @@ async function streamLoop(main: MessagePort, names: LoopStart["names"]): Promise
       const g = gatherer;
       at(g.caughtUp ? "step" : "step (rebuilding)");
       stall("stream");
-      const evs = await g.step(now, herdr);
+      const evs = await g.step(now, herdr, held);
       unnoticed("stream", cache);
       send({ kind: "events", evs });
       // (the tallies: whole after the start's replay, then only what each step changed)

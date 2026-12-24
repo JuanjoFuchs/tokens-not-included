@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AgentState } from "../../src/server/agents";
+import { stopTree } from "../stop-tree";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 mkdirSync(join(REPO, ".vitest", "tmp"), { recursive: true });
@@ -59,8 +60,8 @@ afterAll(async () => {
   clearInterval(writer);
   gatherer?.close();
   const said = [...stderr.matchAll(/started the gatherer, pid (\d+)/g)].map((m) => m[1]);
-  for (const p of procs) if (p.pid && p.exitCode === null && p.signalCode === null) { spawnSync("taskkill", ["/PID", String(p.pid), "/T", "/F"]); await Promise.race([new Promise((ok) => p.once("exit", ok)), sleep(5000)]); }
-  for (const pid of said) spawnSync("taskkill", ["/PID", pid, "/T", "/F"]);
+  for (const p of procs) if (p.pid && p.exitCode === null && p.signalCode === null) { stopTree(p.pid); await Promise.race([new Promise((ok) => p.once("exit", ok)), sleep(5000)]); }
+  for (const pid of said) stopTree(Number(pid));
   rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }, 60_000);
 

@@ -3,7 +3,7 @@
 // in bed 20 s after its last work; and its log never said its turn was over, since the app's harness writes no
 // `turn_duration`. The logs here are made up, in the shape such a session's log has: a prompt, calls and their results, a
 // reply that stops with `end_turn`, the harness's `stop_hook_summary`, and then nothing while it waits.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -160,5 +160,68 @@ describe("which sessions the app holds open, from its own records", () => {
     now = 10; expect(d.held()!.has("log-5")).toBe(false);
     now = 31; expect(d.held()!.has("log-5")).toBe(true);
     expect(new DesktopIds([], () => 0).held()).toBeNull();
+  });
+  describe("what can't be read keeps its last answer", () => {
+    const made = () => {
+      const root = mkdtempSync(join(tmpdir(), "tni-app-")), dir = join(root, "claude-code-sessions", "a", "b"), m = { now: 0 };
+      mkdirSync(dir, { recursive: true });
+      const file = (n: number) => join(dir, `${id(n)}.json`), put = (n: number, archived = false) => writeFileSync(file(n), JSON.stringify({ sessionId: id(n), cliSessionId: `log-${n}`, isArchived: archived }));
+      const d = new DesktopIds([root], () => m.now);
+      return { dir, file, put, next: () => { m.now += 31; const h = d.held(); return h && [...h].sort(); } };
+    };
+    it("a record half written: still held, until it reads as put away or is gone", () => {
+      const r = made(); r.put(1); r.put(2);
+      expect(r.next()).toEqual(["log-1", "log-2"]);
+      writeFileSync(r.file(1), "{ half");
+      expect(r.next()).toEqual(["log-1", "log-2"]);
+      expect(r.next()).toEqual(["log-1", "log-2"]);
+      r.put(1, true);
+      expect(r.next()).toEqual(["log-2"]);
+      writeFileSync(r.file(1), "{ half");
+      expect(r.next()).toEqual(["log-2"]);
+      rmSync(r.file(2));
+      expect(r.next()).toEqual([]);
+    });
+    it("so with terminals read or not, a half-written record sends nobody to bed and gets nobody up; one that is gone closes its session", () => {
+      for (const herdr of [HERDR, null]) {
+        const r = made(), up = (ago: number) => {
+          const s = session("lead", turnOver(ago)); s.id = "log-1";
+          return rec(s, { herdr, held: new Set(r.next()!), coldS: 1800 }).up;
+        };
+        r.put(1);
+        expect([up(1200), up(7200)], String(herdr)).toEqual([true, false]);
+        writeFileSync(r.file(1), "{ half");
+        expect([up(1200), up(7200)], String(herdr)).toEqual([true, false]);
+        rmSync(r.file(1));
+        expect(r.next()).toEqual([]);
+        if (herdr) expect(up(1200)).toBe(false);
+      }
+    });
+    it("the only record unreadable from the first: null, which is not none; beside one that reads, only it is left out", () => {
+      const r = made(); writeFileSync(r.file(1), "{ half");
+      expect(r.next()).toBeNull();
+      r.put(2);
+      expect(r.next()).toEqual(["log-2"]);
+    });
+    // (listed and then not there: a link to nothing reads the same way; making one takes a right of its own on Windows)
+    it.skipIf(process.platform === "win32")("a record deleted between the listing and the reading is gone, not unreadable", () => {
+      const r = made(); r.put(1); r.put(2);
+      expect(r.next()).toEqual(["log-1", "log-2"]);
+      rmSync(r.file(1)); symlinkSync(join(r.dir, "nothing"), r.file(1));
+      expect(r.next()).toEqual(["log-2"]);
+    });
+    // (no folder is closed to root, nor by its mode on Windows)
+    it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("a folder that can't be listed: its records still held; null when there never was an answer", () => {
+      for (const up of [".", ".."]) {
+        const r = made(), shut = join(r.dir, up); r.put(1);
+        try {
+          chmodSync(shut, 0); expect(r.next(), up).toBeNull();
+          chmodSync(shut, 0o700); expect(r.next(), up).toEqual(["log-1"]);
+          chmodSync(shut, 0); expect(r.next(), up).toEqual(["log-1"]);
+        } finally { chmodSync(shut, 0o700); }
+        rmSync(r.dir, { recursive: true });
+        expect(r.next(), up).toEqual([]);
+      }
+    });
   });
 });

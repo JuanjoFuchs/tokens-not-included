@@ -95,7 +95,7 @@ describe("nothing made while it talks or the user dictates is lost (the review's
 });
 
 describe("the live fold hurries a climb its clip starts on", () => {
-  it("the clip heard 0.25 s into a 1.5 s move: there 0.25 s after it, talking from then", () => {
+  it("the clip heard 0.05 s into a move of half a second: there 0.3 s after it, talking from then", () => {
     const T = 1584781200;
     const edit = { tool: "Edit", target: "D:/work/board/board.html", repo: "board", note: null, command: null, sub: null, op: "write" as const, t: T - 10, open: false };
     // (a command seen late, so no call of its queue: its newest place, on the shared floor)
@@ -106,12 +106,13 @@ describe("the live fold hurries a climb its clip starts on", () => {
     step(mem, d(T, [edit]));
     const w = step(mem, d(T + 1, [npm, edit]));
     // (from the board to the shared floor below it: 1/6 s, a station's width each side at 0.25 s, and a floor at 1/3 s: two
-    // thirds of 0.25, 0.375 and 0.5, JJ)
-    expect(lead(w)).toMatchObject({ at: { station: "$ commands|m|npm" }, arrive: T + 2 });
+    // thirds of 0.25, 0.375 and 0.5, JJ; and half of that, as it goes to work)
+    expect(lead(w)).toMatchObject({ at: { station: "$ commands|m|npm" }, arrive: T + 1.5 });
     const heard = new Map<string, number>(), V = { live: null, heSpeaks: false, speakers: ["worker-a"], leads: ["worker-a"] };
     const at = (f: number) => lead(withVoice(w, mem, V, T + f, heard));
-    expect(at(1.25)).toMatchObject({ action: null, arrive: T + 1.5 });
-    expect(at(1.5)).toMatchObject({ action: { kind: "talk" }, arrive: T + 1.5 });
+    expect(at(1.05)).toMatchObject({ action: null, arrive: expect.closeTo(T + 1.35, 5) });
+    // (0.45 s left, at twice the pace: 0.9 s of way at the world's own, a third of that hurried)
+    expect(at(1.36)).toMatchObject({ action: { kind: "talk" } });
   });
 });
 

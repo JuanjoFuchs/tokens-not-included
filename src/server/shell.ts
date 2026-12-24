@@ -4,6 +4,7 @@
 // a command means the same thing in every adapter's events. Pure.
 
 import ECOSYSTEMS from "./ecosystems.json";
+import SUBCOMMANDS from "./subcommands.json";
 
 /** Python's len(): code points, not UTF-16 units (an emoji is 1, not 2). */
 export const cpLen = (s: string): number => {
@@ -48,9 +49,22 @@ export function canonPath(p: string): string {
   return s.length >= 2 && s[1] === ":" ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
-// fleet.py's lists, verbatim: the tools that have subcommands, how an agent looks at things, shell syntax, interpreters
-const SUBCOMMAND_TOOLS = new Set(["git", "command-bridge", "herdr", "gh", "az", "npm", "pip", "uv", "docker", "kubectl", "jira", "mcporter",
-  "agent-mail", "obsidian", "claude", "codex", "winget", "choco", "ngrok", "tailscale", "cargo", "go", "dotnet"]);
+/** EACH TOOL'S REAL SUBCOMMANDS (subcommands.json): only a word on its tool's list is ever named, so the value of an option
+ * (`kubectl -n shop get pods`), a prompt (`claude -p fix`) or a name typed by mistake never is. A real one missing there
+ * costs its station, and adding it is one word. */
+const REAL = new Map(Object.entries(SUBCOMMANDS).map(([tool, list]) => [tool, new Set(list.split(" "))] as const));
+// (the tools that have subcommands, whose stations are those: fleet.py's, and a user's own, `addTools`; anything else is one
+// station, the command itself)
+// (pnpm and yarn are listed for `ecoTool` alone: fleet.py counts them whole)
+const SUBCOMMAND_TOOLS = new Set([...REAL.keys()].filter((t) => t !== "pnpm" && t !== "yarn"));
+export const hasSubs = (tool: string) => SUBCOMMAND_TOOLS.has(tool);
+/** The word as `tool`'s subcommand, or null. A user's own tool (`TNI_TOOLS`) has no list, so its subcommand is only the word
+ * right after it (`first`). */
+export const realSub = (tool: string, word: string | null, first: string | undefined): string | null => {
+  if (word === null) return null;
+  const real = REAL.get(tool);
+  return (real ? real.has(word) : word === first?.toLowerCase()) ? word : null;
+};
 // a user's own tools, from `TNI_TOOLS` (tools.ts adds them at start; this module stays pure): more tools with subcommands,
 // and a script that is a tool by another name
 const ALIASES = new Map<string, string>();
@@ -58,6 +72,7 @@ export function addTools(subcommands: readonly string[], aliases: Record<string,
   for (const t of subcommands) SUBCOMMAND_TOOLS.add(t);
   for (const [from, to] of Object.entries(aliases)) ALIASES.set(from, to);
 }
+// (fleet.py's lists, verbatim: how an agent looks at things, shell syntax, interpreters)
 const TRIVIAL = new Set(["cd", "echo", "sleep", "set-location", "write-host", "write-output", "cat", "ls", "dir", "head", "tail", "grep", "rg", "sed", "awk", "find",
   "wc", "sort", "uniq", "cut", "tr", "mkdir", "rm", "cp", "mv", "touch", "pwd", "true", "false", "test", "which", "where", "get-content", "get-childitem",
   "select-object", "select-string", "out-string", "convertfrom-json", "foreach-object", "where-object", "measure-object", "start-sleep", "type", "tee", "xargs",
@@ -194,7 +209,7 @@ const WRAPPER_VALUES: Record<string, RegExp> = { time: /^(-f|-o|--format|--outpu
  */
 const SHELL_TEXT = /(^|[;&|\n])([ \t]*)((?:[^\s"'`;&|<>()]+[ \t]+)*?)(?:[^\s"'`;&|<>()]*[\\/])?(?:ba)?sh(?:\.exe)?[ \t]+-[a-z]*c[ \t]+(?:'([^']*)'|"([^"\\$`]*)")(?=[ \t]*(?:$|[;&|\n]|\d?>))/g;
 export const openShells = (line: string): string => line.replace(SHELL_TEXT, (all: string, sep: string, gap: string, before: string, one: string | undefined, two: string | undefined, at: number) => {
-  const lead = line.slice(0, at), text = one ?? two ?? "";
+  const lead = line.slice(0, at), text = pastTexts(one ?? two ?? "");
   if (/["']/.test(lead.replace(/"[^"]*"|'[^']*'/g, "")) || lead.includes("<<")) return all;     // (inside other text itself)
   const words = before.split(/\s+/).filter(Boolean);
   while (words.length && ENVSET.test(words[0])) words.shift();
@@ -264,6 +279,12 @@ const unversioned = (name: string) => name.replace(/^(python|pip)(\d+)(?:\.\d+)+
 // (a Python tool that ships on npm too, so npx runs it)
 const ON_NPM = new Set(["pyright"]);
 const RUN_SCRIPT = /^[a-z0-9][a-z0-9._:+-]*$/;
+/** The script `run` runs: the first word after it, past flags known to take no value. Behind any other flag it may be that
+ * flag's value, so none is named. */
+const scriptRun = (after: readonly string[]): string | null => {
+  const t = after.find((x) => !/^(-s|-q|--silent|--quiet|--if-present|--no-color|--[a-z-]+=.*)$/.test(x))?.toLowerCase();
+  return t && RUN_SCRIPT.test(t) ? t : null;
+};
 // (Node's own launchers: named after pnpm or yarn they are a verb of theirs, never a binary run)
 const LAUNCHERS = new Set(["node", "npm", "npx", "pnpm", "yarn"]);
 export function ecoTool(head: string, rest: readonly string[], inline: boolean, declares?: Declares): Eco | null {
@@ -299,18 +320,23 @@ export function ecoTool(head: string, rest: readonly string[], inline: boolean, 
   }
   if ((head === "pnpm" || head === "yarn") && w[0] === "dlx") return tool(w[1]);
   if (head === "uv") {
-    if (w[0] !== "run") return { eco: "python", tool: w[0] ? `uv ${w[0]}` : "uv" };
+    const verb = realSub(head, w[0] ?? null, w[0]);
+    if (w[0] !== "run") return { eco: "python", tool: verb ? `uv ${verb}` : "uv" };
     const runsPython = w[1] !== undefined && ["python", "python3"].includes(unversioned(w[1]));
     return runsPython ? ecoTool("python", rest.slice(rest.indexOf(w[1]) + 1), inline, declares) : tool(w[1]) ?? null;
   }
   if (head === "npm" || head === "pnpm" || head === "yarn") {
-    if (w[0] === "run" || w[0] === "run-script") return w[1] && RUN_SCRIPT.test(w[1].toLowerCase()) ? { eco: "node", tool: w[1].toLowerCase() } : null;
+    if (w[0] === "run" || w[0] === "run-script") {
+      const script = scriptRun(rest.slice(rest.indexOf(w[0]) + 1));
+      return script ? { eco: "node", tool: script } : null;
+    }
     if (w[0] === "exec" || w[0] === "x") return tool(w[1]);
     if (w[0] === "test" || w[0] === "t") return { eco: "node", tool: "test" };
     // (pnpm and yarn run a package's own binary by its name, npm never does: yarn vitest is vitest)
     const bin = head !== "npm" && !LAUNCHERS.has(w[0]) ? tool(w[0]) : null;
     if (bin?.eco === "node") return bin;
-    return { eco: "node", tool: w[0] && CMDNAME.test(w[0]) ? `${head} ${w[0]}` : head };
+    const verb = realSub(head, w[0] ?? null, w[0]);
+    return { eco: "node", tool: verb ? `${head} ${verb}` : head };
   }
   return tool(head, rest);
 }
@@ -324,10 +350,14 @@ export function normalizeCommand(whole: string): [string, string | null][] {
  * others that hint to me that TNI is showing ... the last command in a chain of piped commands"): `runs` drops a first stage
  * that only looks (fleet.py's TRIVIAL), so a consumer placing a call needs to know a tail from a first stage. `ecos`: each
  * run's `ecoTool`, by the same index, for display; `runs` stay fleet.py's. */
+/** THE SHELL FUNCTIONS A LINE DEFINES (`t() { … }`): a name that is a program nowhere, so calling one runs none by that name.
+ * A deliberate difference from fleet.py, which counts one; scripts/fleet_patches.py `own_functions` applies it there. */
+export const ownFunctions = (line: string): Set<string> =>
+  new Set([...line.matchAll(/(?:^|[\s;&|{(])([A-Za-z_][\w.-]*)[ \t]*\([ \t]*\)\s*[{(]/g)].map((m) => m[1].toLowerCase()));
 export function normalizeStages(whole: string, declares?: Declares): { runs: [string, string | null][]; tails: number[]; ecos: (Eco | null)[] } {
   // (a loop's or an if's body is read: `do`, `then` and `else` open a command, `openBodies`)
-  const line = openBodies(runAssigned(stripQuoted(resolveCalled(openShells(whole)))));
-  const out: [string, string | null][] = [], tails: number[] = [], ecos: (Eco | null)[] = [];
+  const line = openBodies(runAssigned(stripQuoted(resolveCalled(openShells(pastTexts(whole))))));
+  const out: [string, string | null][] = [], tails: number[] = [], ecos: (Eco | null)[] = [], defined = ownFunctions(line);
   const inline = /\b(python3?|py)\s+-c\s/.test(line);
   const headPart = line.split(/\s-c\s|<<|\s-Command\s/)[0];
   // (split keeping each separator: a segment after a lone `|` is a pipe's later stage; `||` is a chain, not a pipe)
@@ -365,13 +395,13 @@ export function normalizeStages(whole: string, declares?: Declares): { runs: [st
     }
     ({ name: head, rest } = prog);
     head = ALIASES.get(head) ?? head;
-    if (KEYWORDS.has(head) || TRIVIAL.has(head) || !CMDNAME.test(head)) continue;
+    if (KEYWORDS.has(head) || TRIVIAL.has(head) || !CMDNAME.test(head) || defined.has(head)) continue;
     let sub: string | null = null;
     const isScript = /\.(py|ps1|js|sh)$/.test(head);
     if (SUBCOMMAND_TOOLS.has(head)) {
       for (const t of rest) {
         if (t.startsWith("-") || t.startsWith("$") || [..."/\\:>&="].some((ch) => t.includes(ch)) || !CMDNAME.test(t.toLowerCase())) continue;
-        sub = t.toLowerCase();
+        sub = realSub(head, t.toLowerCase(), rest[0]);
         break;
       }
     } else if (isScript && scriptTyped) {
@@ -396,6 +426,171 @@ const ENV_ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
 const heredocAt = (s: string, i: number): RegExpExecArray | null => { HEREDOC.lastIndex = i; return HEREDOC.exec(s); };
 const delimOf = (m: RegExpExecArray): string => m[1] ?? m[2] ?? m[3];
+
+/** A quoted text both bash and PowerShell end at the same place, by the characters between its quotes. */
+function sureText(q: string, inner: string): boolean {
+  if (q === "'") return !/[‘’‚‛]/.test(inner);
+  // (`\"` ends a Windows folder and goes on in bash; `` `" `` the other way round; a quote inside `$( )`, `${ }` or an odd
+  // `` ` `` opens a text of its own in bash, and ends this one in PowerShell)
+  if (/[“”„]|[\\`]$|<</.test(inner) || (inner.split("`").length - 1) % 2) return false;
+  const opens = /\$[({]/.test(inner);
+  if ((opens || inner.includes("`")) && /['\\#]|\bcase\b/.test(inner)) return false;
+  if (!opens) return true;
+  // (each `$( )` and `${ }` closes in turn; a bracket outside one is a letter: `1) $(date)`)
+  const open: string[] = [];
+  for (let i = 0; i < inner.length; i += 1) {
+    const c = inner[i];
+    if (c === "`" || (open.length && /[)}]/.test(c) && open.pop() !== c)) return false;
+    if (/[({]/.test(c) && (open.length || inner[i - 1] === "$")) open.push(c === "(" ? ")" : "}");
+  }
+  return !open.length;
+}
+/** Whether a quoted path where a command begins is the program it runs: after the call operator any, else one written as a
+ * full path or from `./`, its name with no space. PowerShell prints any other (`"fix a/b first" | git commit -F -`). A text
+ * with a quote in it, or one a wrapper is given, is held to the same: `cmd /c 'git commit -m "see a/b first"'`. */
+function runsPath(before: string, inner: string): boolean {
+  const lead = before.replace(/[ \t]+$/, "");
+  const given = /["']/.test(inner) || /\s(\/[ck]|sudo)$/i.test(` ${lead.slice(-8)}`);
+  if (/(^|[^&])&$/.test(lead.slice(-2)) || (!given && !/(^|[;|&\n({=,+])$/.test(lead.slice(-1)))) return true;
+  return fullPath(inner, false);
+}
+/** A path written whole or from `./`; its name has no space, unless the call operator runs it. */
+function fullPath(inner: string, called: boolean): boolean {
+  return /^(?:[A-Za-z]:|~|\.{1,2}|\$[\w{}:]+)?[\\/]/.test(inner) && !/[;|&\n]/.test(inner) && (called || !/[\s"'][^\\/]*$/.test(inner));
+}
+/** What stands in front of a command's program: settings (`X=1`) and shell words (`do`). */
+const IN_FRONT = /^(?:[\s&!]+|\\\r?\n|(?:do|then|else|elif|if|while|until|coproc)(?=\s)|\$\w+[ \t]*=[ \t]*(?=[A-Za-z&])|[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"'])*(?=\s))*/;
+const WRAPPER = /^(?:\S*[\\/])?(?:time|timeout|nice|nohup|setsid|sudo|env|cmd)(?:\.exe)?$/i;
+const SHELL_GIVEN = /(?:^|[\s\\/])(?:ba)?sh(?:\.exe)?[ \t]+-[a-z]*c[ \t]+$/;
+/** Whether a text is an argument: `front`, its command's first characters, begins with a program that is read, and no wrapper.
+ * WHATEVER ELSE STANDS IN FRONT, not understood or cut short, THE TEXT IS IN A PROGRAM'S PLACE. */
+function isArgument(front: string, before: string, inner: string): boolean {
+  if (before && !/[\s;|&({]$/.test(before)) return true;     // (it goes on a word: `--message="a b"`)
+  if (SHELL_GIVEN.test(before)) return true;                  // (its commands, behind a wrapper too: `openShells` reads them)
+  const words = front.slice(0, 400).replace(IN_FRONT, "");
+  const first = /^(?:"([^"]*[\\/][^"]*)"|'([^']*[\\/][^']*)'|([^\s"'`(){}]+))(?=\s)/.exec(words);
+  // (`python -m` takes the next word as the program)
+  if (!first || (/(?:^|[\\/])py(?:thon[\d.]*)?(?:\.exe)?$/i.test(first[3] ?? "") && /\s-m[ \t]*$/.test(before))) return false;
+  return !WRAPPER.test(first[1] ?? first[2] ?? first[3]) || (/[\\/]/.test(inner) && /\s(-C|--chdir)[ \t]*$/.test(before));
+}
+// (what may follow such a text: the command's end. A word there would be read as the program)
+// (a variable's value, and a word after it that would be read as what it runs: `$a = "a b" word`)
+const VALUE_OF = /^\s*\$\w+\s*=/, WORD_NEXT = /[ \t]*[\w"'\\/]/y, SET_NEXT = /[ \t]*=/y;
+// (part of a setting's value, whatever it is joined to: `X=$HOME"/my notes/a.py"`)
+const IN_SETTING = /(?:^|\s)[A-Za-z_]\w*(?:\[[^\]\s]*\])?\+?=\S*$/;
+// (PowerShell's `$env:X=` holds a value, never a program, spaces beside its `=` or none; `$p="C:/x.ps1"; & $p` runs its text, so
+// a plain variable is not taken here)
+const ENV_VALUE = /(?:^|\s)\$\{?env:\w+\}?[ \t]*[-+]?=[ \t]*\S*$/i;
+const COMMAND_ENDS = /(?:[ \t]|\\\r?\n)*(?:$|[;|\r\n)]|&(?!>))/y;
+/** The index past a message typed as `"$(cat <<'EOF' … EOF )"` at `i`, whose end its marker's own line makes sure; 0 if none. */
+function pastMessage(line: string, i: number): number {
+  MESSAGE.lastIndex = i;
+  const m = MESSAGE.exec(line);
+  if (!m) return 0;
+  const rest = line.slice(MESSAGE.lastIndex), end = new RegExp(`(?:^|\n)${m[1] ? "\t*" : ""}${m[3]}\r?\n`).exec(rest);
+  const close = end && /^\s*\)"/.exec(rest.slice(end.index + end[0].length));
+  return close ? MESSAGE.lastIndex + end.index + end[0].length + close[0].length : 0;
+}
+const MESSAGE = /"\$\(cat <<(-?)[ \t]*(["']?)(\w+)\2[ \t]*\r?\n/y;
+
+/**
+ * WHAT RUNS AFTER A TYPED TEXT IS READ TOO (a deliberate difference from fleet.py, which reads a line up to its first `<<`):
+ * `cat > a.py <<'EOF'`, the text, then `python a.py` ran nothing, so its agent stayed at its last station while the script
+ * ran. The line with each heredoc's text out: the marker's own line stays (`cat <<EOF | python x.py`), and so does what
+ * follows the text. THE TEXT ENDS ONLY WHERE A SHELL ENDS IT: at a line that is the marker and nothing else, tabs before it
+ * allowed for `<<-` alone. One that ends nowhere leaves the line cut at its `<<`, so nothing in it is read as a program.
+ * AND THE LINE IS READ ONLY AS FAR AS ITS QUOTES ARE SURE. Whoever reads a line next pairs each quote with the nearest one,
+ * so where a text ends elsewhere (`git commit -m "say \"x; private words\""`) a word of it was read as a program. Rather
+ * than know every form of quoting, this one FAILS CLOSED: the line is cut at the first quote, comment or escape that bash
+ * and PowerShell could read apart, or that never closes, or at a bash list (`a=(x`), whose words are no programs, and
+ * nothing after it is read. An agent then stays at the station it has, which costs little; a word of a text let out can't
+ * be taken back. A comment (`# x; private words`) goes, and the line goes on after it. Every reader takes the line from
+ * here, and so does the text a shell is given (`openShells`); scripts/fleet_patches.py `past_texts` applies it to fleet.py.
+ */
+export function pastTexts(line: string): string {
+  let out = "", i = 0, front = "", around: string[] = [], pending: { delim: string; dash: boolean; at: number }[] = [];
+  // (`front`: the command being read, its first characters alone, so a long line isn't copied at each text)
+  const put = (s: string) => { out += s; if (front.length < 400) front += s; };
+  // (what stands just before, from the line itself: a long one is read in one pass)
+  const before = (n: number) => line.slice(Math.max(0, i - n), i);
+  while (i < line.length) {
+    const c = line[i], last = line[i - 1] ?? "\n", next = line[i + 1] ?? "";
+    const past = c === '"' ? pastMessage(line, i) : 0;
+    if (past) {
+      put('""');
+      i = past;
+    } else if (c === "'" || c === '"') {
+      const j = line.indexOf(c, i + 1), inner = line.slice(i + 1, j);
+      // (PowerShell's here-string ends at a line's start; with no quote inside, that is where bash ends it too)
+      const here = last === "@" && /^[ \t]*\r?\n([^]*\n)?$/.test(inner) && line[j + 1] === "@";
+      if (j < 0 || last === "$" || (last === "@" && !here) || !sureText(c, inner)) return out;
+      if ((/\S/.test(last) && IN_SETTING.test(front)) || ENV_VALUE.test(front)) {
+        put('""');
+        i = j + 1;
+        continue;
+      }
+      // (A TEXT WITH A SPACE IN IT IS NO PROGRAM'S NAME, unless written as a full path or from `./`: `nohup "see a/b first"`.
+      // Whatever follows one but the command's end would stand in its place, so the line is cut there)
+      if (/[\s;|&]/.test(inner) && !isArgument(front, before(40), inner) && !fullPath(inner, /(^|[^&])&[ \t]*$/.test(before(200)))) {
+        COMMAND_ENDS.lastIndex = j + 1;
+        if (!COMMAND_ENDS.test(line)) return out;
+        put('""');
+        i = j + 1;
+        continue;
+      }
+      const next = VALUE_OF.test(front) ? WORD_NEXT : /^[\s&]*\$/.test(front) ? SET_NEXT : null;
+      if (next) {
+        next.lastIndex = j + 1;
+        if (next.test(line)) return out;
+      }
+      // (inside a path the other kind of quote is a letter of it, which read as a text left open)
+      // (a text with a separator in it is no program and no path; a shell's own is opened next)
+      put(/[;|&\n]/.test(inner) ? (/\s-[a-z]*c[ \t]*$/.test(before(40)) ? line.slice(i, j + 1) : '""')
+        : !/[\\/]/.test(inner) ? line.slice(i, j + 1) : runsPath(before(200), inner) ? c + inner.replace(/["']/g, "_") + c : '""');
+      i = j + 1;
+    } else if (c === "#" && /[\s;&|()]/.test(last)) {
+      while (i < line.length && line[i] !== "\n") i += 1;
+    } else if ((c === "#" && /[{}<>,=`]/.test(last) && line[i - 2] !== "$") || (/[\\`]/.test(c) && /["'`#]/.test(next)) || /[“”„‘’‚‛]/.test(c)
+      || (c === "(" && last === "=" && /(^|[\s;&|])\w+\+?=$/.test(before(80)))) {
+      return out;
+    } else if (/[\\`]/.test(c) && /[;&|]/.test(next)) {
+      put("  ");                    // (an escaped separator is text: the word after it is no program, and no quote moves)
+      i += 2;
+    } else if (next === "\n" && (c === "\\" || (c === "`" && /[ \t]/.test(last)))) {
+      put("  ");                      // (the line goes on, a typed text's marker line too: what follows is no command)
+      i += 2;
+    } else if (line.startsWith("<<<", i)) {
+      put("<<<");
+      i += 3;
+    } else if (c === "<" && next === "<" && heredocAt(line, i)) {
+      const m = heredocAt(line, i)!;
+      pending.push({ delim: delimOf(m), dash: m[0].startsWith("<<-"), at: out.length });
+      put(" ");
+      i += m[0].length;
+    } else if (c === "\n" && pending.length) {
+      let at = i + 1;
+      for (const p of pending) {
+        for (;;) {
+          if (at >= line.length) return out.slice(0, p.at) + "<<";
+          const nl = line.indexOf("\n", at), end = nl < 0 ? line.length : nl, row = line.slice(at, end).replace(/\r$/, "");
+          at = end + 1;
+          if ((p.dash ? row.replace(/^\t+/, "") : row) === p.delim) break;
+        }
+      }
+      pending = [];
+      out += "\n";
+      front = "";
+      i = at;
+    } else {
+      put(c);
+      // (a bracket opens a command of its own, and the one around it goes on after it: `X=$(date) python a.py`)
+      if (c === "(" || c === "{") { around.push(front); front = ""; } else if (c === ")" || c === "}") front = around.length ? around.pop()! + c : c;
+      else if (/[;|&\n]/.test(c)) front = "";
+      i += 1;
+    }
+  }
+  return pending.length ? out.slice(0, pending[0].at) + "<<" : out;
+}
 
 /** From `i` (just after a newline), the index past the body lines of each pending heredoc in turn. */
 function heredocSkip(s: string, i: number, delims: string[]): number {

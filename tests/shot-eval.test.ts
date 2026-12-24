@@ -39,6 +39,32 @@ describe("shot.py --eval", () => {
   });
 });
 
+// ONLY A PICTURE'S FILE OPENS A BROWSER: `shot.py --help` took the flag for the file and opened one on the live page. The
+// package that would open it is replaced by one that fails when it is imported, so a line that gets that far says so
+describe("shot.py with no picture to take", () => {
+  const run = (...args: string[]) => {
+    const code = `import sys; sys.path.insert(0, ${JSON.stringify(SCRIPTS)}); sys.modules["playwright"] = None; import shot; shot.run(shot.main, ["shot.py", *sys.argv[1:]])`;
+    const r = spawnSync(PYTHON, ["-c", code, ...args], { encoding: "utf8" });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+
+  it.each([["--help"], ["-h"], ["o.png", "--help"]])("%s %s: its help, no browser", (...args) => {
+    const r = run(...args.filter(Boolean));
+    expect([r.code, r.err]).toEqual([0, ""]);
+    expect(r.out).toMatch(/Usage: python scripts\/shot\.py <out\.png>/);
+  });
+
+  it.each([[[]], [["http://127.0.0.1:1/"]], [["--size", "390x844"]]])("%j: refused, no browser", (args) => {
+    const r = run(...args);
+    expect([r.code, r.out]).toEqual([1, ""]);
+    expect(r.err).toMatch(/takes the picture's file first/);
+  });
+
+  it("a picture's file goes on to the browser: the premise", () => {
+    expect(run("o.png", "http://127.0.0.1:1/").err).toMatch(/playwright/);
+  });
+});
+
 // shot.py --scale: the device pixel ratio, so a phone's picture is taken at the pixels a phone draws (2 or 3), not 1
 describe("shot.py --scale", () => {
   const scaleOf = (argv: string[]) => {
@@ -54,7 +80,7 @@ except SystemExit as e:
     expect(scaleOf(["shot.py", "o.png"])).toEqual({ ok: 1 });
     expect(scaleOf(["shot.py", "o.png", "--scale", "retina"]).error).toMatch(/pixel ratio/);
     expect(scaleOf(["shot.py", "o.png", "--scale", "0"]).error).toMatch(/positive/);
-    expect(readFileSync(join(SCRIPTS, "shot.py"), "utf8")).toContain('b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)');
+    expect(readFileSync(join(SCRIPTS, "shot.py"), "utf8")).toContain('b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale, is_mobile="--touch" in argv, has_touch="--touch" in argv)');
   });
 });
 

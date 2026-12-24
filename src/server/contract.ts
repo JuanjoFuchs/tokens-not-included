@@ -4,7 +4,7 @@
 
 export const SCHEMA = 1;
 
-export type Kind = "call" | "result" | "agent_start" | "agent_end" | "compact" | "state" | "message" | "usage" | "terminals" | "name" | "spend" | "held";
+export type Kind = "call" | "result" | "agent_start" | "agent_end" | "compact" | "state" | "message" | "usage" | "terminals" | "name" | "spend" | "held" | "open_sessions";
 export type Op = "read" | "edit" | "write" | "run" | "search" | "fetch" | "launch" | null;
 export type State = "working" | "waiting_person" | "waiting_agent" | "idle" | "ended";
 export type Channel = "spawn" | "return" | "note" | "mail" | "speech" | "prompt" | "reply";
@@ -15,7 +15,7 @@ export type Waits = "person" | "agent" | "other";
 export type Outcome = "ok" | "error" | "interrupted" | "abandoned";
 
 /**
- * One line of the stream. Every event has the first eight fields (but `terminals`, below); the rest belong to its kind:
+ * One line of the stream. Every event has the first eight fields (but `terminals` and `open_sessions`, below); the rest belong to its kind:
  * - `call`: tool, op, path (a file operation's, as fleet.py spells it), cmd and sub (the first program and subcommand a
  *   run starts), runs (every program and subcommand it starts), chars (written, or a command's length), call (its id),
  *   bg (started in the background), waits.
@@ -27,8 +27,10 @@ export type Outcome = "ok" | "error" | "interrupted" | "abandoned";
  * - `usage` (a main session's): used (the tokens its model last saw: input, cache-read and cache-creation) and model, when
  *   either changes. `compact`: trigger (`auto` / `manual`), pre and post tokens.
  * - `terminals`: names, the agents' names on the terminal panes holding a running agent now (null when none could be read),
- *   when that set changes. THE ONE EXCEPTION to the first eight fields: it is about no one agent, so it has no agent, name or
+ *   when that set changes. AN EXCEPTION to the first eight fields: it is about no one agent, so it has no agent, name or
  *   parent, only seq, t, harness, schema, rules, kind and names. A reader keyed on `agent` passes it by.
+ * - `open_sessions`: ids, the sessions of the stream the desktop app still holds open, when that set changes; null when the
+ *   app's records aren't read, which is not none. The other exception, for the same reason. Ids only. Additive in schema 1.
  * - `spend`: an assistant message's cost, once, by its id (msg): its model and its tokens (input, output, cache_read,
  *   cache_write_5m, cache_write_1h), a sub-agent's too; each `call` names the message it was made in (msg). Counts and ids,
  *   never text; the price is the reader's judgement. Additive in schema 1 (the overlays' attribution, JJ).
@@ -99,6 +101,8 @@ export interface GenericEvent {
    * null when it doesn't say what it kept. Additive in schema 1. */
   held?: HeldFile[] | null;
   names?: string[] | null;
+  /** `open_sessions`: the sessions the desktop app holds open, null when its records aren't read. */
+  ids?: string[] | null;
   type?: string | null; desc?: string | null;
   state?: State;
   from?: Party; to?: Party[]; channel?: Channel;
@@ -157,7 +161,7 @@ export interface CommitDir { n: number; t: number }
 /** The snapshot with no totals (`GET /entities?totals=0`): every agent's own record without `files`, `commands`, `commits`,
  * `last_commit` and `commit_dirs`, answered from a start's first step, while the totals are still being rebuilt. */
 export type EntityNoTotals = Omit<Entity, "files" | "commands" | "commits" | "last_commit" | "commit_dirs">;
-export interface EntitiesNoTotalsDoc { schema: number; t: number; seq: number; oldest: number | null; totals: false; terminals: string[] | null; held_rev: string; agents: EntityNoTotals[] }
+export interface EntitiesNoTotalsDoc { schema: number; t: number; seq: number; oldest: number | null; totals: false; terminals: string[] | null; open_sessions?: string[] | null; held_rev: string; agents: EntityNoTotals[] }
 /** A call still running: its id, tool, first program and subcommand, when it began, whether in the background, and what
  * it waits on if it only waits. */
 export interface OpenCallInfo { call: string; tool: string; cmd: string | null; sub: string | null; t: number; bg: boolean; waits?: Waits }
@@ -165,8 +169,9 @@ export interface OpenCallInfo { call: string; tool: string; cmd: string | null; 
 /** `window_s`: every entity's `files` and `commands` count calls from the last this many seconds before `t` (the stream
  * itself keeps 7 days, apart from it). */
 /** `terminals`: the names on the terminal panes holding a running agent now, null when none could be read. */
+/** `open_sessions`: the ids of the sessions the desktop app holds open, null when its records aren't read; absent, nothing said. */
 /** `held_rev`: a mark of every entity's `held` together, the same while none changes: a reader of those alone stops there. */
-export interface EntitiesDoc { schema: number; t: number; seq: number; oldest: number | null; window_s: number; terminals: string[] | null; held_rev: string; agents: Entity[] }
+export interface EntitiesDoc { schema: number; t: number; seq: number; oldest: number | null; window_s: number; terminals: string[] | null; open_sessions?: string[] | null; held_rev: string; agents: Entity[] }
 /** In the snapshot's place while a start rebuilds the totals (`entities.json`, and `/entities` with a 503): no totals at
  * all, so a reader never takes partial or old ones for current. `progress`: the share of the window's logs read, 0 to 1;
  * `since`: when the rebuild began (epoch s). */

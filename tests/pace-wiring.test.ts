@@ -118,9 +118,9 @@ describe("what moves smoothly draws at the smooth rate, a staged scene every ref
 });
 
 describe("the renderer's buffer", () => {
-  it("is one pixel per CSS pixel, whatever the screen's density", () => {
+  it("is set once, by bufferRatio, from the screen's density and whether its main pointer is a finger", () => {
     const set = calls({ start: 0, end: SRC.length } as Node, "renderer.setPixelRatio").map(({ n }) => text(n));
-    expect(set).toEqual(["renderer.setPixelRatio(1)"]);
+    expect(set).toEqual(['renderer.setPixelRatio(bufferRatio(devicePixelRatio, matchMedia("(pointer: coarse)").matches))']);
   });
 });
 

@@ -190,7 +190,8 @@ class Scene:
         (d / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in self.events), encoding="utf-8")
         moments = list(range(-self.preroll, 0, self.preroll_every)) + list(range(0, self.length + 1, self.every))
         repos = {f"{ROOT}/{r}": r for r in self.repos}
-        fx = {"about": self.about, "repos": repos, "commits": self.commits, "moments": [{"t": T0 + s} for s in moments]}
+        # (work_share: these scenes were approved with a walk to work at its full time, and keep it: contract-fixture.ts)
+        fx = {"about": self.about, "work_share": 1, "repos": repos, "commits": self.commits, "moments": [{"t": T0 + s} for s in moments]}
         (d / "fixture.json").write_text(json.dumps(fx, indent=1) + "\n", encoding="utf-8")
         (d / "roster.json").write_text(json.dumps([a.lane for a in self.agents]) + "\n", encoding="utf-8")
         self.n_moments = len(moments)

@@ -83,7 +83,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -121,7 +121,7 @@
             "art": "vstation:guide",
             "label": "status.md",
             "lit": true,
-            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781202,"jobs":[]}, "working": true,
+            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781201.5,"jobs":[]}, "working": true,
             "shares": {
               "worker-a": 1
             }
@@ -140,7 +140,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -178,7 +178,7 @@
             "art": "vstation:guide",
             "label": "status.md",
             "lit": true,
-            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781202,"jobs":[]}, "working": true,
+            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781201.5,"jobs":[]}, "working": true,
             "shares": {
               "worker-a": 1
             }
@@ -197,7 +197,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -235,7 +235,7 @@
             "art": "vstation:guide",
             "label": "status.md",
             "lit": true,
-            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781202,"jobs":[]}, "working": true,
+            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781201.5,"jobs":[]}, "working": true,
             "shares": {
               "worker-a": 1
             }
@@ -254,7 +254,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -292,7 +292,7 @@
             "art": "vstation:guide",
             "label": "status.md",
             "lit": true,
-            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781202,"jobs":[]}, "working": true,
+            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781201.5,"jobs":[]}, "working": true,
             "shares": {
               "worker-a": 1
             }
@@ -311,7 +311,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,
@@ -349,7 +349,7 @@
             "art": "vstation:guide",
             "label": "status.md",
             "lit": true,
-            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781202,"jobs":[]}, "working": true,
+            "touching": "status.md", "workedBy": ["worker-a"], "clock": {"since":1584781201.5,"jobs":[]}, "working": true,
             "shares": {
               "worker-a": 1
             }
@@ -368,7 +368,7 @@
           "pose": "vwrite"
         },
         "since": 1584781201,
-        "arrive": 1584781202,
+        "arrive": 1584781201.5,
         "action": null,
         "hold": false,
         "waiting": false,

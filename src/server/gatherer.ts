@@ -283,8 +283,9 @@ export class Gatherer {
   }
 
   /** Read what the logs added, number it, write it: the new events, oldest first. `herdr`: each labelled pane's word, or
-   * null when herdr couldn't be read; a pane `blocked` on a call of its own is a permission prompt (FR9). */
-  async step(now: number, herdr: Record<string, string> | null = null): Promise<GenericEvent[]> {
+   * null when herdr couldn't be read; a pane `blocked` on a call of its own is a permission prompt (FR9). `held`: the logs of
+   * the sessions the desktop app holds open (peer.ts `DesktopIds.held`), null when its records aren't read. */
+  async step(now: number, herdr: Record<string, string> | null = null, held: ReadonlySet<string> | null = null): Promise<GenericEvent[]> {
     this.delta = { seq: 0, logs: {}, ended: {}, launches: {}, batch: [] };
     this.now = now;
     this.budget = this.o.readBudget ?? READ_BUDGET;
@@ -336,15 +337,23 @@ export class Gatherer {
       this.fold.apply(d);
       out.push(d);
     }
+    // THE SESSIONS THE DESKTOP APP HOLDS OPEN, of those in the stream: a session of the app has no terminal, so with none read
+    // nothing else says it is still there (builder.ts `build`). Null, not empty, when the app's records aren't read
+    const ids = held && this.fold.sessions().map((s) => s.id).filter((id) => held.has(id)).sort();
+    if (JSON.stringify(ids) !== JSON.stringify(this.fold.openSessions ?? null)) {
+      const d = { t: now, kind: "open_sessions", ids } as Draft;
+      this.fold.apply(d);
+      out.push(d);
+    }
     // (what entered or left an agent's context since the last step, pushed to whoever follows the stream)
     for (const d of this.fold.heldChanges(now)) { this.fold.apply(d); out.push(d); }
     out.push(...this.fold.advance(now, this.until));
     if (!out.length && !Object.keys(this.delta.logs).length) return [];
     const evs: GenericEvent[] = out.map((d) => ({ seq: ++this.cursor.seq, harness: d.harness || this.fold.entity(d.agent)?.harness || HARNESS, schema: SCHEMA, rules: this.rules, ...d }) as GenericEvent)
       .map(({ seq, t, harness, schema, rules, agent, name, parent, kind, ...rest }) => ({ seq, t, harness, schema, rules, agent, name, parent, kind, ...rest }))
-      // (a `terminals` event is about no one agent: no agent, name or parent keys at all, not ones left undefined, which a
+      // (a `terminals` or `open_sessions` event is about no one agent: no agent, name or parent keys at all, not ones left undefined, which a
       // structured copy to the serving thread keeps)
-      .map((e) => { if (e.kind === "terminals") { delete (e as Partial<GenericEvent>).agent; delete (e as Partial<GenericEvent>).name; delete (e as Partial<GenericEvent>).parent; } return e; });
+      .map((e) => { if (e.kind === "terminals" || e.kind === "open_sessions") { delete (e as Partial<GenericEvent>).agent; delete (e as Partial<GenericEvent>).name; delete (e as Partial<GenericEvent>).parent; } return e; });
     this.cursor.batch = evs;
     this.fold.numbered(evs);
     await this.journal(now, evs);
